@@ -1,0 +1,48 @@
+@use '../order-table';
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+
+  label {
+    display: grid;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--app-muted);
+  }
+
+  select {
+    height: 44px;
+    min-width: 200px;
+    padding: 0 12px;
+    border: 1px solid var(--app-border);
+    border-radius: 8px;
+    background: var(--app-surface);
+    color: var(--app-text);
+    font: inherit;
+  }
+}
+
+.status-pill {
+  &[data-status='Wysłane'] {
+    background: rgb(22 163 74 / 12%);
+    color: #15803d;
+  }
+
+  &[data-status='Anulowane'] {
+    background: rgb(220 38 38 / 10%);
+    color: #b91c1c;
+  }
+
+  &[data-status='Spakowane'] {
+    background: rgb(217 119 6 / 12%);
+    color: #b45309;
+  }
+}
+
+.actions button {
+  height: 40px;
+  padding: 0 16px;
+}

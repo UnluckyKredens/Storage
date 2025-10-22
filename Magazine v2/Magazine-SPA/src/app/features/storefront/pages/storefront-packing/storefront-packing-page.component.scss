@@ -1,0 +1,63 @@
+@use '../order-table';
+
+.items-list {
+  display: grid;
+  gap: 6px;
+  min-width: 260px;
+
+  span {
+    display: grid;
+    gap: 2px;
+  }
+
+  small {
+    color: var(--app-muted);
+  }
+}
+
+.section-title {
+  margin: 8px 0 4px;
+  font-size: 1.1rem;
+}
+
+.section-hint {
+  margin: 0 0 12px;
+  color: var(--app-muted);
+}
+
+.pool-table {
+  margin-bottom: 28px;
+}
+
+.items-list small.short {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+@media (width <= 1440px) {
+  .mat-column-warehouse {
+    display: none;
+  }
+
+  .items-list {
+    min-width: 200px;
+  }
+
+  .status-pill {
+    white-space: normal;
+  }
+}
+
+@media (width <= 920px) {
+  .table-wrapper table {
+    min-width: 0;
+  }
+
+  .created-column {
+    display: none;
+  }
+
+  td.mat-column-number strong {
+    overflow-wrap: anywhere;
+  }
+}
