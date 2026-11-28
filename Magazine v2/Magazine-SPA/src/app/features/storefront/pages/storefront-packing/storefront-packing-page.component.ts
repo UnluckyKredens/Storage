@@ -6,17 +6,20 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
-import { forkJoin } from 'rxjs';
+import { switchMap } from 'rxjs';
 import { AccountService } from '../../../../core/auth/services/account.service';
 import { TableNavigationComponent } from '../../../../shared/components/table-navigation-component/table-navigation-component.component';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { ConfirmDialogData } from '../../../../shared/models/ui/confirm-dialog-data.model';
 import { NotificationService } from '../../../../shared/services/notification.service';
-import { StorefrontPackingAllocation, StorefrontPackingOrder, StorefrontPoolOrder } from '../../models/storefront.models';
+import { StorefrontPackingAllocation } from '../../../../shared/models/entities/storefront-packing-allocation.model';
+import { StorefrontPackingOrder } from '../../../../shared/models/entities/storefront-packing-order.model';
+import { StorefrontPoolOrder } from '../../../../shared/models/entities/storefront-pool-order.model';
 import { StorefrontPackingService } from '../../services/storefront-packing.service';
 import { formatPrintDate } from '../../../../shared/utils/print-format';
 import { PrintService } from '../../../../shared/services/print.service';
 import { onWarehouseChange } from '../../../../core/auth/on-warehouse-change';
+import { ViewState } from '../../../../shared/models/state/view-state.model';
 
 @Component({
   selector: 'app-storefront-packing-page',
@@ -44,7 +47,7 @@ export class StorefrontPackingPageComponent implements OnInit {
   readonly orders = signal<StorefrontPackingOrder[]>([]);
   readonly pool = signal<StorefrontPoolOrder[]>([]);
   readonly poolColumns = ['number', 'customer', 'items', 'totalValue', 'actions'];
-  readonly loading = signal(false);
+  readonly state = signal<ViewState>({ status: 'idle', message: '' });
   readonly processing = signal<string | null>(null);
   private initialized = false;
 
@@ -55,18 +58,21 @@ export class StorefrontPackingPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loading.set(true);
-    forkJoin([this.account.load(), this.account.loadPermissions()]).subscribe({
-      next: () => {
-        this.initialized = true;
-        this.load();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.initialized = true;
-        this.loading.set(false);
-        this.notification.error(error.error?.message ?? 'Nie udało się pobrać danych konta.');
-      },
-    });
+    this.state.set({ status: 'loading', message: '' });
+    this.account
+      .load()
+      .pipe(switchMap(() => this.account.loadPermissions()))
+      .subscribe({
+        next: () => {
+          this.initialized = true;
+          this.load();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.initialized = true;
+          this.state.set({ status: 'error', message: error.error?.message ?? 'Nie udało się pobrać danych konta.' });
+          this.notification.error(this.state().message);
+        },
+      });
   }
 
   get canPack(): boolean {
@@ -74,7 +80,7 @@ export class StorefrontPackingPageComponent implements OnInit {
   }
 
   load(): void {
-    this.loading.set(true);
+    this.state.set({ status: 'loading', message: '' });
     if (this.canPack) {
       this.service.getPool().subscribe({
         next: (pool) => this.pool.set(pool),
@@ -89,11 +95,11 @@ export class StorefrontPackingPageComponent implements OnInit {
     this.service.getPackingOrders().subscribe({
       next: (orders) => {
         this.orders.set(orders);
-        this.loading.set(false);
+        this.state.set({ status: 'idle', message: '' });
       },
       error: (error: HttpErrorResponse) => {
-        this.loading.set(false);
-        this.notification.error(error.error?.message ?? 'Nie udało się pobrać zakupów do spakowania.');
+        this.state.set({ status: 'error', message: error.error?.message ?? 'Nie udało się pobrać zakupów do spakowania.' });
+        this.notification.error(this.state().message);
       },
     });
   }

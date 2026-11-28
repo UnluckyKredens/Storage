@@ -18,14 +18,14 @@
       <span>Numer przesyłki (opcjonalnie)</span>
       <input name="trackingNumber" [(ngModel)]="trackingNumber" maxlength="100" />
     </label>
-    @if (error) {
-      <p class="error">{{ error }}</p>
+    @if (state().status === 'error') {
+      <p class="error">{{ state().message }}</p>
     }
   </mat-dialog-content>
   <mat-dialog-actions align="end">
     <button mat-button type="button" mat-dialog-close>Anuluj</button>
-    <button mat-flat-button type="submit" [disabled]="shipForm.invalid || saving()">
-      {{ saving() ? 'Zapisywanie...' : 'Zapisz wysyłkę' }}
+    <button mat-flat-button type="submit" [disabled]="shipForm.invalid || state().status === 'saving'">
+      {{ state().status === 'saving' ? 'Zapisywanie...' : 'Zapisz wysyłkę' }}
     </button>
   </mat-dialog-actions>
 </form>
