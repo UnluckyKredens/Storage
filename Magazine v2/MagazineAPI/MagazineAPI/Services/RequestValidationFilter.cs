@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace MagazineAPI.Services;
 
-public sealed class RequestValidationFilter : IActionFilter
+public class RequestValidationFilter : IActionFilter
 {
     public void OnActionExecuting(ActionExecutingContext context)
     {

@@ -2,4 +2,4 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Inventories;
 
-public sealed record GetInventoryPageDataQuery() : IQuery<InventoryPageDataView>;
+public record GetInventoryPageDataQuery() : IQuery<InventoryPageDataView>;

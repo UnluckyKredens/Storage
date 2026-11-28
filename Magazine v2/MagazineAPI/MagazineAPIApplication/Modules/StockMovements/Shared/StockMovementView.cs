@@ -2,7 +2,7 @@ using MagazineAPIDomain.Enums;
 
 namespace MagazineAPIApplication.Modules.StockMovements;
 
-public sealed record StockMovementView(
+public record StockMovementView(
     Guid Id,
     DateTime CreatedOnUtc,
     StockMovementType Type,

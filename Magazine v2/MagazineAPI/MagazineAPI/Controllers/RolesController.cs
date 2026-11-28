@@ -11,10 +11,9 @@ namespace MagazineAPI.Controllers;
 [ApiController]
 [HasPermission(PermissionCodes.RolesManage)]
 [Route("api/[controller]")]
-public sealed class RolesController(ISender sender) : ControllerBase
+public class RolesController(ISender sender) : ControllerBase
 {
     [HttpGet]
-    [ProducesResponseType<IReadOnlyList<RoleResponse>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<RoleResponse>>> GetRoles(
         CancellationToken cancellationToken)
     {
@@ -51,7 +50,6 @@ public sealed class RolesController(ISender sender) : ControllerBase
     }
 
     [HttpGet("permissions")]
-    [ProducesResponseType<IReadOnlyList<PermissionResponse>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<PermissionResponse>>> GetPermissions(
         CancellationToken cancellationToken)
     {
@@ -63,9 +61,6 @@ public sealed class RolesController(ISender sender) : ControllerBase
     }
 
     [HttpPut("{roleId:guid}/permissions")]
-    [ProducesResponseType<RoleResponse>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<RoleResponse>> UpdatePermissions(
         Guid roleId,
         [FromBody] UpdateRolePermissionsRequest request,
@@ -95,6 +90,7 @@ public sealed class RolesController(ISender sender) : ControllerBase
             role.Id,
             role.Name,
             role.HasAllPermissions,
+            role.IsSystem,
             role.PermissionCodes);
     }
 }

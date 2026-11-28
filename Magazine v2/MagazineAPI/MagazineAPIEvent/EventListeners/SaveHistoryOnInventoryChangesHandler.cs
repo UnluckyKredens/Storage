@@ -5,7 +5,7 @@ using Mediator;
 
 namespace MagazineAPIEvent.EventListeners;
 
-public sealed class SaveHistoryOnInventoryChangesHandler(
+public class SaveHistoryOnInventoryChangesHandler(
     IRepository<InventoryHistory> inventoryHistoryRepository
     )
     : INotificationHandler<InventoryChangedEvent>

@@ -14,8 +14,7 @@ export const routes: Routes = [
     path: 'main',
     canActivate: [authGuard],
     canActivateChild: [authGuard],
-    loadComponent: () =>
-      import('./core/layouts/main-layout/main-layout.component').then((m) => m.MainLayoutComponent),
+    loadComponent: () => import('./core/layouts/main-layout/main-layout.component').then((m) => m.MainLayoutComponent),
     children: [
       {
         path: '',
@@ -28,27 +27,20 @@ export const routes: Routes = [
       },
       {
         path: 'inventory',
-        loadChildren: () =>
-          import('./features/inventory/inventory.routes').then((m) => m.inventoryRoutes),
+        loadChildren: () => import('./features/inventory/inventory.routes').then((m) => m.inventoryRoutes),
       },
       {
         path: 'purchase-orders',
-        loadChildren: () =>
-          import('./features/purchase-orders/purchase-orders.routes').then(
-            (m) => m.purchaseOrderRoutes,
-          ),
+        loadChildren: () => import('./features/purchase-orders/purchase-orders.routes').then((m) => m.purchaseOrderRoutes),
       },
       {
         path: 'management',
-        loadChildren: () =>
-          import('./features/management/management.routes').then((m) => m.managementRoutes),
+        loadChildren: () => import('./features/management/management.routes').then((m) => m.managementRoutes),
       },
       {
         path: 'account',
         loadComponent: () =>
-          import('./core/auth/containers/account-settings/account-settings.component').then(
-            (m) => m.AccountSettingsComponent,
-          ),
+          import('./core/auth/containers/account-settings/account-settings.component').then((m) => m.AccountSettingsComponent),
       },
       {
         path: '**',

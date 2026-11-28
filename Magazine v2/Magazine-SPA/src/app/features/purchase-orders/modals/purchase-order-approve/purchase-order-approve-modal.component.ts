@@ -16,14 +16,7 @@ interface PurchaseOrderApproveModalData {
 
 @Component({
   selector: 'app-purchase-order-approve-modal',
-  imports: [
-    FormsModule,
-    MatButtonModule,
-    MatDialogModule,
-    DialogHeaderComponent,
-    FormInputComponent,
-    FormTextareaComponent,
-  ],
+  imports: [FormsModule, MatButtonModule, MatDialogModule, DialogHeaderComponent, FormInputComponent, FormTextareaComponent],
   templateUrl: './purchase-order-approve-modal.component.html',
   styleUrls: ['../../../../shared/styles/management-modal.scss'],
 })

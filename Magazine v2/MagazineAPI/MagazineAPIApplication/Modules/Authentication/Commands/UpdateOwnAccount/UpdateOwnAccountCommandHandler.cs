@@ -1,3 +1,4 @@
+using MagazineAPIDomain.Authorization;
 using MagazineAPIApplication.Common.Exceptions;
 using MagazineAPIApplication.Common.Security;
 using MagazineAPIApplication.Modules.Users;
@@ -7,7 +8,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Authentication;
 
-public sealed class UpdateOwnAccountCommandHandler(
+public class UpdateOwnAccountCommandHandler(
     IRepository<User> userRepository,
     IRepository<Role> roleRepository,
     IRepository<Warehouse> warehouseRepository,
@@ -68,7 +69,7 @@ public sealed class UpdateOwnAccountCommandHandler(
         await userRepository.UpdateAsync(user, cancellationToken);
         var token = jwtTokenService.CreateToken(user, role.Name).AccessToken;
         var view = new UserView(user.Id, user.Login, user.FirstName, user.LastName,
-            user.Email, user.RoleId, role.Name, user.WarehouseId, warehouse?.Name);
+            user.Email, user.RoleId, role.Name, user.WarehouseId, warehouse?.Name, role.Id == RoleIds.Administrator);
         return new UpdatedAccountResult(token, view);
     }
 }

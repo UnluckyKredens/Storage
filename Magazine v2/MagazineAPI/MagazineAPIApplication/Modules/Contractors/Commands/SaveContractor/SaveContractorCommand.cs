@@ -3,7 +3,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Contractors;
 
-public sealed record SaveContractorCommand(
+public record SaveContractorCommand(
     Guid? Id,
     string Name,
     string TaxNumber,

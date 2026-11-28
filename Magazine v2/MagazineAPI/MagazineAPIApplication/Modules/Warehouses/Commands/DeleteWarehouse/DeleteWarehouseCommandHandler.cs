@@ -6,7 +6,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Warehouses;
 
-public sealed class DeleteWarehouseCommandHandler(IRepository<Warehouse> repository,
+public class DeleteWarehouseCommandHandler(IRepository<Warehouse> repository,
     IRepository<Location> dependentRepository, IRepository<User> userRepository,
     IWarehouseContext warehouseContext)
     : ICommandHandler<DeleteWarehouseCommand, bool>

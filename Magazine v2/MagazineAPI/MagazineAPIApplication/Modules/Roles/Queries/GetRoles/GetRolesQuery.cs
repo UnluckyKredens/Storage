@@ -3,4 +3,4 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Roles;
 
-public sealed record GetRolesQuery : IQuery<IReadOnlyList<RolePermissionsResult>>;
+public record GetRolesQuery : IQuery<IReadOnlyList<RolePermissionsResult>>;

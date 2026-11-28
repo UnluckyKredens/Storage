@@ -8,7 +8,7 @@ import { FormInputComponent } from '../../../../shared/components/form-input/for
 import { SearchSelectComponent } from '../../../../shared/components/search-select/search-select.component';
 import { FormSelectComponent } from '../../../../shared/components/form-select/form-select.component';
 import { InventoryItem } from '../../models/inventory.models';
-import { SelectOption } from '../../../../shared/models/master-data.models';
+import { SelectOption } from '../../../../shared/models/ui/select-option.model';
 import { InventoryService } from '../../services/inventory.service';
 import { isValidQuantity, quantityStep } from '../../../../shared/utils/quantity';
 import { NotifyingError } from '../../../../shared/utils/notifying-error';
@@ -44,7 +44,7 @@ export class InventoryModalComponent extends NotifyingError implements OnInit {
     reservedQuantity: Number(this.data.row?.reservedQuantity ?? 0),
   };
   saving = signal(false);
-  private unitSymbols: Record<string, string> = {};
+  private fractionalProducts: Record<string, boolean> = {};
   readonly products = signal<SelectOption[]>(this.rowOptions().products);
   readonly locations = signal<SelectOption[]>(this.rowOptions().locations);
 
@@ -52,7 +52,7 @@ export class InventoryModalComponent extends NotifyingError implements OnInit {
     if (this.data.mode !== 'form') return;
     this.service.getFormOptions().subscribe({
       next: (options) => {
-        this.unitSymbols = options.unitSymbols;
+        this.fractionalProducts = options.fractionalProducts;
         if (this.data.row) return;
         this.products.set(options.products);
         this.locations.set(options.locations);
@@ -71,7 +71,7 @@ export class InventoryModalComponent extends NotifyingError implements OnInit {
   }
 
   get quantityStep(): number {
-    return quantityStep(this.unitSymbols[this.form.productId]);
+    return quantityStep(this.fractionalProducts[this.form.productId] ?? false);
   }
 
   get title(): string {
@@ -102,7 +102,7 @@ export class InventoryModalComponent extends NotifyingError implements OnInit {
   }
 
   private formIsValid(): boolean {
-    if (!isValidQuantity(this.form.quantity, this.unitSymbols[this.form.productId])) {
+    if (!isValidQuantity(this.form.quantity, this.fractionalProducts[this.form.productId] ?? false)) {
       this.error =
         this.quantityStep === 1
           ? 'Dla tej jednostki miary ilość musi być liczbą całkowitą.'

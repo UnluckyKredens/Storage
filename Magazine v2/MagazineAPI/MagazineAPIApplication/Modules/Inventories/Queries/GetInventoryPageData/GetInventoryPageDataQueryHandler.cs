@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPIApplication.Modules.Inventories;
 
-public sealed class GetInventoryPageDataQueryHandler(
+public class GetInventoryPageDataQueryHandler(
     IRepository<Product> productRepository,
     IRepository<Location> locationRepository,
     IRepository<Warehouse> warehouseRepository,
@@ -20,7 +20,7 @@ public sealed class GetInventoryPageDataQueryHandler(
         var products = await productRepository.Query()
             .Where(product => product.IsActive)
             .OrderBy(product => product.Name)
-            .Select(product => new ProductOption(product.Id, product.Name, product.Sku, product.UnitOfMeasure.Symbol))
+            .Select(product => new ProductOption(product.Id, product.Name, product.Sku, product.UnitOfMeasure.Symbol, product.UnitOfMeasure.AllowsFraction))
             .ToArrayAsync(cancellationToken);
         var locationQuery = locationRepository.Query();
         if (warehouseContext.WarehouseId is { } activeWarehouseId)
