@@ -9,22 +9,14 @@ import { DialogHeaderComponent } from '../../../../shared/components/dialog-head
 import { FormInputComponent } from '../../../../shared/components/form-input/form-input.component';
 import { FormTextareaComponent } from '../../../../shared/components/form-textarea/form-textarea.component';
 import { SearchSelectComponent } from '../../../../shared/components/search-select/search-select.component';
-import { PurchaseOrderPageData, PurchaseOrderProduct } from '../../models/purchase-orders.models';
+import { PurchaseOrderProduct } from '../../../../shared/models/entities/purchase-order-product.model';
 import { SelectOption } from '../../../../shared/models/ui/select-option.model';
-import { PurchaseOrderFormItem, PurchaseOrderService } from '../../services/purchase-order.service';
-import { NotifyingError } from '../../../../shared/utils/notifying-error';
+import { PurchaseOrderService } from '../../services/purchase-order.service';
 import { addQuantities, isValidQuantity, quantityStep } from '../../../../shared/utils/quantity';
-
-interface PurchaseOrderModalData {
-  pageData: PurchaseOrderPageData;
-}
-
-interface PurchaseOrderDraftItem extends PurchaseOrderFormItem {
-  productName: string;
-  sku: string;
-  barcode: string;
-  totalPrice: number;
-}
+import { PurchaseOrderModalData } from '../../../../shared/models/ui/purchase-order-modal-data.model';
+import { PurchaseOrderDraftItem } from '../../../../shared/models/ui/purchase-order-draft-item.model';
+import { ViewState } from '../../../../shared/models/state/view-state.model';
+import { NotificationService } from '../../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-purchase-order-modal',
@@ -42,7 +34,7 @@ interface PurchaseOrderDraftItem extends PurchaseOrderFormItem {
   templateUrl: './purchase-order-modal.component.html',
   styleUrls: ['../../../../shared/styles/management-modal.scss', './purchase-order-modal.component.scss'],
 })
-export class PurchaseOrderModalComponent extends NotifyingError {
+export class PurchaseOrderModalComponent {
   readonly data = inject<PurchaseOrderModalData>(MAT_DIALOG_DATA);
   private readonly service = inject(PurchaseOrderService);
   private readonly dialogRef = inject(MatDialogRef<PurchaseOrderModalComponent, boolean>);
@@ -53,7 +45,8 @@ export class PurchaseOrderModalComponent extends NotifyingError {
   unitPrice: number | null = null;
   notes = '';
   items: PurchaseOrderDraftItem[] = [];
-  saving = signal(false);
+  private readonly notification = inject(NotificationService);
+  readonly state = signal<ViewState>({ status: 'idle', message: '' });
 
   get supplierOptions(): SelectOption[] {
     return this.data.pageData.suppliers.map((supplier) => ({
@@ -86,15 +79,16 @@ export class PurchaseOrderModalComponent extends NotifyingError {
   addItem(): void {
     const product = this.findProduct(this.selectedProductId);
     if (!product || this.quantity <= 0 || this.unitPrice === null || this.unitPrice < 0) {
-      this.error = 'Wybierz produkt, ilość większą od zera i poprawną cenę.';
+      this.showError('Wybierz produkt, ilość większą od zera i poprawną cenę.');
       return;
     }
 
     if (!isValidQuantity(this.quantity, product.unitAllowsFraction)) {
-      this.error =
+      this.showError(
         this.quantityStep === 1
           ? 'Dla tej jednostki miary ilość musi być liczbą całkowitą.'
-          : 'Ilość może mieć najwyżej 3 miejsca po przecinku.';
+          : 'Ilość może mieć najwyżej 3 miejsca po przecinku.',
+      );
       return;
     }
 
@@ -114,8 +108,6 @@ export class PurchaseOrderModalComponent extends NotifyingError {
         totalPrice: this.quantity * this.unitPrice,
       });
     }
-
-    this.error = '';
     this.selectedProductId = '';
     this.quantity = 1;
     this.unitPrice = null;
@@ -127,16 +119,15 @@ export class PurchaseOrderModalComponent extends NotifyingError {
 
   save(): void {
     if (!this.contractorId) {
-      this.error = 'Wybierz dostawcę.';
+      this.showError('Wybierz dostawcę.');
       return;
     }
     if (this.items.length === 0) {
-      this.error = 'Dodaj co najmniej jedną pozycję zamówienia.';
+      this.showError('Dodaj co najmniej jedną pozycję zamówienia.');
       return;
     }
 
-    this.saving.set(true);
-    this.error = '';
+    this.state.set({ status: 'saving', message: '' });
     this.service
       .create({
         contractorId: this.contractorId,
@@ -150,13 +141,17 @@ export class PurchaseOrderModalComponent extends NotifyingError {
       .subscribe({
         next: () => this.dialogRef.close(true),
         error: (error: HttpErrorResponse) => {
-          this.saving.set(false);
-          this.error = error.error?.message ?? 'Nie udało się utworzyć zamówienia.';
+          this.showError(error.error?.message ?? 'Nie udało się utworzyć zamówienia.');
         },
       });
   }
 
   private findProduct(productId: string): PurchaseOrderProduct | undefined {
     return this.data.pageData.products.find((product) => product.productId === productId);
+  }
+
+  private showError(message: string): void {
+    this.state.set({ status: 'error', message });
+    this.notification.error(message);
   }
 }

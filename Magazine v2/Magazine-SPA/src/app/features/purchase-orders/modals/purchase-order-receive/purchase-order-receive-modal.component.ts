@@ -6,13 +6,10 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { FormTextareaComponent } from '../../../../shared/components/form-textarea/form-textarea.component';
 import { DialogHeaderComponent } from '../../../../shared/components/dialog-header/dialog-header.component';
-import { PurchaseOrder } from '../../models/purchase-orders.models';
 import { PurchaseOrderService } from '../../services/purchase-order.service';
-import { NotifyingError } from '../../../../shared/utils/notifying-error';
-
-interface PurchaseOrderReceiveModalData {
-  order: PurchaseOrder;
-}
+import { PurchaseOrderReceiveModalData } from '../../../../shared/models/ui/purchase-order-receive-modal-data.model';
+import { ViewState } from '../../../../shared/models/state/view-state.model';
+import { NotificationService } from '../../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-purchase-order-receive-modal',
@@ -20,14 +17,15 @@ interface PurchaseOrderReceiveModalData {
   templateUrl: './purchase-order-receive-modal.component.html',
   styleUrls: ['../../../../shared/styles/management-modal.scss', './purchase-order-receive-modal.component.scss'],
 })
-export class PurchaseOrderReceiveModalComponent extends NotifyingError {
+export class PurchaseOrderReceiveModalComponent {
   readonly data = inject<PurchaseOrderReceiveModalData>(MAT_DIALOG_DATA);
   private readonly service = inject(PurchaseOrderService);
   private readonly dialogRef = inject(MatDialogRef<PurchaseOrderReceiveModalComponent, boolean>);
 
   checkedItemIds = new Set<string>();
   notes = '';
-  saving = signal(false);
+  private readonly notification = inject(NotificationService);
+  readonly state = signal<ViewState>({ status: 'idle', message: '' });
 
   get allChecked(): boolean {
     return this.data.order.items.length > 0 && this.data.order.items.every((item) => this.checkedItemIds.has(item.id));
@@ -40,12 +38,11 @@ export class PurchaseOrderReceiveModalComponent extends NotifyingError {
 
   save(): void {
     if (!this.allChecked) {
-      this.error = 'Potwierdź wszystkie pozycje z checklisty.';
+      this.showError('Potwierdź wszystkie pozycje z checklisty.');
       return;
     }
 
-    this.saving.set(true);
-    this.error = '';
+    this.state.set({ status: 'saving', message: '' });
     this.service
       .receive(this.data.order.id, {
         checkedItemIds: [...this.checkedItemIds],
@@ -54,9 +51,13 @@ export class PurchaseOrderReceiveModalComponent extends NotifyingError {
       .subscribe({
         next: () => this.dialogRef.close(true),
         error: (error: HttpErrorResponse) => {
-          this.saving.set(false);
-          this.error = error.error?.message ?? 'Nie udało się przyjąć zamówienia.';
+          this.showError(error.error?.message ?? 'Nie udało się przyjąć zamówienia.');
         },
       });
+  }
+
+  private showError(message: string): void {
+    this.state.set({ status: 'error', message });
+    this.notification.error(message);
   }
 }

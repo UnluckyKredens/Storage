@@ -25,14 +25,14 @@
         required
       />
       <app-form-input label="Cena zakupu" type="number" name="unitPrice" [(ngModel)]="unitPrice" [min]="0" [step]="0.01" required />
-      <button mat-flat-button type="button" [disabled]="saving()" (click)="addItem()">
+      <button mat-flat-button type="button" [disabled]="state().status === 'saving'" (click)="addItem()">
         <mat-icon>add</mat-icon>
         Dodaj
       </button>
     </section>
 
-    @if (error) {
-      <p class="modal-error">{{ error }}</p>
+    @if (state().status === 'error') {
+      <p class="modal-error">{{ state().message }}</p>
     }
 
     <section class="purchase-order-items">
@@ -60,9 +60,9 @@
   </mat-dialog-content>
 
   <mat-dialog-actions align="end">
-    <button mat-button type="button" [disabled]="saving()" mat-dialog-close>Anuluj</button>
-    <button mat-flat-button type="submit" [disabled]="saving()">
-      {{ saving() ? 'Zapisywanie...' : 'Utwórz zamówienie' }}
+    <button mat-button type="button" [disabled]="state().status === 'saving'" mat-dialog-close>Anuluj</button>
+    <button mat-flat-button type="submit" [disabled]="state().status === 'saving'">
+      {{ state().status === 'saving' ? 'Zapisywanie...' : 'Utwórz zamówienie' }}
     </button>
   </mat-dialog-actions>
 </form>

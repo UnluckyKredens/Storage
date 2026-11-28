@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { DialogHeaderComponent } from '../../../../shared/components/dialog-header/dialog-header.component';
-import { PurchaseOrderPageData } from '../../../purchase-orders/models/purchase-orders.models';
+import { PurchaseOrderPageData } from '../../../../shared/models/responses/purchase-order-page-data.response';
 import { ShipmentService } from '../../../shipments/services/shipment.service';
 import { PurchaseOrderService } from '../../../purchase-orders/services/purchase-order.service';
 import { WarehouseDashboardAlert, WarehouseDashboardBackorder } from '../../models/dashboard.models';
