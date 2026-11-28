@@ -4,7 +4,7 @@ using MagazineAPIDomain.Authorization;
 
 namespace MagazineAPI.Authentication;
 
-public sealed class HttpWarehouseContext(IHttpContextAccessor httpContextAccessor)
+public class HttpWarehouseContext(IHttpContextAccessor httpContextAccessor)
     : IWarehouseContext
 {
     private AuthenticatedAccount? Account => httpContextAccessor.HttpContext?.Items[AuthenticatedAccount.ContextKey] as AuthenticatedAccount;

@@ -74,9 +74,7 @@
   padding: 10px 0;
   border-bottom: 1px solid var(--app-border);
 
-  strong,
-  span,
-  small {
+  strong, span, small {
     display: block;
   }
 
@@ -98,11 +96,7 @@
 }
 
 @media (width <= 760px) {
-  .shipment-route,
-  .shipment-entry,
-  .shipment-entry-choice,
-  .shipment-entry-amount,
-  .shipment-item {
+  .shipment-route, .shipment-entry, .shipment-entry-choice, .shipment-entry-amount, .shipment-item {
     grid-template-columns: 1fr;
   }
 }

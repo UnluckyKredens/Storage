@@ -61,17 +61,11 @@ export class ProductSalesStatsComponent {
   });
   readonly worstXaxis = computed<ApexXAxis>(() => {
     const items = this.stats()?.worstSellers ?? [];
-    return this.axis(
-      items,
-      Math.max(0, ...items.map((item) => Math.max(item.soldQuantity, item.stockQuantity))),
-    );
+    return this.axis(items, Math.max(0, ...items.map((item) => Math.max(item.soldQuantity, item.stockQuantity))));
   });
 
   readonly bestColors = [ProductSalesStatsComponent.soldColor];
-  readonly worstColors = [
-    ProductSalesStatsComponent.soldColor,
-    ProductSalesStatsComponent.stockColor,
-  ];
+  readonly worstColors = [ProductSalesStatsComponent.soldColor, ProductSalesStatsComponent.stockColor];
 
   readonly chart: ApexChart = {
     type: 'bar',
@@ -105,13 +99,11 @@ export class ProductSalesStatsComponent {
     shared: true,
     intersect: false,
     y: {
-      formatter: (value: number) =>
-        new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 3 }).format(value) + ' szt.',
+      formatter: (value: number) => new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 3 }).format(value) + ' szt.',
     },
   };
 
   constructor() {
-    // Ładuje dane przy starcie oraz przy zmianie okresu lub magazynu (efekt śledzi oba sygnały).
     effect(() => {
       const days = this.days();
       this.account.activeWarehouseId();

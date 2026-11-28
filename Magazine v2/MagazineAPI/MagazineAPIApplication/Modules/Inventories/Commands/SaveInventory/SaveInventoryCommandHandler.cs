@@ -11,7 +11,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Inventories;
 
-public sealed class SaveInventoryCommandHandler(
+public class SaveInventoryCommandHandler(
     IRepository<Inventory> inventoryRepository,
     IRepository<Product> productRepository,
     IRepository<UnitOfMeasure> unitRepository,
@@ -28,8 +28,8 @@ public sealed class SaveInventoryCommandHandler(
             throw new CommandValidationException("Ilość i rezerwacja muszą być nieujemne, a rezerwacja nie może przekraczać ilości.");
         var product = await productRepository.FirstOrDefaultAsync(x => x.Id == command.ProductId, cancellationToken)
             ?? throw new CommandValidationException("Produkt nie istnieje.");
-        var unitSymbol = (await unitRepository.FirstOrDefaultAsync(x => x.Id == product.UnitOfMeasureId, cancellationToken))?.Symbol;
-        QuantityRules.Ensure(command.Quantity, unitSymbol, allowZero: true);
+        var allowsFraction = (await unitRepository.FirstOrDefaultAsync(x => x.Id == product.UnitOfMeasureId, cancellationToken))?.AllowsFraction ?? false;
+        QuantityRules.Ensure(command.Quantity, allowsFraction, allowZero: true);
         var location = await locationRepository.FirstOrDefaultAsync(
             x => x.Id == command.LocationId, cancellationToken)
             ?? throw new CommandValidationException("Lokalizacja nie istnieje.");

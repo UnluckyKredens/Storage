@@ -2,11 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import {
-  ProductSalesStats,
-  WarehouseDashboard,
-  WarehouseFlowStats,
-} from '../models/dashboard.models';
+import { warehouseScoped } from '../../../core/http/warehouse-scoped';
+import { ProductSalesStats, WarehouseDashboard, WarehouseFlowStats } from '../models/dashboard.models';
 
 @Injectable({ providedIn: 'root' })
 export class WarehouseDashboardService {
@@ -14,14 +11,14 @@ export class WarehouseDashboardService {
   private readonly apiUrl = `${environment.apiUrl}/WarehouseDashboard`;
 
   get(): Observable<WarehouseDashboard> {
-    return this.http.get<WarehouseDashboard>(this.apiUrl);
+    return this.http.get<WarehouseDashboard>(this.apiUrl, warehouseScoped());
   }
 
   getFlow(days: number): Observable<WarehouseFlowStats> {
-    return this.http.get<WarehouseFlowStats>(`${this.apiUrl}/flow`, { params: { days } });
+    return this.http.get<WarehouseFlowStats>(`${this.apiUrl}/flow`, { params: { days }, ...warehouseScoped() });
   }
 
   getSales(days: number): Observable<ProductSalesStats> {
-    return this.http.get<ProductSalesStats>(`${this.apiUrl}/sales`, { params: { days } });
+    return this.http.get<ProductSalesStats>(`${this.apiUrl}/sales`, { params: { days }, ...warehouseScoped() });
   }
 }

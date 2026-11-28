@@ -9,7 +9,7 @@ using MagazineAPIEvent.Request;
 
 namespace MagazineAPI.Services;
 
-public sealed class StorefrontOrderService(AppDbContext db, IAuditLogWriter audit, IPublisher publisher)
+public class StorefrontOrderService(AppDbContext db, IAuditLogWriter audit, IPublisher publisher)
 {
     public IQueryable<StorefrontOrder> OrdersWithAllocations() => db.StorefrontOrders
         .Include(order => order.Items).ThenInclude(item => item.Allocations);
@@ -34,7 +34,6 @@ public sealed class StorefrontOrderService(AppDbContext db, IAuditLogWriter audi
             await publisher.Publish(new InventoryChangedEvent(inventory.ProductId, inventory.LocationId,
                 inventory.Quantity, inventory.ReservedQuantity, inventory.Id, 0), ct);
         }
-        // Po zwolnieniu rezerwacji alokacje nic już nie trzymają, więc nie zostawiamy ich w bazie jako nieskonsumowanych.
         db.StorefrontOrderAllocations.RemoveRange(order.Items.SelectMany(item => item.Allocations).ToArray());
         order.Status = StorefrontOrderStatus.Cancelled;
         await audit.RecordAsync(new AuditLogRecord("Cancel", nameof(StorefrontOrder),

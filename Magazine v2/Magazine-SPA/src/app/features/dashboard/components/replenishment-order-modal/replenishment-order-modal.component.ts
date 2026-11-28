@@ -8,10 +8,7 @@ import { DialogHeaderComponent } from '../../../../shared/components/dialog-head
 import { PurchaseOrderPageData } from '../../../purchase-orders/models/purchase-orders.models';
 import { ShipmentService } from '../../../shipments/services/shipment.service';
 import { PurchaseOrderService } from '../../../purchase-orders/services/purchase-order.service';
-import {
-  WarehouseDashboardAlert,
-  WarehouseDashboardBackorder,
-} from '../../models/dashboard.models';
+import { WarehouseDashboardAlert, WarehouseDashboardBackorder } from '../../models/dashboard.models';
 import { NotifyingError } from '../../../../shared/utils/notifying-error';
 
 interface ReplenishmentModalData {
@@ -34,14 +31,7 @@ interface ReplenishmentLine {
 
 @Component({
   selector: 'app-replenishment-order-modal',
-  imports: [
-    CurrencyPipe,
-    DecimalPipe,
-    FormsModule,
-    MatButtonModule,
-    MatDialogModule,
-    DialogHeaderComponent,
-  ],
+  imports: [CurrencyPipe, DecimalPipe, FormsModule, MatButtonModule, MatDialogModule, DialogHeaderComponent],
   templateUrl: './replenishment-order-modal.component.html',
   styleUrl: './replenishment-order-modal.component.scss',
 })
@@ -75,14 +65,11 @@ export class ReplenishmentOrderModalComponent extends NotifyingError {
     if (this.data.mode === 'request') {
       this.shipments
         .createRequest({
-          items: this.lines
-            .filter((line) => line.quantity > 0)
-            .map((line) => ({ productId: line.productId, quantity: line.quantity })),
+          items: this.lines.filter((line) => line.quantity > 0).map((line) => ({ productId: line.productId, quantity: line.quantity })),
         })
         .subscribe({
           next: () => this.dialogRef.close(true),
-          error: (error: HttpErrorResponse) =>
-            this.fail(error, 'Nie udało się złożyć prośby o wysyłkę.'),
+          error: (error: HttpErrorResponse) => this.fail(error, 'Nie udało się złożyć prośby o wysyłkę.'),
         });
       return;
     }
@@ -110,9 +97,7 @@ export class ReplenishmentOrderModalComponent extends NotifyingError {
   }
 
   private buildLines(): ReplenishmentLine[] {
-    const products = new Map(
-      this.data.pageData.products.map((product) => [product.productId, product]),
-    );
+    const products = new Map(this.data.pageData.products.map((product) => [product.productId, product]));
     const backorders = new Map<string, number>();
     if (this.data.mode === 'purchase') {
       for (const item of this.data.backorders) {
@@ -125,20 +110,11 @@ export class ReplenishmentOrderModalComponent extends NotifyingError {
       const product = products.get(alert.productId);
       if (!product) continue;
       const target = alert.optimumQuantity ?? alert.minimumQuantity * 2;
-      lines.set(
-        product.productId,
-        this.line(
-          product,
-          alert.availableQuantity,
-          Math.max(target - alert.availableQuantity, 0),
-          backorders,
-        ),
-      );
+      lines.set(product.productId, this.line(product, alert.availableQuantity, Math.max(target - alert.availableQuantity, 0), backorders));
     }
     for (const [productId] of backorders) {
       const product = products.get(productId);
-      if (product && !lines.has(productId))
-        lines.set(productId, this.line(product, 0, 0, backorders));
+      if (product && !lines.has(productId)) lines.set(productId, this.line(product, 0, 0, backorders));
     }
     return [...lines.values()].filter((line) => line.quantity > 0);
   }

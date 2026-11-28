@@ -1,15 +1,10 @@
 <section class="management-page">
-  <app-table-navigation-component
-    title="Zakupy do spakowania"
-    backLink="/main/management"
-    [showAddButton]="false"
-  />
+  <app-table-navigation-component title="Zakupy do spakowania" backLink="/main/management" [showAddButton]="false" />
 
   @if (pool().length > 0) {
     <h2 class="section-title">Zamówienia do przyjęcia ({{ pool().length }})</h2>
     <p class="section-hint">
-      Nowe zamówienia ze sklepu nie mają jeszcze magazynu. Pierwszy magazyn, który je przyjmie,
-      rezerwuje towar i realizuje zamówienie.
+      Nowe zamówienia ze sklepu nie mają jeszcze magazynu. Pierwszy magazyn, który je przyjmie, rezerwuje towar i realizuje zamówienie.
     </p>
     <div class="table-wrapper pool-table">
       <table mat-table [dataSource]="pool()" aria-label="Tabela: Zamówienia do przyjęcia">
@@ -37,8 +32,7 @@
                 <span>
                   {{ item.productName }}
                   <small [class.short]="item.availableHere < item.quantity">
-                    Potrzeba: <strong>{{ item.quantity | number: '1.0-3' }}</strong> / wolne na
-                    stanie:
+                    Potrzeba: <strong>{{ item.quantity | number: '1.0-3' }}</strong> / wolne na stanie:
                     <strong>{{ item.availableHere | number: '1.0-3' }}</strong>
                   </small>
                 </span>
@@ -120,11 +114,7 @@
                   Potrzeba: <strong>{{ item.quantity | number: '1.0-3' }}</strong> / na stanie:
                   <strong>{{ item.stockQuantity | number: '1.0-3' }}</strong>
                 </small>
-                <small>{{
-                  item.allocations.length
-                    ? 'Zarezerwowano: ' + allocationLabel(item.allocations)
-                    : 'brak alokacji'
-                }}</small>
+                <small>{{ item.allocations.length ? 'Zarezerwowano: ' + allocationLabel(item.allocations) : 'brak alokacji' }}</small>
               </span>
             }
           </div>
@@ -148,34 +138,13 @@
         <td mat-cell *matCellDef="let row">
           <div class="actions">
             @if (canPack && row.status === 'Nowe') {
-              <button
-                mat-button
-                type="button"
-                [disabled]="processing() === row.id"
-                (click)="accept(row)"
-              >
-                Akceptuj
-              </button>
+              <button mat-button type="button" [disabled]="processing() === row.id" (click)="accept(row)">Akceptuj</button>
             }
             @if (canPack && row.status === 'Przyjęte do realizacji') {
-              <button
-                mat-button
-                type="button"
-                [disabled]="processing() === row.id"
-                (click)="pack(row)"
-              >
-                Spakuj
-              </button>
+              <button mat-button type="button" [disabled]="processing() === row.id" (click)="pack(row)">Spakuj</button>
             }
             @if (canPack && (row.status === 'Nowe' || row.status === 'Przyjęte do realizacji')) {
-              <button
-                mat-button
-                type="button"
-                [disabled]="processing() === row.id"
-                (click)="cancel(row)"
-              >
-                Anuluj
-              </button>
+              <button mat-button type="button" [disabled]="processing() === row.id" (click)="cancel(row)">Anuluj</button>
             }
             <button mat-button type="button" (click)="printDocument(row)">Lista</button>
           </div>

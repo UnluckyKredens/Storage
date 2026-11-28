@@ -1,24 +1,10 @@
-import {
-  booleanAttribute,
-  Component,
-  ElementRef,
-  forwardRef,
-  Input,
-  ViewChild,
-  OnChanges,
-} from '@angular/core';
+import { booleanAttribute, Component, ElementRef, forwardRef, Input, ViewChild, OnChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import {
-  ControlValueAccessor,
-  NG_VALIDATORS,
-  NG_VALUE_ACCESSOR,
-  ValidationErrors,
-  Validator,
-} from '@angular/forms';
+import { ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { FormSelectOption } from '../form-select/form-select.component';
+import { FormSelectOption } from '../../models/ui/form-select-option.model';
 
 @Component({
   selector: 'app-search-select',
@@ -97,7 +83,6 @@ export class SearchSelectComponent implements ControlValueAccessor, Validator, O
     this.onValidatorChange = fn;
   }
 
-  /** Ponownie waliduje pole, gdy po ustawieniu wartości zmienią się np. `required`, `min` lub `disabled`. */
   ngOnChanges(): void {
     this.onValidatorChange();
   }

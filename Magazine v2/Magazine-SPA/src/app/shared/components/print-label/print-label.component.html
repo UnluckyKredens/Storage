@@ -1,0 +1,24 @@
+<div class="label">
+  <h2>{{ label.title }}</h2>
+  <p class="muted">{{ label.subtitle }}</p>
+  <div class="label-code">
+    <img [src]="label.codes.qr" width="180" height="180" alt="QR wysyłki" />
+    <img class="barcode" [src]="label.codes.barcode" alt="Kod kreskowy wysyłki" />
+    <div class="identifier">{{ label.codes.identifier }}</div>
+  </div>
+  <div class="party-title">Skąd</div>
+  <div class="party-body">
+    <strong>{{ label.from.name }}</strong>
+    @if (label.from.address) {
+      <div>{{ label.from.address }}</div>
+    }
+  </div>
+  <div class="party-title">Dokąd</div>
+  <div class="party-body">
+    <strong>{{ label.to.name }}</strong>
+    @if (label.to.address) {
+      <div>{{ label.to.address }}</div>
+    }
+  </div>
+  <p><strong>Pozycji:</strong> {{ label.itemsCount }}</p>
+</div>

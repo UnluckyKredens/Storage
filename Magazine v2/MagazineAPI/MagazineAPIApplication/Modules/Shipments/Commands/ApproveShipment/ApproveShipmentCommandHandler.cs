@@ -10,7 +10,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Shipments;
 
-public sealed class ApproveShipmentCommandHandler(
+public class ApproveShipmentCommandHandler(
     IRepository<Shipment> shipmentRepository,
     IRepository<ShipmentItem> shipmentItemRepository,
     IShipmentReservationService shipmentReservationService,

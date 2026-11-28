@@ -1,3 +1,4 @@
+using MagazineAPIDomain.Authorization;
 using MagazineAPIApplication.Common.Exceptions;
 using MagazineAPIApplication.Common.Security;
 using MagazineAPIDomain.Entities;
@@ -6,7 +7,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Users;
 
-public sealed class GetUserQueryHandler(IRepository<User> userRepository, IRepository<Role> roleRepository,
+public class GetUserQueryHandler(IRepository<User> userRepository, IRepository<Role> roleRepository,
     IRepository<Warehouse> warehouseRepository, IWarehouseContext warehouseContext)
     : IQueryHandler<GetUserQuery, UserView>
 {
@@ -22,6 +23,6 @@ public sealed class GetUserQueryHandler(IRepository<User> userRepository, IRepos
         var warehouse = user.WarehouseId is null ? null : await warehouseRepository.FirstOrDefaultAsync(
             x => x.Id == user.WarehouseId, cancellationToken);
         return new UserView(user.Id, user.Login, user.FirstName, user.LastName,
-            user.Email, user.RoleId, role?.Name ?? string.Empty, user.WarehouseId, warehouse?.Name);
+            user.Email, user.RoleId, role?.Name ?? string.Empty, user.WarehouseId, warehouse?.Name, user.RoleId == RoleIds.Administrator);
     }
 }

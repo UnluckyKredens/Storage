@@ -10,7 +10,7 @@ namespace MagazineAPI.Controllers;
 [ApiController]
 [HasPermission(PermissionCodes.RolesManage)]
 [Route("api/[controller]")]
-public sealed class PermissionsController(ISender sender) : ControllerBase
+public class PermissionsController(ISender sender) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<PermissionView>>> GetAll(CancellationToken cancellationToken)

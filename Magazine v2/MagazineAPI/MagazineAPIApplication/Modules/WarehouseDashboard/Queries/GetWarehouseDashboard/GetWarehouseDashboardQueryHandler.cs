@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPIApplication.Modules.WarehouseDashboard;
 
-public sealed class GetWarehouseDashboardQueryHandler(
+public class GetWarehouseDashboardQueryHandler(
     IRepository<Inventory> inventoryRepository,
     IRepository<Product> productRepository,
     IRepository<Location> locationRepository,
@@ -75,8 +75,6 @@ public sealed class GetWarehouseDashboardQueryHandler(
                 var minimumQuantity = product?.MinimumQuantity ?? 0;
                 var optimumQuantity = product?.OptimumQuantity;
 
-                // Zgodnie ze specyfikacją: dostępna ilość <= minimum to zawsze „poniżej minimum”;
-                // brak stanu i pełna rezerwacja są doprecyzowaniem komunikatu, a nie osobnym, silniejszym alertem.
                 if (minimumQuantity > 0 && availableQuantity <= minimumQuantity)
                 {
                     var message = availableQuantity > 0
@@ -137,7 +135,6 @@ public sealed class GetWarehouseDashboardQueryHandler(
                         optimumQuantity,
                         "Stan dostępny jest poniżej optimum.");
                 }
-
 
                 return null;
             })

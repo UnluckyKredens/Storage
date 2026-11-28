@@ -9,7 +9,7 @@ import { DialogHeaderComponent } from '../../../../shared/components/dialog-head
 import { FormInputComponent } from '../../../../shared/components/form-input/form-input.component';
 import { FormSelectComponent } from '../../../../shared/components/form-select/form-select.component';
 import { SearchSelectComponent } from '../../../../shared/components/search-select/search-select.component';
-import { SelectOption } from '../../../../shared/models/master-data.models';
+import { SelectOption } from '../../../../shared/models/ui/select-option.model';
 import { ShipmentProduct, ShipmentProductOption } from '../../models/shipments.models';
 import { ShipmentFormItem, ShipmentService } from '../../services/shipment.service';
 import { NotifyingError } from '../../../../shared/utils/notifying-error';
@@ -51,7 +51,7 @@ interface ShipmentDraftItem extends ShipmentFormItem {
 export class ShipmentModalComponent extends NotifyingError implements OnInit {
   readonly data = inject<ShipmentModalData>(MAT_DIALOG_DATA);
   private readonly service = inject(ShipmentService);
-  private readonly unitSymbols: Record<string, string | null> = {};
+  private readonly fractionalProducts: Record<string, boolean> = {};
   private readonly dialogRef = inject(MatDialogRef<ShipmentModalComponent, boolean>);
   readonly modalTitle = this.data?.mode === 'request' ? 'Prośba o wysyłkę' : 'Dodaj wysyłkę';
 
@@ -90,7 +90,7 @@ export class ShipmentModalComponent extends NotifyingError implements OnInit {
   }
 
   get quantityStep(): number {
-    return quantityStep(this.unitSymbols[this.selectedProductId]);
+    return quantityStep(this.fractionalProducts[this.selectedProductId] ?? false);
   }
 
   barcodeChanged(value: string | number | null): void {
@@ -118,9 +118,7 @@ export class ShipmentModalComponent extends NotifyingError implements OnInit {
     this.error = '';
     this.loadingProduct.set(true);
     const lookupMode = barcode ? 'barcode' : 'product';
-    const request = barcode
-      ? this.service.getProductByBarcode(barcode)
-      : this.service.getProduct(productId);
+    const request = barcode ? this.service.getProductByBarcode(barcode) : this.service.getProduct(productId);
 
     request.subscribe({
       next: (product) => {
@@ -153,9 +151,7 @@ export class ShipmentModalComponent extends NotifyingError implements OnInit {
         : 'Wybierz magazyn docelowy i dodaj co najmniej jedną pozycję.';
       return;
     }
-    const invalidItem = this.items.find(
-      (item) => !this.isRequestMode && item.quantity > item.availableQuantity,
-    );
+    const invalidItem = this.items.find((item) => !this.isRequestMode && item.quantity > item.availableQuantity);
     if (invalidItem) {
       this.error = `Brak wystarczającej ilości dla kodu ${invalidItem.barcode}.`;
       return;
@@ -184,9 +180,7 @@ export class ShipmentModalComponent extends NotifyingError implements OnInit {
   private loadProducts(): void {
     if (!this.isRequestMode) {
       const availableProducts = this.data.availableProducts ?? [];
-      availableProducts.forEach(
-        (product) => (this.unitSymbols[product.productId] = product.unitSymbol),
-      );
+      availableProducts.forEach((product) => (this.fractionalProducts[product.productId] = product.unitAllowsFraction));
       this.productOptions = availableProducts.map((product) => ({
         value: product.productId,
         label: this.availableProductLabel(product),
@@ -200,7 +194,7 @@ export class ShipmentModalComponent extends NotifyingError implements OnInit {
     this.loadingOptions.set(true);
     this.service.getProductOptions().subscribe({
       next: (products) => {
-        products.forEach((product) => (this.unitSymbols[product.productId] = product.unitSymbol));
+        products.forEach((product) => (this.fractionalProducts[product.productId] = product.unitAllowsFraction));
         this.productOptions = products.map((product) => ({
           value: product.productId,
           label: this.productLabel(product),
@@ -225,9 +219,9 @@ export class ShipmentModalComponent extends NotifyingError implements OnInit {
       return false;
     }
 
-    if (!isValidQuantity(this.quantity, product.unitSymbol)) {
+    if (!isValidQuantity(this.quantity, product.unitAllowsFraction)) {
       this.error =
-        quantityStep(product.unitSymbol) === 1
+        quantityStep(product.unitAllowsFraction) === 1
           ? `Dla produktu ${product.name} ilość musi być liczbą całkowitą.`
           : 'Ilość może mieć najwyżej 3 miejsca po przecinku.';
       return false;
@@ -235,10 +229,7 @@ export class ShipmentModalComponent extends NotifyingError implements OnInit {
 
     const existing = this.items.find((item) => item.productId === product.productId);
     if (existing) {
-      if (
-        !this.isRequestMode &&
-        addQuantities(existing.quantity, this.quantity) > product.availableQuantity
-      ) {
+      if (!this.isRequestMode && addQuantities(existing.quantity, this.quantity) > product.availableQuantity) {
         this.error = `Dostępne jest tylko ${product.availableQuantity} szt. dla kodu ${product.barcode}.`;
         return false;
       }

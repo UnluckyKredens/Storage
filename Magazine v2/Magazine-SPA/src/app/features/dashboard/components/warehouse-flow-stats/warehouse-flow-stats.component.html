@@ -3,12 +3,7 @@
     <h2 id="flow-title">Statystyki magazynu</h2>
     <div class="period" role="group" aria-label="Okres statystyk">
       @for (period of periods; track period) {
-        <button
-          type="button"
-          [class.active]="days() === period"
-          [attr.aria-pressed]="days() === period"
-          (click)="selectPeriod(period)"
-        >
+        <button type="button" [class.active]="days() === period" [attr.aria-pressed]="days() === period" (click)="selectPeriod(period)">
           {{ period }} dni
         </button>
       }

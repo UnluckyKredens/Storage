@@ -1,3 +1,3 @@
 namespace MagazineAPIApplication.Common.Exceptions;
 
-public sealed class ForbiddenOperationException(string message) : Exception(message);
+public class ForbiddenOperationException(string message) : Exception(message);

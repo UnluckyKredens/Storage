@@ -8,17 +8,12 @@ export const storefrontRoutes: Routes = [
     canActivate: [permissionGuard],
     data: { permission: 'shipments.read' },
     loadComponent: () =>
-      import('./pages/storefront-packing/storefront-packing-page.component').then(
-        (m) => m.StorefrontPackingPageComponent,
-      ),
+      import('./pages/storefront-packing/storefront-packing-page.component').then((m) => m.StorefrontPackingPageComponent),
   },
   {
     path: 'orders',
     canActivate: [permissionGuard],
     data: { permission: 'shipments.read' },
-    loadComponent: () =>
-      import('./pages/storefront-orders/storefront-orders-page.component').then(
-        (m) => m.StorefrontOrdersPageComponent,
-      ),
+    loadComponent: () => import('./pages/storefront-orders/storefront-orders-page.component').then((m) => m.StorefrontOrdersPageComponent),
   },
 ];

@@ -7,7 +7,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { forkJoin } from 'rxjs';
-import { administratorRoleId } from '../../../../core/auth/roles';
 import { AccountService } from '../../../../core/auth/services/account.service';
 import { TableNavigationComponent } from '../../../../shared/components/table-navigation-component/table-navigation-component.component';
 import { NotificationService } from '../../../../shared/services/notification.service';
@@ -16,47 +15,24 @@ import { PurchaseOrderApproveModalComponent } from '../../modals/purchase-order-
 import { PurchaseOrderReceiveModalComponent } from '../../modals/purchase-order-receive/purchase-order-receive-modal.component';
 import { PurchaseOrderModalComponent } from '../../modals/purchase-order/purchase-order-modal.component';
 import { PurchaseOrderService } from '../../services/purchase-order.service';
-import {
-  formatPrintDate,
-  formatPrintMoney,
-  printDocument,
-  taxLine,
-} from '../../../../shared/print/print-document';
+import { formatPrintDate, formatPrintMoney, taxLine } from '../../../../shared/utils/print-format';
+import { PrintService } from '../../../../shared/services/print.service';
 import { onWarehouseChange } from '../../../../core/auth/on-warehouse-change';
 
 @Component({
   selector: 'app-purchase-orders-page',
-  imports: [
-    DatePipe,
-    CurrencyPipe,
-    MatButtonModule,
-    MatIconModule,
-    MatProgressBarModule,
-    MatTableModule,
-    TableNavigationComponent,
-  ],
+  imports: [DatePipe, CurrencyPipe, MatButtonModule, MatIconModule, MatProgressBarModule, MatTableModule, TableNavigationComponent],
   templateUrl: './purchase-orders-page.component.html',
-  styleUrls: [
-    '../../../../shared/styles/management-page.scss',
-    './purchase-orders-page.component.scss',
-  ],
+  styleUrls: ['../../../../shared/styles/management-page.scss', './purchase-orders-page.component.scss'],
 })
 export class PurchaseOrdersPageComponent implements OnInit {
   private readonly service = inject(PurchaseOrderService);
+  private readonly print = inject(PrintService);
   private readonly account = inject(AccountService);
   private readonly dialog = inject(MatDialog);
   private readonly notification = inject(NotificationService);
 
-  readonly displayedColumns = [
-    'number',
-    'contractorName',
-    'createdOnUtc',
-    'documents',
-    'items',
-    'totalValue',
-    'status',
-    'actions',
-  ];
+  readonly displayedColumns = ['number', 'contractorName', 'createdOnUtc', 'documents', 'items', 'totalValue', 'status', 'actions'];
   readonly orders = signal<PurchaseOrder[]>([]);
   readonly pageData = signal<PurchaseOrderPageData | null>(null);
   readonly loading = signal(false);
@@ -87,17 +63,11 @@ export class PurchaseOrdersPageComponent implements OnInit {
   }
 
   get canCreate(): boolean {
-    return (
-      this.account.user()?.roleId === administratorRoleId ||
-      this.account.permissionCodes().includes('purchase-orders.create')
-    );
+    return this.account.hasPermission('purchase-orders.create');
   }
 
   get canApprove(): boolean {
-    return (
-      this.account.user()?.roleId === administratorRoleId ||
-      this.account.permissionCodes().includes('purchase-orders.approve')
-    );
+    return this.account.hasPermission('purchase-orders.approve');
   }
 
   load(): void {
@@ -140,7 +110,6 @@ export class PurchaseOrdersPageComponent implements OnInit {
     });
   }
 
-  /** Zamówienia zewnętrzne przyjmuje tylko magazyn przeładunkowy – nie otwieramy okna, które i tak skończy się błędem. */
   private rejectIfNotHub(data: PurchaseOrderPageData): boolean {
     if (!data.hubWarehouseName || data.warehouse.isHub) return false;
     this.notification.error(
@@ -184,7 +153,7 @@ export class PurchaseOrdersPageComponent implements OnInit {
   }
 
   printDocument(row: PurchaseOrder): void {
-    printDocument({
+    this.print.print({
       title: `Zamówienie ${row.number}`,
       heading: `Zamówienie zewnętrzne ${row.number}`,
       meta: [
@@ -200,13 +169,7 @@ export class PurchaseOrdersPageComponent implements OnInit {
         },
         {
           title: 'Dostawca',
-          lines: [
-            row.contractorName,
-            row.contractorAddress,
-            taxLine(row.contractorTaxNumber),
-            row.contractorEmail,
-            row.contractorPhone,
-          ],
+          lines: [row.contractorName, row.contractorAddress, taxLine(row.contractorTaxNumber), row.contractorEmail, row.contractorPhone],
         },
       ],
       columns: [

@@ -10,7 +10,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Shipments;
 
-public sealed class CreateShipmentRequestCommandHandler(
+public class CreateShipmentRequestCommandHandler(
     IRepository<Shipment> shipmentRepository,
     IRepository<Product> productRepository,
     IRepository<Warehouse> warehouseRepository,
@@ -43,7 +43,7 @@ public sealed class CreateShipmentRequestCommandHandler(
         foreach (var item in command.Items)
         {
             var product = await ResolveProductAsync(item, cancellationToken);
-            QuantityRules.Ensure(item.Quantity, (await unitRepository.FirstOrDefaultAsync(unit => unit.Id == product.UnitOfMeasureId, cancellationToken))?.Symbol);
+            QuantityRules.Ensure(item.Quantity, (await unitRepository.FirstOrDefaultAsync(unit => unit.Id == product.UnitOfMeasureId, cancellationToken))?.AllowsFraction ?? false);
             requestedItems.Add(new RequestedShipmentItem(
                 product,
                 ResolveShipmentBarcode(product, item.Barcode),
@@ -138,7 +138,6 @@ public sealed class CreateShipmentRequestCommandHandler(
             .Select(item => item.Product.Id)
             .ToHashSet();
         var requestedProductIds = productIds.ToArray();
-        // Tylko stany żądanych produktów; pobieranie całej tabeli stanów nie skaluje się.
         var inventories = await inventoryRepository.FilterByAsync(
             inventory => requestedProductIds.Contains(inventory.ProductId),
             cancellationToken);
@@ -219,5 +218,5 @@ public sealed class CreateShipmentRequestCommandHandler(
 
     private static string NormalizeBarcode(string? barcode) => barcode?.Trim() ?? string.Empty;
 
-    private sealed record RequestedShipmentItem(Product Product, string Barcode, decimal Quantity);
+    private record RequestedShipmentItem(Product Product, string Barcode, decimal Quantity);
 }

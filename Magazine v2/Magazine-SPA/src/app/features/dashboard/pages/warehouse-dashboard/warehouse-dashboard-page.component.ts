@@ -6,7 +6,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { catchError, finalize, forkJoin, of, switchMap } from 'rxjs';
-import { administratorRoleId } from '../../../../core/auth/roles';
 import { AccountService } from '../../../../core/auth/services/account.service';
 import { TableNavigationComponent } from '../../../../shared/components/table-navigation-component/table-navigation-component.component';
 import { NotificationService } from '../../../../shared/services/notification.service';
@@ -30,10 +29,7 @@ import { onWarehouseChange } from '../../../../core/auth/on-warehouse-change';
     WarehouseFlowStatsComponent,
   ],
   templateUrl: './warehouse-dashboard-page.component.html',
-  styleUrls: [
-    '../../../../shared/styles/management-page.scss',
-    './warehouse-dashboard-page.component.scss',
-  ],
+  styleUrls: ['../../../../shared/styles/management-page.scss', './warehouse-dashboard-page.component.scss'],
 })
 export class WarehouseDashboardPageComponent implements OnInit {
   private readonly service = inject(WarehouseDashboardService);
@@ -43,13 +39,7 @@ export class WarehouseDashboardPageComponent implements OnInit {
   private readonly purchaseOrders = inject(PurchaseOrderService);
   readonly opening = signal(false);
 
-  readonly alertColumns = [
-    'warehouseName',
-    'productName',
-    'availableQuantity',
-    'thresholds',
-    'message',
-  ];
+  readonly alertColumns = ['warehouseName', 'productName', 'availableQuantity', 'thresholds', 'message'];
   readonly dashboard = signal<WarehouseDashboard | null>(null);
   readonly loading = signal(false);
   private initialized = false;
@@ -61,18 +51,11 @@ export class WarehouseDashboardPageComponent implements OnInit {
   }
 
   get canSeeFlow(): boolean {
-    return (
-      this.account.user()?.roleId === administratorRoleId ||
-      this.account.permissionCodes().includes('shipments.approve')
-    );
+    return this.account.hasPermission('shipments.approve');
   }
 
   get canOrder(): boolean {
-    return (
-      this.account.user()?.roleId === administratorRoleId ||
-      this.account.permissionCodes().includes('purchase-orders.create') ||
-      this.account.permissionCodes().includes('shipments.create')
-    );
+    return this.account.hasPermission('purchase-orders.create') || this.account.hasPermission('shipments.create');
   }
 
   createReplenishmentOrder(): void {
@@ -84,18 +67,14 @@ export class WarehouseDashboardPageComponent implements OnInit {
       .pipe(finalize(() => this.opening.set(false)))
       .subscribe({
         next: (pageData) => {
-          const alerts = dashboard.alerts.filter(
-            (alert) => alert.warehouseId === pageData.warehouse.id,
-          );
+          const alerts = dashboard.alerts.filter((alert) => alert.warehouseId === pageData.warehouse.id);
           const hubName = pageData.hubWarehouseName;
           const mode = pageData.warehouse.isHub || !hubName ? 'purchase' : 'request';
           if (mode === 'purchase' && pageData.suppliers.length === 0) {
             this.notification.error('Brak dostawców. Dodaj kontrahenta typu Dostawca.');
             return;
           }
-          const backorders = dashboard.backorders.filter(
-            (item) => item.warehouseId === pageData.warehouse.id,
-          );
+          const backorders = dashboard.backorders.filter((item) => item.warehouseId === pageData.warehouse.id);
           if (alerts.length === 0 && backorders.length === 0) {
             this.notification.error('Brak alertów w aktywnym magazynie.');
             return;
@@ -109,17 +88,10 @@ export class WarehouseDashboardPageComponent implements OnInit {
             .afterClosed()
             .subscribe((created) => {
               if (!created) return;
-              this.notification.success(
-                mode === 'request'
-                  ? 'Prośba o wysyłkę została złożona.'
-                  : 'Zamówienie zostało utworzone.',
-              );
+              this.notification.success(mode === 'request' ? 'Prośba o wysyłkę została złożona.' : 'Zamówienie zostało utworzone.');
             });
         },
-        error: (error: HttpErrorResponse) =>
-          this.notification.error(
-            error.error?.message ?? 'Nie udało się pobrać danych zamówienia.',
-          ),
+        error: (error: HttpErrorResponse) => this.notification.error(error.error?.message ?? 'Nie udało się pobrać danych zamówienia.'),
       });
   }
 
@@ -128,7 +100,7 @@ export class WarehouseDashboardPageComponent implements OnInit {
     forkJoin([this.account.load(), this.account.loadPermissions()])
       .pipe(
         switchMap(([user]) =>
-          user.roleId === administratorRoleId
+          user.isAdministrator
             ? this.account.loadWarehouses().pipe(
                 catchError(() => {
                   this.notification.error('Nie udało się pobrać listy magazynów.');

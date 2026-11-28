@@ -18,8 +18,6 @@ public class AuthController(ISender sender) : ControllerBase
     [AllowAnonymous]
     [HttpPost("login")]
     [EnableRateLimiting("login")]
-    [ProducesResponseType<AuthResponse>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<AuthResponse>> Login(
         [FromBody] LoginRequest request,
         CancellationToken cancellationToken)
@@ -46,8 +44,6 @@ public class AuthController(ISender sender) : ControllerBase
 
     [Authorize]
     [HttpGet("me")]
-    [ProducesResponseType<UserView>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<UserView>> Me(CancellationToken cancellationToken)
     {
         var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -59,10 +55,6 @@ public class AuthController(ISender sender) : ControllerBase
 
     [Authorize]
     [HttpPut("me")]
-    [ProducesResponseType<UpdatedAccountResult>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<UpdatedAccountResult>> UpdateMe(
         [FromBody] UpdateOwnAccountRequest request,
         CancellationToken cancellationToken)
@@ -79,8 +71,6 @@ public class AuthController(ISender sender) : ControllerBase
 
     [Authorize]
     [HttpGet("me/permissions")]
-    [ProducesResponseType<PermissionsResponse>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<PermissionsResponse>> MyPermissions(
         CancellationToken cancellationToken)
     {

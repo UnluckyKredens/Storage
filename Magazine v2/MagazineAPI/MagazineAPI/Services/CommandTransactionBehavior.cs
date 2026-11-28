@@ -4,7 +4,7 @@ using Mediator;
 
 namespace MagazineAPI.Services;
 
-public sealed class CommandTransactionBehavior<TMessage, TResponse>(IUnitOfWork unitOfWork)
+public class CommandTransactionBehavior<TMessage, TResponse>(IUnitOfWork unitOfWork)
     : IPipelineBehavior<TMessage, TResponse> where TMessage : IMessage
 {
     public async ValueTask<TResponse> Handle(TMessage message, MessageHandlerDelegate<TMessage, TResponse> next,

@@ -8,17 +8,14 @@
   background: #fff;
 }
 
-.form-row,
-.item-row,
-.form-actions {
+.form-row, .item-row, .form-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
 }
 
-.form-row > *,
-.item-row > * {
+.form-row > *, .item-row > * {
   flex: 1 1 180px;
 }
 

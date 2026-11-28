@@ -6,7 +6,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Warehouses;
 
-public sealed class SaveWarehouseCommandHandler(
+public class SaveWarehouseCommandHandler(
     IRepository<Warehouse> repository,
     IWarehouseContext warehouseContext)
     : ICommandHandler<SaveWarehouseCommand, WarehouseView>

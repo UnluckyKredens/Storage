@@ -9,7 +9,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.PurchaseOrders;
 
-public sealed class ReceivePurchaseOrderCommandHandler(
+public class ReceivePurchaseOrderCommandHandler(
     IRepository<PurchaseOrder> orderRepository,
     IRepository<PurchaseOrderItem> orderItemRepository,
     IRepository<Inventory> inventoryRepository,

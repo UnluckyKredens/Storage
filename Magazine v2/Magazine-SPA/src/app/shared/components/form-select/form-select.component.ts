@@ -1,38 +1,19 @@
-import { booleanAttribute, Component, forwardRef, Input, OnChanges } from '@angular/core';
-import {
-  ControlValueAccessor,
-  NG_VALIDATORS,
-  NG_VALUE_ACCESSOR,
-  ValidationErrors,
-  Validator,
-} from '@angular/forms';
+import { booleanAttribute, Component, forwardRef, Input } from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
+import { FormSelectOption } from '../../models/ui/form-select-option.model';
 
-export interface FormSelectOption {
-  value: string | number | null;
-  label: string;
-}
+type SelectValue = string | number | null | (string | number | null)[];
 
 @Component({
   selector: 'app-form-select',
   imports: [MatFormFieldModule, MatSelectModule],
   templateUrl: './form-select.component.html',
   styleUrl: './form-select.component.scss',
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => FormSelectComponent),
-      multi: true,
-    },
-    {
-      provide: NG_VALIDATORS,
-      useExisting: forwardRef(() => FormSelectComponent),
-      multi: true,
-    },
-  ],
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => FormSelectComponent), multi: true }],
 })
-export class FormSelectComponent implements ControlValueAccessor, Validator, OnChanges {
+export class FormSelectComponent implements ControlValueAccessor {
   @Input() label = '';
   @Input() placeholder = 'Wybierz';
   @Input() emptyValue: string | number | null = '';
@@ -41,17 +22,16 @@ export class FormSelectComponent implements ControlValueAccessor, Validator, OnC
   @Input({ transform: booleanAttribute }) required = false;
   @Input({ transform: booleanAttribute }) disabled = false;
 
-  value: string | number | null | (string | number | null)[] = '';
+  value: SelectValue = '';
 
-  private onChange: (value: string | number | null | (string | number | null)[]) => void = () =>
-    undefined;
+  private onChange: (value: SelectValue) => void = () => undefined;
   private onTouched: () => void = () => undefined;
 
-  writeValue(value: string | number | null | (string | number | null)[]): void {
+  writeValue(value: SelectValue): void {
     this.value = value ?? (this.multiple ? [] : this.emptyValue);
   }
 
-  registerOnChange(fn: (value: string | number | null | (string | number | null)[]) => void): void {
+  registerOnChange(fn: (value: SelectValue) => void): void {
     this.onChange = fn;
   }
 
@@ -63,29 +43,12 @@ export class FormSelectComponent implements ControlValueAccessor, Validator, OnC
     this.disabled = disabled;
   }
 
-  changeValue(value: string | number | null | (string | number | null)[]): void {
+  changeValue(value: SelectValue): void {
     this.value = value;
     this.onChange(value);
   }
 
   touch(): void {
     this.onTouched();
-  }
-
-  private onValidatorChange: () => void = () => undefined;
-
-  registerOnValidatorChange(fn: () => void): void {
-    this.onValidatorChange = fn;
-  }
-
-  /** Ponownie waliduje pole, gdy po ustawieniu wartości zmienią się np. `required`, `min` lub `disabled`. */
-  ngOnChanges(): void {
-    this.onValidatorChange();
-  }
-
-  validate(): ValidationErrors | null {
-    if (this.disabled || !this.required) return null;
-    if (Array.isArray(this.value)) return this.value.length ? null : { required: true };
-    return this.value === null || this.value === '' ? { required: true } : null;
   }
 }

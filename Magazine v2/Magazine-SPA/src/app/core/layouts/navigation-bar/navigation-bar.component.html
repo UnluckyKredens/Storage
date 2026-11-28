@@ -2,47 +2,26 @@
   <div class="navigation__top">
     <div class="navigation__brand">
       <img src="./logo.png" alt="Logo" class="logo" />
-      <div>
-        <strong>Magazine</strong>
-        <span>system magazynowy</span>
-      </div>
+      <strong>Magazine</strong>
     </div>
 
     <nav #links class="navigation__links" aria-label="Główna nawigacja">
-      <a
-        routerLink="/main/dashboard"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
+      <a routerLink="/main/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
         ><mat-icon>dashboard</mat-icon><span>Pulpit</span></a
       >
-      <a
-        routerLink="/main/inventory"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: false }"
+      <a routerLink="/main/inventory" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }"
         ><mat-icon>inventory_2</mat-icon><span>Magazyn</span></a
       >
-      <a
-        routerLink="/main/shipments"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: false }"
+      <a routerLink="/main/shipments" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }"
         ><mat-icon>local_shipping</mat-icon><span>Wysyłki</span></a
       >
-      <a
-        routerLink="/main/purchase-orders"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
+      <a routerLink="/main/purchase-orders" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
         ><mat-icon>receipt_long</mat-icon><span>Zamówienia</span></a
       >
-      <a
-        routerLink="/main/storefront"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: false }"
+      <a routerLink="/main/storefront" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }"
         ><mat-icon>inventory</mat-icon><span>Pakowanie</span></a
       >
-      <a
-        routerLink="/main/management"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: false }"
+      <a routerLink="/main/management" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }"
         ><mat-icon>dashboard_customize</mat-icon><span>Zarządzanie</span></a
       >
     </nav>
@@ -50,7 +29,7 @@
 
   <div class="navigation__user">
     @if (account.user(); as user) {
-      @if (isAdministrator) {
+      @if (account.isAdministrator()) {
         <app-search-select
           class="warehouse-select"
           label="Magazyn"
@@ -66,13 +45,7 @@
         </span>
       }
 
-      <button
-        mat-button
-        type="button"
-        class="account-button"
-        [matMenuTriggerFor]="accountMenu"
-        [attr.aria-label]="'Konto: ' + user.firstName + ' ' + user.lastName"
-      >
+      <button mat-button type="button" class="account-button" [matMenuTriggerFor]="accountMenu">
         <mat-icon>account_circle</mat-icon>
         <span>{{ user.firstName }} {{ user.lastName }}</span>
         <mat-icon>arrow_drop_down</mat-icon>

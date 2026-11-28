@@ -3,7 +3,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Authentication;
 
-public sealed class GetUserPermissionsQueryHandler(
+public class GetUserPermissionsQueryHandler(
     IRolePermissionRepository rolePermissionRepository)
     : IQueryHandler<GetUserPermissionsQuery, IReadOnlyList<string>>
 {

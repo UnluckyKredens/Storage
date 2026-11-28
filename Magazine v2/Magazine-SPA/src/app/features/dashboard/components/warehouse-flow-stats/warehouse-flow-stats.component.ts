@@ -128,8 +128,7 @@ export class WarehouseFlowStatsComponent {
     intersect: false,
     x: { format: 'dddd, dd.MM.yyyy' },
     y: {
-      formatter: (value: number) =>
-        new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 3 }).format(value),
+      formatter: (value: number) => new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 3 }).format(value),
     },
   };
 
@@ -142,12 +141,7 @@ export class WarehouseFlowStatsComponent {
   });
   readonly productXaxis = computed<ApexXAxis>(() => ({
     categories: (this.stats()?.topProducts ?? []).map((product) => product.productName),
-    tickAmount: integerTickAmount(
-      Math.max(
-        0,
-        ...(this.stats()?.topProducts ?? []).map((product) => product.inbound + product.outbound),
-      ),
-    ),
+    tickAmount: integerTickAmount(Math.max(0, ...(this.stats()?.topProducts ?? []).map((product) => product.inbound + product.outbound))),
     labels: {
       formatter: (value: string) => `${Math.round(Number(value))}`,
       style: { colors: '#64748b' },
@@ -165,10 +159,7 @@ export class WarehouseFlowStatsComponent {
     toolbar: { show: false },
     animations: { enabled: true, speed: 350 },
   };
-  readonly productColors = [
-    WarehouseFlowStatsComponent.inboundColor,
-    WarehouseFlowStatsComponent.outboundColor,
-  ];
+  readonly productColors = [WarehouseFlowStatsComponent.inboundColor, WarehouseFlowStatsComponent.outboundColor];
   readonly productPlotOptions: ApexPlotOptions = {
     bar: {
       horizontal: true,
@@ -192,13 +183,11 @@ export class WarehouseFlowStatsComponent {
     shared: true,
     intersect: false,
     y: {
-      formatter: (value: number) =>
-        new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 3 }).format(value) + ' szt.',
+      formatter: (value: number) => new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 3 }).format(value) + ' szt.',
     },
   };
 
   constructor() {
-    // Ładuje dane przy starcie oraz przy zmianie okresu lub magazynu (efekt śledzi oba sygnały).
     effect(() => {
       const days = this.days();
       this.account.activeWarehouseId();

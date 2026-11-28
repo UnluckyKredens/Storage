@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MagazineAPI.Contracts.Users;
 
-public sealed class UpdateUserRequest
+public class UpdateUserRequest
 {
     [Required]
     [MaxLength(100)]

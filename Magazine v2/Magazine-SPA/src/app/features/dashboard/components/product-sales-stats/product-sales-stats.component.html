@@ -2,18 +2,11 @@
   <header class="sales-header">
     <div>
       <h2 id="sales-title">Sprzedaż produktów</h2>
-      <p>
-        Najlepiej i najsłabiej sprzedające się produkty na podstawie zrealizowanych zamówień sklepu.
-      </p>
+      <p>Najlepiej i najsłabiej sprzedające się produkty na podstawie zrealizowanych zamówień sklepu.</p>
     </div>
     <div class="period" role="group" aria-label="Okres statystyk sprzedaży">
       @for (period of periods; track period) {
-        <button
-          type="button"
-          [class.active]="days() === period"
-          [attr.aria-pressed]="days() === period"
-          (click)="selectPeriod(period)"
-        >
+        <button type="button" [class.active]="days() === period" [attr.aria-pressed]="days() === period" (click)="selectPeriod(period)">
           {{ period }} dni
         </button>
       }
