@@ -2,17 +2,16 @@ import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialogModule } from '@angular/material/dialog';
 import { DialogHeaderComponent } from '../../../../shared/components/dialog-header/dialog-header.component';
-import {
-  CloseDialogActionsComponent,
-  DeleteDialogBodyComponent,
-  FormDialogActionsComponent,
-} from '../../../../shared/components/dialog-parts/dialog-parts.component';
+import { CloseDialogActionsComponent } from '../../../../shared/components/close-dialog-actions/close-dialog-actions.component';
+import { DeleteDialogBodyComponent } from '../../../../shared/components/delete-dialog-body/delete-dialog-body.component';
+import { FormDialogActionsComponent } from '../../../../shared/components/form-dialog-actions/form-dialog-actions.component';
 import { EntityDialog } from '../../../../core/entity/entity-dialog';
-import { FormCheckboxComponent } from '../../../../shared/components/form-checkbox/form-checkbox.component';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { FormInputComponent } from '../../../../shared/components/form-input/form-input.component';
 import { FormTextareaComponent } from '../../../../shared/components/form-textarea/form-textarea.component';
 import { SearchSelectComponent } from '../../../../shared/components/search-select/search-select.component';
-import { Product, SelectOption } from '../../../../shared/models/master-data.models';
+import { Product } from '../../../../shared/models/entities/product.model';
+import { SelectOption } from '../../../../shared/models/ui/select-option.model';
 import { ProductService } from '../../../../shared/services/product.service';
 import { quantityStep } from '../../../../shared/utils/quantity';
 
@@ -25,7 +24,7 @@ import { quantityStep } from '../../../../shared/utils/quantity';
     CloseDialogActionsComponent,
     DeleteDialogBodyComponent,
     FormDialogActionsComponent,
-    FormCheckboxComponent,
+    MatCheckboxModule,
     FormInputComponent,
     FormTextareaComponent,
     SearchSelectComponent,
@@ -55,10 +54,10 @@ export class ProductModalComponent extends EntityDialog<Product> implements OnIn
   };
   categories: SelectOption[] = [];
   units: SelectOption[] = [];
-  private unitSymbols: Record<string, string> = {};
+  private fractionalUnits: Record<string, boolean> = {};
 
   get quantityStep(): number {
-    return quantityStep(this.unitSymbols[this.form.unitOfMeasureId]);
+    return quantityStep(this.fractionalUnits[this.form.unitOfMeasureId] ?? false);
   }
 
   protected readonly titles = {
@@ -78,7 +77,7 @@ export class ProductModalComponent extends EntityDialog<Product> implements OnIn
       next: (options) => {
         this.categories = options.categories;
         this.units = options.units;
-        this.unitSymbols = options.unitSymbols;
+        this.fractionalUnits = options.fractionalUnits;
       },
       error: () => this.notification.error('Nie udało się pobrać kategorii i jednostek miary.'),
     });

@@ -2,18 +2,15 @@ import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialogModule } from '@angular/material/dialog';
 import { DialogHeaderComponent } from '../../../../shared/components/dialog-header/dialog-header.component';
-import {
-  CloseDialogActionsComponent,
-  DeleteDialogBodyComponent,
-  FormDialogActionsComponent,
-} from '../../../../shared/components/dialog-parts/dialog-parts.component';
+import { CloseDialogActionsComponent } from '../../../../shared/components/close-dialog-actions/close-dialog-actions.component';
+import { DeleteDialogBodyComponent } from '../../../../shared/components/delete-dialog-body/delete-dialog-body.component';
+import { FormDialogActionsComponent } from '../../../../shared/components/form-dialog-actions/form-dialog-actions.component';
 import { EntityDialog } from '../../../../core/entity/entity-dialog';
-import { administratorRoleId } from '../../../../core/auth/roles';
 import { AccountService } from '../../../../core/auth/services/account.service';
-import { FormCheckboxComponent } from '../../../../shared/components/form-checkbox/form-checkbox.component';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { FormInputComponent } from '../../../../shared/components/form-input/form-input.component';
 import { FormTextareaComponent } from '../../../../shared/components/form-textarea/form-textarea.component';
-import { Warehouse } from '../../../../shared/models/master-data.models';
+import { Warehouse } from '../../../../shared/models/entities/warehouse.model';
 import { WarehouseService } from '../../services/warehouse.service';
 
 @Component({
@@ -27,7 +24,7 @@ import { WarehouseService } from '../../services/warehouse.service';
     FormDialogActionsComponent,
     FormInputComponent,
     FormTextareaComponent,
-    FormCheckboxComponent,
+    MatCheckboxModule,
   ],
   templateUrl: './warehouse-modal.component.html',
   styleUrl: '../../../../shared/styles/management-modal.scss',
@@ -42,7 +39,7 @@ export class WarehouseModalComponent extends EntityDialog<Warehouse> {
     description: String(this.data.row?.description ?? ''),
     isHub: Boolean(this.data.row?.isHub),
   };
-  readonly isAdministrator = inject(AccountService).user()?.roleId === administratorRoleId;
+  readonly isAdministrator = inject(AccountService).isAdministrator();
 
   protected readonly titles = {
     details: 'Szczegóły magazynu',

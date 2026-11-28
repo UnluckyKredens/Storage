@@ -12,7 +12,7 @@ public static class ConfigurationValidator
             string.IsNullOrWhiteSpace(jwt.Issuer) || string.IsNullOrWhiteSpace(jwt.Audience) ||
             jwt.ExpirationMinutes is < 1 or > 1440 ||
             (!environment.IsDevelopment() && jwt.SecretKey.Contains("Development", StringComparison.OrdinalIgnoreCase)))
-            throw new InvalidOperationException("Podaj niezależny sekret JWT (minimum 32 bajty), issuer, audience i czas ważności 1–1440 minut.");
+            throw new InvalidOperationException("Podaj niezależny sekret JWT (minimum 32 bajty), issuer, audience i czas ważności 1-1440 minut.");
         foreach (var name in new[] { "DefaultConnection", "HistoryConnection" })
             if (string.IsNullOrWhiteSpace(configuration.GetConnectionString(name)))
                 throw new InvalidOperationException($"Brak ConnectionStrings:{name}. Dla lokalnych testów uruchom scripts/setup-local.py.");

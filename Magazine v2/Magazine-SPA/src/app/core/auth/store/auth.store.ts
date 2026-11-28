@@ -2,13 +2,9 @@ import { signalStore, withState, withMethods, patchState } from '@ngrx/signals';
 import { AuthService } from '../services/auth.service';
 import { inject } from '@angular/core';
 import { NotificationService } from '../../../shared/services/notification.service';
+import { AuthState } from '../../../shared/models/state/auth-state.model';
 
-interface UserState {
-  isLoading: boolean;
-  errors: string | null;
-}
-
-const initialState: UserState = {
+const initialState: AuthState = {
   isLoading: false,
   errors: null,
 };

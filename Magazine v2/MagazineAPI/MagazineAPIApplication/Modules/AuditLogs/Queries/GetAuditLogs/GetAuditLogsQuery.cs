@@ -2,7 +2,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.AuditLogs;
 
-public sealed record GetAuditLogsQuery(
+public record GetAuditLogsQuery(
     string? EntityName = null,
     string? EntityId = null,
     int Limit = 500) : IQuery<IReadOnlyList<AuditLogView>>;

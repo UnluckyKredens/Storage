@@ -1,18 +1,15 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialogModule } from '@angular/material/dialog';
-import { administratorRoleId, isSystemRole } from '../../../../core/auth/roles';
 import { DialogHeaderComponent } from '../../../../shared/components/dialog-header/dialog-header.component';
-import {
-  CloseDialogActionsComponent,
-  DeleteDialogBodyComponent,
-  FormDialogActionsComponent,
-} from '../../../../shared/components/dialog-parts/dialog-parts.component';
+import { CloseDialogActionsComponent } from '../../../../shared/components/close-dialog-actions/close-dialog-actions.component';
+import { DeleteDialogBodyComponent } from '../../../../shared/components/delete-dialog-body/delete-dialog-body.component';
+import { FormDialogActionsComponent } from '../../../../shared/components/form-dialog-actions/form-dialog-actions.component';
 import { EntityDialog } from '../../../../core/entity/entity-dialog';
 import { FormInputComponent } from '../../../../shared/components/form-input/form-input.component';
 import { FormSelectComponent } from '../../../../shared/components/form-select/form-select.component';
 import { Role } from '../../models/management.models';
-import { SelectOption } from '../../../../shared/models/master-data.models';
+import { SelectOption } from '../../../../shared/models/ui/select-option.model';
 import { RoleService } from '../../services/role.service';
 
 @Component({
@@ -35,9 +32,7 @@ export class RoleModalComponent extends EntityDialog<Role> implements OnInit {
 
   form = {
     name: String(this.data.row?.name ?? ''),
-    permissionCodes: Array.isArray(this.data.row?.permissionCodes)
-      ? this.data.row.permissionCodes.map(String)
-      : [],
+    permissionCodes: Array.isArray(this.data.row?.permissionCodes) ? this.data.row.permissionCodes.map(String) : [],
   };
   permissions: SelectOption[] = [];
 
@@ -75,10 +70,10 @@ export class RoleModalComponent extends EntityDialog<Role> implements OnInit {
   }
 
   get nameDisabled(): boolean {
-    return !!this.data.row && isSystemRole(this.data.row.id);
+    return !!this.data.row?.isSystem;
   }
 
   get permissionsDisabled(): boolean {
-    return this.data.row?.id === administratorRoleId;
+    return !!this.data.row?.hasAllPermissions;
   }
 }

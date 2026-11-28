@@ -1,0 +1,9 @@
+<router-outlet />
+<div class="print-area">
+  @if (print.printDocument(); as doc) {
+    <app-print-document [doc]="doc" />
+  }
+  @if (print.printLabel(); as label) {
+    <app-print-label [label]="label" />
+  }
+</div>

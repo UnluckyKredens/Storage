@@ -20,26 +20,9 @@
   <form #modalForm="ngForm" (ngSubmit)="save()">
     <mat-dialog-content>
       <div class="fields">
-        <app-form-select
-          label="Magazyn"
-          name="warehouseId"
-          [(ngModel)]="form.warehouseId"
-          [options]="warehouses"
-          required
-        />
-        <app-form-input
-          label="Kod lokalizacji"
-          name="locationCode"
-          [(ngModel)]="form.locationCode"
-          required
-        />
-        <app-form-textarea
-          class="full-width"
-          label="Opis"
-          name="description"
-          [(ngModel)]="form.description"
-          [rows]="3"
-        />
+        <app-form-select label="Magazyn" name="warehouseId" [(ngModel)]="form.warehouseId" [options]="warehouses" required />
+        <app-form-input label="Kod lokalizacji" name="locationCode" [(ngModel)]="form.locationCode" required />
+        <app-form-textarea class="full-width" label="Opis" name="description" [(ngModel)]="form.description" [rows]="3" />
       </div>
     </mat-dialog-content>
     <app-form-dialog-actions [saving]="saving" [invalid]="modalForm.invalid" />

@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { EntityListPage, entityListPageImports } from '../../../../core/entity/entity-list-page';
 import { CategoryModalComponent } from '../../modals/category/category-modal.component';
-import { Category } from '../../../../shared/models/master-data.models';
+import { Category } from '../../../../shared/models/entities/category.model';
 import { CategoryService } from '../../services/category.service';
 
 @Component({

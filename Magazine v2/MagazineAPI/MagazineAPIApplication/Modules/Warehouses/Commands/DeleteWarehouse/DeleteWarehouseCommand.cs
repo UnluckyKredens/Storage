@@ -2,4 +2,4 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Warehouses;
 
-public sealed record DeleteWarehouseCommand(Guid Id) : ICommand<bool>;
+public record DeleteWarehouseCommand(Guid Id) : ICommand<bool>;

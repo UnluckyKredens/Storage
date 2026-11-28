@@ -1,0 +1,107 @@
+<div class="page">
+  <div class="top">
+    <div class="brand">
+      <img src="./logo.png" alt="" />
+      <div><strong>Magazine</strong><span>system magazynowy</span></div>
+    </div>
+    <table class="meta">
+      @for (item of meta; track item[0]) {
+        <tr>
+          <th>{{ item[0] }}</th>
+        </tr>
+        <tr>
+          <td>{{ item[1] }}</td>
+        </tr>
+      }
+    </table>
+  </div>
+
+  @if (doc.parties?.length) {
+    <div class="parties">
+      @for (party of doc.parties; track party.title) {
+        <div>
+          <div class="party-title">{{ party.title }}</div>
+          <div class="party-body">
+            @for (line of partyLines(party); track $index) {
+              <div>{{ line }}</div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <h1>{{ doc.heading }}</h1>
+  <table class="items">
+    <thead>
+      <tr>
+        @for (column of doc.columns; track column.label) {
+          <th [class]="column.align ?? 'left'" [style.width]="column.width">{{ column.label }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of doc.rows; track $index) {
+        <tr>
+          @for (cell of row; track $index) {
+            <td [class]="doc.columns[$index].align ?? 'left'">{{ cell }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  @if (doc.summary?.length) {
+    <table class="summary">
+      @for (item of doc.summary; track item[0]) {
+        <tr>
+          <td>{{ item[0] }}</td>
+          <td class="right">{{ item[1] }}</td>
+        </tr>
+      }
+    </table>
+  }
+
+  @if (notes.length) {
+    <div class="notes">
+      @for (note of notes; track note[0]) {
+        <div>
+          <b>{{ note[0] }}:</b> {{ note[1] }}
+        </div>
+      }
+    </div>
+  }
+
+  @if (doc.codes; as codes) {
+    <div class="codes">
+      <img class="qr" [src]="codes.qr" alt="QR dokumentu" />
+      <img class="barcode" [src]="codes.barcode" alt="Kod kreskowy dokumentu" />
+      <small>{{ codes.identifier }}</small>
+    </div>
+  }
+
+  @if (doc.signatures?.length) {
+    <div class="signatures" [style.grid-template-columns]="'repeat(' + doc.signatures!.length + ', 1fr)'">
+      @for (signature of doc.signatures; track signature.title) {
+        <div class="signature">
+          <div class="signature-box">
+            <div>{{ signature.title }}</div>
+            @if (signature.signer) {
+              <div class="e-sign">
+                <small>Podpisano elektronicznie</small>
+                <strong>{{ signature.signer }}</strong>
+                <small>{{ dateTime(signature.signedOn) }}</small>
+              </div>
+            }
+          </div>
+          <p>{{ signature.caption }}</p>
+        </div>
+      }
+    </div>
+  }
+
+  <footer>
+    <span>Magazine, system magazynowy</span>
+    <span>Wygenerowano {{ now() }}</span>
+  </footer>
+</div>

@@ -1,3 +1,3 @@
 namespace MagazineAPIApplication.Modules.Permissions;
 
-public sealed record PermissionView(Guid Id, string Code, string Name, string? Description);
+public record PermissionView(Guid Id, string Code, string Name, string? Description, bool IsSystem);

@@ -6,7 +6,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Products;
 
-public sealed class SaveProductCommandHandler(
+public class SaveProductCommandHandler(
     IRepository<Product> productRepository,
     IRepository<Category> categoryRepository,
     IRepository<UnitOfMeasure> unitRepository) : ICommandHandler<SaveProductCommand, Guid>
@@ -23,9 +23,9 @@ public sealed class SaveProductCommandHandler(
             throw new CommandValidationException("Kategoria nie istnieje.");
         var unit = await unitRepository.FirstOrDefaultAsync(x => x.Id == command.UnitOfMeasureId, cancellationToken)
             ?? throw new CommandValidationException("Jednostka miary nie istnieje.");
-        QuantityRules.Ensure(command.MinimumQuantity, unit.Symbol, allowZero: true);
+        QuantityRules.Ensure(command.MinimumQuantity, unit.AllowsFraction, allowZero: true);
         if (command.OptimumQuantity is { } optimum)
-            QuantityRules.Ensure(optimum, unit.Symbol, allowZero: true);
+            QuantityRules.Ensure(optimum, unit.AllowsFraction, allowZero: true);
 
         var sku = command.Sku.Trim();
         var skuOwner = await productRepository.FirstOrDefaultAsync(x => x.Sku == sku, cancellationToken);

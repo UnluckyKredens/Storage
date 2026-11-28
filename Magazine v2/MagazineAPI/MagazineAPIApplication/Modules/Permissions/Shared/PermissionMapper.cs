@@ -5,7 +5,7 @@ namespace MagazineAPIApplication.Modules.Permissions;
 
 internal static class PermissionMapper
 {
-    public static PermissionView ToView(Permission item) => new(item.Id, item.Code, item.Name, item.Description);
+    public static PermissionView ToView(Permission item) => new(item.Id, item.Code, item.Name, item.Description, IsSystemPermission(item));
     private static readonly HashSet<string> SystemCodes = new(StringComparer.OrdinalIgnoreCase)
     {
         PermissionCodes.RolesManage,

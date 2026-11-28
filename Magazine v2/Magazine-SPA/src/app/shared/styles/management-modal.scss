@@ -34,8 +34,7 @@ mat-dialog-actions {
 }
 
 @media (width <= 760px) {
-  .fields,
-  dl {
+  .fields, dl {
     grid-template-columns: 1fr;
   }
 }

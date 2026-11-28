@@ -1,7 +1,6 @@
 import { Component, computed, inject, OnInit } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-import { administratorRoleId } from '../../../../core/auth/roles';
 import { AccountService } from '../../../../core/auth/services/account.service';
 
 @Component({
@@ -142,11 +141,7 @@ export class ManagementContainerComponent implements OnInit {
   }
 
   getVisibleSections() {
-    const filteredSections = this.sections.filter(
-      (section) =>
-        this.account.user()?.roleId === administratorRoleId ||
-        this.account.permissionCodes().includes(section.permission),
-    );
+    const filteredSections = this.sections.filter((section) => this.account.hasPermission(section.permission));
 
     const uniqueCategories = [...new Set(filteredSections.map((s) => s.category))];
 
