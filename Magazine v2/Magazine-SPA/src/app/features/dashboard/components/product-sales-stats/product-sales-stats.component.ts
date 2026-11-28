@@ -15,12 +15,13 @@ import {
   ApexYAxis,
   ChartComponent,
 } from 'ng-apexcharts';
-import { finalize } from 'rxjs';
 import { integerTickAmount } from '../../chart-axis';
 import { AccountService } from '../../../../core/auth/services/account.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
-import { ProductSales, ProductSalesStats } from '../../models/dashboard.models';
+import { ProductSales } from '../../../../shared/models/entities/product-sales.model';
+import { ProductSalesStats } from '../../../../shared/models/responses/product-sales-stats.response';
 import { WarehouseDashboardService } from '../../services/warehouse-dashboard.service';
+import { ViewState } from '../../../../shared/models/state/view-state.model';
 
 @Component({
   selector: 'app-product-sales-stats',
@@ -36,8 +37,7 @@ export class ProductSalesStatsComponent {
   readonly periods = [30, 90, 365];
   readonly days = signal(30);
   readonly stats = signal<ProductSalesStats | null>(null);
-  readonly loading = signal(false);
-  readonly error = signal('');
+  readonly state = signal<ViewState>({ status: 'idle', message: '' });
 
   private static readonly soldColor = '#1f5fbf';
   private static readonly stockColor = '#94a3b8';
@@ -130,18 +130,16 @@ export class ProductSalesStatsComponent {
   }
 
   private load(days: number): void {
-    this.loading.set(true);
-    this.error.set('');
-    this.service
-      .getSales(days)
-      .pipe(finalize(() => this.loading.set(false)))
-      .subscribe({
-        next: (stats) => this.stats.set(stats),
-        error: (error: HttpErrorResponse) => {
-          const message = error.error?.message ?? 'Nie udało się pobrać statystyk sprzedaży.';
-          this.error.set(message);
-          this.notification.error(message);
-        },
-      });
+    this.state.set({ status: 'loading', message: '' });
+    this.service.getSales(days).subscribe({
+      next: (stats) => {
+        this.stats.set(stats);
+        this.state.set({ status: 'idle', message: '' });
+      },
+      error: (error: HttpErrorResponse) => {
+        this.state.set({ status: 'error', message: error.error?.message ?? 'Nie udało się pobrać statystyk sprzedaży.' });
+        this.notification.error(this.state().message);
+      },
+    });
   }
 }

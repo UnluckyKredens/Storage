@@ -8,26 +8,11 @@ import { DialogHeaderComponent } from '../../../../shared/components/dialog-head
 import { PurchaseOrderPageData } from '../../../../shared/models/responses/purchase-order-page-data.response';
 import { ShipmentService } from '../../../shipments/services/shipment.service';
 import { PurchaseOrderService } from '../../../purchase-orders/services/purchase-order.service';
-import { WarehouseDashboardAlert, WarehouseDashboardBackorder } from '../../models/dashboard.models';
-import { NotifyingError } from '../../../../shared/utils/notifying-error';
 
-interface ReplenishmentModalData {
-  mode: 'purchase' | 'request';
-  hubName: string | null;
-  pageData: PurchaseOrderPageData;
-  alerts: WarehouseDashboardAlert[];
-  backorders: WarehouseDashboardBackorder[];
-}
-
-interface ReplenishmentLine {
-  productId: string;
-  name: string;
-  sku: string;
-  available: number;
-  backorder: number;
-  quantity: number;
-  unitPrice: number;
-}
+import { ViewState } from '../../../../shared/models/state/view-state.model';
+import { NotificationService } from '../../../../shared/services/notification.service';
+import { ReplenishmentModalData } from '../../../../shared/models/ui/replenishment-modal-data.model';
+import { ReplenishmentLine } from '../../../../shared/models/ui/replenishment-line.model';
 
 @Component({
   selector: 'app-replenishment-order-modal',
@@ -35,14 +20,15 @@ interface ReplenishmentLine {
   templateUrl: './replenishment-order-modal.component.html',
   styleUrl: './replenishment-order-modal.component.scss',
 })
-export class ReplenishmentOrderModalComponent extends NotifyingError {
+export class ReplenishmentOrderModalComponent {
   readonly data = inject<ReplenishmentModalData>(MAT_DIALOG_DATA);
   private readonly service = inject(PurchaseOrderService);
   private readonly shipments = inject(ShipmentService);
   private readonly dialogRef = inject(MatDialogRef<ReplenishmentOrderModalComponent, boolean>);
 
   contractorId = this.data.pageData.suppliers[0]?.id ?? '';
-  readonly saving = signal(false);
+  private readonly notification = inject(NotificationService);
+  readonly state = signal<ViewState>({ status: 'idle', message: '' });
   lines: ReplenishmentLine[] = this.buildLines();
 
   get totalValue(): number {
@@ -51,7 +37,7 @@ export class ReplenishmentOrderModalComponent extends NotifyingError {
 
   get canSave(): boolean {
     const hasSupplier = this.data.mode === 'request' || !!this.contractorId;
-    return hasSupplier && this.lines.some((line) => line.quantity > 0) && !this.saving();
+    return hasSupplier && this.lines.some((line) => line.quantity > 0) && this.state().status !== 'saving';
   }
 
   remove(line: ReplenishmentLine): void {
@@ -60,8 +46,7 @@ export class ReplenishmentOrderModalComponent extends NotifyingError {
 
   save(): void {
     if (!this.canSave) return;
-    this.saving.set(true);
-    this.error = '';
+    this.state.set({ status: 'saving', message: '' });
     if (this.data.mode === 'request') {
       this.shipments
         .createRequest({
@@ -92,8 +77,7 @@ export class ReplenishmentOrderModalComponent extends NotifyingError {
   }
 
   private fail(error: HttpErrorResponse, fallback: string): void {
-    this.saving.set(false);
-    this.error = error.error?.message ?? fallback;
+    this.showError(error.error?.message ?? fallback);
   }
 
   private buildLines(): ReplenishmentLine[] {
@@ -135,5 +119,10 @@ export class ReplenishmentOrderModalComponent extends NotifyingError {
       quantity: Math.ceil((gap + backorder) * 1000) / 1000,
       unitPrice: product.purchasePrice,
     };
+  }
+
+  private showError(message: string): void {
+    this.state.set({ status: 'error', message });
+    this.notification.error(message);
   }
 }

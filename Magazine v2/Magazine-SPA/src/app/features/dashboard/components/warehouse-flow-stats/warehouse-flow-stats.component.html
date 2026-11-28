@@ -10,12 +10,12 @@
     </div>
   </header>
 
-  @if (loading()) {
+  @if (state().status === 'loading') {
     <mat-progress-bar mode="indeterminate" />
   }
 
-  @if (error()) {
-    <p class="flow-error" role="alert">{{ error() }}</p>
+  @if (state().status === 'error') {
+    <p class="flow-error" role="alert">{{ state().message }}</p>
   }
 
   @if (stats(); as stats) {

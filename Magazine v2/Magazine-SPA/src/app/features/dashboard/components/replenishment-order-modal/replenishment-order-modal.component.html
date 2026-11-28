@@ -23,8 +23,8 @@
     </label>
   }
 
-  @if (error) {
-    <p class="error">{{ error }}</p>
+  @if (state().status === 'error') {
+    <p class="error">{{ state().message }}</p>
   }
 
   <table>
@@ -71,6 +71,6 @@
 <mat-dialog-actions align="end">
   <button mat-button type="button" mat-dialog-close>Anuluj</button>
   <button mat-flat-button type="button" [disabled]="!canSave" (click)="save()">
-    {{ saving() ? 'Zapisywanie...' : data.mode === 'request' ? 'Złóż prośbę' : 'Utwórz zamówienie' }}
+    {{ state().status === 'saving' ? 'Zapisywanie...' : data.mode === 'request' ? 'Złóż prośbę' : 'Utwórz zamówienie' }}
   </button>
 </mat-dialog-actions>

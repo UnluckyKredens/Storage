@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
-import { catchError, finalize, forkJoin, of, switchMap } from 'rxjs';
+import { catchError, finalize, of, switchMap } from 'rxjs';
 import { AccountService } from '../../../../core/auth/services/account.service';
 import { TableNavigationComponent } from '../../../../shared/components/table-navigation-component/table-navigation-component.component';
 import { NotificationService } from '../../../../shared/services/notification.service';
@@ -13,9 +13,10 @@ import { PurchaseOrderService } from '../../../purchase-orders/services/purchase
 import { ReplenishmentOrderModalComponent } from '../../components/replenishment-order-modal/replenishment-order-modal.component';
 import { ProductSalesStatsComponent } from '../../components/product-sales-stats/product-sales-stats.component';
 import { WarehouseFlowStatsComponent } from '../../components/warehouse-flow-stats/warehouse-flow-stats.component';
-import { WarehouseDashboard } from '../../models/dashboard.models';
+import { WarehouseDashboard } from '../../../../shared/models/responses/warehouse-dashboard.response';
 import { WarehouseDashboardService } from '../../services/warehouse-dashboard.service';
 import { onWarehouseChange } from '../../../../core/auth/on-warehouse-change';
+import { ViewState } from '../../../../shared/models/state/view-state.model';
 
 @Component({
   selector: 'app-warehouse-dashboard-page',
@@ -41,7 +42,7 @@ export class WarehouseDashboardPageComponent implements OnInit {
 
   readonly alertColumns = ['warehouseName', 'productName', 'availableQuantity', 'thresholds', 'message'];
   readonly dashboard = signal<WarehouseDashboard | null>(null);
-  readonly loading = signal(false);
+  readonly state = signal<ViewState>({ status: 'idle', message: '' });
   private initialized = false;
 
   constructor() {
@@ -96,11 +97,13 @@ export class WarehouseDashboardPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loading.set(true);
-    forkJoin([this.account.load(), this.account.loadPermissions()])
+    this.state.set({ status: 'loading', message: '' });
+    this.account
+      .load()
       .pipe(
-        switchMap(([user]) =>
-          user.isAdministrator
+        switchMap(() => this.account.loadPermissions()),
+        switchMap(() =>
+          this.account.isAdministrator()
             ? this.account.loadWarehouses().pipe(
                 catchError(() => {
                   this.notification.error('Nie udało się pobrać listy magazynów.');
@@ -110,31 +113,34 @@ export class WarehouseDashboardPageComponent implements OnInit {
             : of([]),
         ),
         switchMap(() => this.service.get()),
-        finalize(() => {
-          this.loading.set(false);
-          this.initialized = true;
-        }),
       )
       .subscribe({
         next: (dashboard) => {
-          this.dashboard.set(dashboard);
+          this.initialized = true;
+          this.showDashboard(dashboard);
         },
         error: (error: HttpErrorResponse) => {
-          this.notification.error(error.error?.message ?? 'Nie udało się pobrać dashboardu.');
+          this.initialized = true;
+          this.showError(error);
         },
       });
   }
 
   load(): void {
-    this.loading.set(true);
-    this.service
-      .get()
-      .pipe(finalize(() => this.loading.set(false)))
-      .subscribe({
-        next: (dashboard) => this.dashboard.set(dashboard),
-        error: (error: HttpErrorResponse) => {
-          this.notification.error(error.error?.message ?? 'Nie udało się pobrać dashboardu.');
-        },
-      });
+    this.state.set({ status: 'loading', message: '' });
+    this.service.get().subscribe({
+      next: (dashboard) => this.showDashboard(dashboard),
+      error: (error: HttpErrorResponse) => this.showError(error),
+    });
+  }
+
+  private showDashboard(dashboard: WarehouseDashboard): void {
+    this.dashboard.set(dashboard);
+    this.state.set({ status: 'idle', message: '' });
+  }
+
+  private showError(error: HttpErrorResponse): void {
+    this.state.set({ status: 'error', message: error.error?.message ?? 'Nie udało się pobrać dashboardu.' });
+    this.notification.error(this.state().message);
   }
 }
