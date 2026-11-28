@@ -8,7 +8,7 @@
   />
 
   <div class="table-wrapper">
-    @if (loading()) {
+    @if (state().status === 'loading') {
       <mat-progress-bar mode="indeterminate" />
     }
     <table mat-table [dataSource]="orders()" aria-label="Tabela: Zamówienia zewnętrzne">
@@ -77,7 +77,7 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
       <tr class="mat-row empty-row" *matNoDataRow>
         <td class="mat-cell" [attr.colspan]="displayedColumns.length">
-          {{ loading() ? 'Ładowanie zamówień...' : 'Brak zamówień zewnętrznych.' }}
+          {{ state().status === 'loading' ? 'Ładowanie zamówień...' : 'Brak zamówień zewnętrznych.' }}
         </td>
       </tr>
     </table>

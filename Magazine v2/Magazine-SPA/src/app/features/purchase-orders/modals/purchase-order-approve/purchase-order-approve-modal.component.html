@@ -8,15 +8,15 @@
     <app-form-input label="Numer dokumentu papierowego" name="paperDocumentNumber" [(ngModel)]="paperDocumentNumber" required />
     <app-form-textarea label="Uwagi" name="notes" [(ngModel)]="notes" [rows]="3" />
 
-    @if (error) {
-      <p class="modal-error">{{ error }}</p>
+    @if (state().status === 'error') {
+      <p class="modal-error">{{ state().message }}</p>
     }
   </mat-dialog-content>
 
   <mat-dialog-actions align="end">
-    <button mat-button type="button" [disabled]="saving()" mat-dialog-close>Anuluj</button>
-    <button mat-flat-button type="submit" [disabled]="saving()">
-      {{ saving() ? 'Akceptuję...' : 'Akceptuj' }}
+    <button mat-button type="button" [disabled]="state().status === 'saving'" mat-dialog-close>Anuluj</button>
+    <button mat-flat-button type="submit" [disabled]="state().status === 'saving'">
+      {{ state().status === 'saving' ? 'Akceptuję...' : 'Akceptuj' }}
     </button>
   </mat-dialog-actions>
 </form>
