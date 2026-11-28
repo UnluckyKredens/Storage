@@ -2,7 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable, of, switchMap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { Role } from '../models/management.models';
+import { Role } from '../../../shared/models/entities/role.model';
+import { RoleForm } from '../../../shared/models/requests/role-form.request';
+import { PermissionOption } from '../../../shared/models/responses/permission-option.response';
 import { SelectOption } from '../../../shared/models/ui/select-option.model';
 
 @Injectable({ providedIn: 'root' })
@@ -18,7 +20,7 @@ export class RoleService {
     return this.http.get<Role>(`${this.apiUrl}/${id}`);
   }
 
-  save(role: Role | null, form: { name: string; permissionCodes: string[] }): Observable<Role> {
+  save(role: Role | null, form: RoleForm): Observable<Role> {
     if (!role) {
       return this.http
         .post<Role>(this.apiUrl, { name: form.name })
@@ -38,7 +40,7 @@ export class RoleService {
   }
 
   getFormOptions(): Observable<SelectOption[]> {
-    return this.http.get<{ code: string; name: string }[]>(`${this.apiUrl}/permissions`).pipe(
+    return this.http.get<PermissionOption[]>(`${this.apiUrl}/permissions`).pipe(
       map((items) =>
         items.map((item) => ({
           value: item.code,
@@ -50,7 +52,7 @@ export class RoleService {
 
   getPermissionNames(): Observable<Record<string, string>> {
     return this.http
-      .get<{ code: string; name: string }[]>(`${this.apiUrl}/permissions`)
+      .get<PermissionOption[]>(`${this.apiUrl}/permissions`)
       .pipe(map((items) => Object.fromEntries(items.map((item) => [item.code, item.name]))));
   }
 
