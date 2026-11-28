@@ -3,27 +3,14 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { warehouseScoped } from '../../../core/http/warehouse-scoped';
-import { Shipment, ShipmentHistory, ShipmentPageData, ShipmentProduct, ShipmentProductOption } from '../models/shipments.models';
-
-export interface ShipmentFormItem {
-  barcode?: string;
-  productId?: string;
-  quantity: number;
-}
-
-export interface ShipmentForm {
-  destinationWarehouseId: string;
-  items: ShipmentFormItem[];
-}
-
-export interface ShipmentRequestForm {
-  items: ShipmentFormItem[];
-}
-
-export interface ShipmentReceiveForm {
-  checkedItemIds: string[];
-  notes: string | null;
-}
+import { Shipment } from '../../../shared/models/entities/shipment.model';
+import { ShipmentHistory } from '../../../shared/models/entities/shipment-history.model';
+import { ShipmentPageData } from '../../../shared/models/responses/shipment-page-data.response';
+import { ShipmentProduct } from '../../../shared/models/entities/shipment-product.model';
+import { ShipmentProductOption } from '../../../shared/models/entities/shipment-product-option.model';
+import { ShipmentForm } from '../../../shared/models/requests/shipment-form.request';
+import { ShipmentRequestForm } from '../../../shared/models/requests/shipment-request-form.request';
+import { ShipmentReceiveForm } from '../../../shared/models/requests/shipment-receive-form.request';
 
 @Injectable({ providedIn: 'root' })
 export class ShipmentService {

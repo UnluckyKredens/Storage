@@ -9,13 +9,12 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { DialogHeaderComponent } from '../../../../shared/components/dialog-header/dialog-header.component';
 import { FormInputComponent } from '../../../../shared/components/form-input/form-input.component';
 import { FormTextareaComponent } from '../../../../shared/components/form-textarea/form-textarea.component';
-import { Shipment } from '../../models/shipments.models';
+import { Shipment } from '../../../../shared/models/entities/shipment.model';
 import { ShipmentService } from '../../services/shipment.service';
-import { NotifyingError } from '../../../../shared/utils/notifying-error';
 
-interface ShipmentReceiveModalData {
-  identifier?: string;
-}
+import { ViewState } from '../../../../shared/models/state/view-state.model';
+import { NotificationService } from '../../../../shared/services/notification.service';
+import { ShipmentReceiveModalData } from '../../../../shared/models/ui/shipment-receive-modal-data.model';
 
 @Component({
   selector: 'app-shipment-receive-modal',
@@ -33,7 +32,7 @@ interface ShipmentReceiveModalData {
   templateUrl: './shipment-receive-modal.component.html',
   styleUrls: ['../../../../shared/styles/management-modal.scss', './shipment-receive-modal.component.scss'],
 })
-export class ShipmentReceiveModalComponent extends NotifyingError implements OnInit {
+export class ShipmentReceiveModalComponent implements OnInit {
   readonly data = inject<ShipmentReceiveModalData>(MAT_DIALOG_DATA);
   private readonly service = inject(ShipmentService);
   private readonly dialogRef = inject(MatDialogRef<ShipmentReceiveModalComponent, boolean>);
@@ -42,8 +41,8 @@ export class ShipmentReceiveModalComponent extends NotifyingError implements OnI
   notes = '';
   shipment: Shipment | null = null;
   checkedItemIds = new Set<string>();
-  loading = signal(false);
-  saving = signal(false);
+  private readonly notification = inject(NotificationService);
+  readonly state = signal<ViewState>({ status: 'idle', message: '' });
 
   ngOnInit(): void {
     this.identifier = this.data.identifier ?? '';
@@ -55,32 +54,31 @@ export class ShipmentReceiveModalComponent extends NotifyingError implements OnI
   }
 
   get canSave(): boolean {
-    return this.allChecked && this.isReceivable() && !this.loading() && !this.saving();
+    return this.allChecked && this.isReceivable() && this.state().status !== 'loading' && this.state().status !== 'saving';
   }
 
   findShipment(): void {
     const identifier = this.identifier.trim();
     if (!identifier) {
-      this.error = 'Zeskanuj albo wpisz identyfikator wysyłki.';
+      this.showError('Zeskanuj albo wpisz identyfikator wysyłki.');
       return;
     }
 
-    this.loading.set(true);
-    this.error = '';
+    this.state.set({ status: 'loading', message: '' });
     this.shipment = null;
     this.checkedItemIds.clear();
 
     this.service.lookup(identifier).subscribe({
       next: (shipment) => {
-        this.loading.set(false);
+        this.state.set({ status: 'idle', message: '' });
         this.shipment = shipment;
         if (!this.isReceivable()) {
-          this.error = `Ta wysyłka ma status "${shipment.status}" i nie może zostać przyjęta.`;
+          this.showError(`Ta wysyłka ma status "${shipment.status}" i nie może zostać przyjęta.`);
         }
       },
       error: (error: HttpErrorResponse) => {
-        this.loading.set(false);
-        this.error = error.error?.message ?? 'Nie znaleziono wysyłki.';
+        this.state.set({ status: 'idle', message: '' });
+        this.showError(error.error?.message ?? 'Nie znaleziono wysyłki.');
       },
     });
   }
@@ -96,16 +94,15 @@ export class ShipmentReceiveModalComponent extends NotifyingError implements OnI
 
   save(): void {
     if (!this.shipment) {
-      this.error = 'Najpierw zeskanuj wysyłkę.';
+      this.showError('Najpierw zeskanuj wysyłkę.');
       return;
     }
     if (!this.allChecked) {
-      this.error = 'Potwierdź wszystkie pozycje z checklisty.';
+      this.showError('Potwierdź wszystkie pozycje z checklisty.');
       return;
     }
 
-    this.saving.set(true);
-    this.error = '';
+    this.state.set({ status: 'saving', message: '' });
     this.service
       .receive(this.shipment.id, {
         checkedItemIds: [...this.checkedItemIds],
@@ -114,13 +111,17 @@ export class ShipmentReceiveModalComponent extends NotifyingError implements OnI
       .subscribe({
         next: () => this.dialogRef.close(true),
         error: (error: HttpErrorResponse) => {
-          this.saving.set(false);
-          this.error = error.error?.message ?? 'Nie udało się przyjąć wysyłki.';
+          this.showError(error.error?.message ?? 'Nie udało się przyjąć wysyłki.');
         },
       });
   }
 
   private isReceivable(): boolean {
     return this.shipment?.status === 'Wysłana' || this.shipment?.status === 'W drodze';
+  }
+
+  private showError(message: string): void {
+    this.state.set({ status: 'error', message });
+    this.notification.error(message);
   }
 }
