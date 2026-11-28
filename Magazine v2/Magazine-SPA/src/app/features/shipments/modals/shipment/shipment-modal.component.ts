@@ -10,27 +10,16 @@ import { FormInputComponent } from '../../../../shared/components/form-input/for
 import { FormSelectComponent } from '../../../../shared/components/form-select/form-select.component';
 import { SearchSelectComponent } from '../../../../shared/components/search-select/search-select.component';
 import { SelectOption } from '../../../../shared/models/ui/select-option.model';
-import { ShipmentProduct, ShipmentProductOption } from '../../models/shipments.models';
-import { ShipmentFormItem, ShipmentService } from '../../services/shipment.service';
-import { NotifyingError } from '../../../../shared/utils/notifying-error';
+import { ShipmentProduct } from '../../../../shared/models/entities/shipment-product.model';
+import { ShipmentProductOption } from '../../../../shared/models/entities/shipment-product-option.model';
+import { ShipmentService } from '../../services/shipment.service';
+import { ShipmentFormItem } from '../../../../shared/models/requests/shipment-form-item.request';
 import { addQuantities, isValidQuantity, quantityStep } from '../../../../shared/utils/quantity';
 
-interface ShipmentModalData {
-  sourceWarehouseName: string;
-  destinations?: SelectOption[];
-  availableProducts?: ShipmentProduct[];
-  mode?: 'create' | 'request';
-}
-
-interface ShipmentDraftItem extends ShipmentFormItem {
-  productId: string;
-  barcode: string;
-  productName: string;
-  sku: string;
-  availableQuantity: number;
-  unitSymbol: string | null;
-  lookupMode: 'barcode' | 'product';
-}
+import { ViewState } from '../../../../shared/models/state/view-state.model';
+import { NotificationService } from '../../../../shared/services/notification.service';
+import { ShipmentModalData } from '../../../../shared/models/ui/shipment-modal-data.model';
+import { ShipmentDraftItem } from '../../../../shared/models/ui/shipment-draft-item.model';
 
 @Component({
   selector: 'app-shipment-modal',
@@ -48,7 +37,7 @@ interface ShipmentDraftItem extends ShipmentFormItem {
   templateUrl: './shipment-modal.component.html',
   styleUrls: ['../../../../shared/styles/management-modal.scss', './shipment-modal.component.scss'],
 })
-export class ShipmentModalComponent extends NotifyingError implements OnInit {
+export class ShipmentModalComponent implements OnInit {
   readonly data = inject<ShipmentModalData>(MAT_DIALOG_DATA);
   private readonly service = inject(ShipmentService);
   private readonly fractionalProducts: Record<string, boolean> = {};
@@ -61,9 +50,9 @@ export class ShipmentModalComponent extends NotifyingError implements OnInit {
   quantity = 1;
   productOptions: SelectOption[] = [];
   items: ShipmentDraftItem[] = [];
-  saving = signal(false);
+  private readonly notification = inject(NotificationService);
+  readonly state = signal<ViewState>({ status: 'idle', message: '' });
   loadingProduct = signal(false);
-  loadingOptions = signal(false);
 
   ngOnInit(): void {
     if (!this.isRequestMode) {
@@ -77,7 +66,7 @@ export class ShipmentModalComponent extends NotifyingError implements OnInit {
   }
 
   get submitLabel(): string {
-    if (this.saving()) return 'Zapisywanie...';
+    if (this.state().status === 'saving') return 'Zapisywanie...';
     return this.isRequestMode ? 'Wyślij prośbę' : 'Utwórz';
   }
 
@@ -107,15 +96,15 @@ export class ShipmentModalComponent extends NotifyingError implements OnInit {
     const barcode = this.barcode.trim();
     const productId = this.selectedProductId.trim();
     if (barcode && productId) {
-      this.error = 'Użyj kodu kreskowego albo wyboru produktu, nie obu naraz.';
+      this.showError('Użyj kodu kreskowego albo wyboru produktu, nie obu naraz.');
       return;
     }
     if ((!barcode && !productId) || this.quantity <= 0) {
-      this.error = 'Podaj kod kreskowy albo wybierz produkt oraz ilość większą od zera.';
+      this.showError('Podaj kod kreskowy albo wybierz produkt oraz ilość większą od zera.');
       return;
     }
 
-    this.error = '';
+    this.state.set({ status: 'idle', message: '' });
     this.loadingProduct.set(true);
     const lookupMode = barcode ? 'barcode' : 'product';
     const request = barcode ? this.service.getProductByBarcode(barcode) : this.service.getProduct(productId);
@@ -131,7 +120,7 @@ export class ShipmentModalComponent extends NotifyingError implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         this.loadingProduct.set(false);
-        this.error = error.error?.message ?? 'Nie znaleziono produktu.';
+        this.showError(error.error?.message ?? 'Nie znaleziono produktu.');
       },
     });
   }
@@ -142,23 +131,24 @@ export class ShipmentModalComponent extends NotifyingError implements OnInit {
 
   save(): void {
     if (!this.isRequestMode && !this.destinationWarehouseId) {
-      this.error = 'Wybierz magazyn docelowy.';
+      this.showError('Wybierz magazyn docelowy.');
       return;
     }
     if (this.items.length === 0) {
-      this.error = this.isRequestMode
-        ? 'Dodaj co najmniej jedną pozycję zapotrzebowania.'
-        : 'Wybierz magazyn docelowy i dodaj co najmniej jedną pozycję.';
+      this.showError(
+        this.isRequestMode
+          ? 'Dodaj co najmniej jedną pozycję zapotrzebowania.'
+          : 'Wybierz magazyn docelowy i dodaj co najmniej jedną pozycję.',
+      );
       return;
     }
     const invalidItem = this.items.find((item) => !this.isRequestMode && item.quantity > item.availableQuantity);
     if (invalidItem) {
-      this.error = `Brak wystarczającej ilości dla kodu ${invalidItem.barcode}.`;
+      this.showError(`Brak wystarczającej ilości dla kodu ${invalidItem.barcode}.`);
       return;
     }
 
-    this.saving.set(true);
-    this.error = '';
+    this.state.set({ status: 'saving', message: '' });
     const request = this.isRequestMode
       ? this.service.createRequest({
           items: this.items.map((item) => this.toFormItem(item)),
@@ -171,8 +161,7 @@ export class ShipmentModalComponent extends NotifyingError implements OnInit {
     request.subscribe({
       next: () => this.dialogRef.close(true),
       error: (error: HttpErrorResponse) => {
-        this.saving.set(false);
-        this.error = error.error?.message ?? 'Nie udało się zapisać wysyłki.';
+        this.showError(error.error?.message ?? 'Nie udało się zapisać wysyłki.');
       },
     });
   }
@@ -186,12 +175,12 @@ export class ShipmentModalComponent extends NotifyingError implements OnInit {
         label: this.availableProductLabel(product),
       }));
       if (availableProducts.length === 0) {
-        this.error = 'Brak produktów dostępnych do wysyłki w magazynie źródłowym.';
+        this.showError('Brak produktów dostępnych do wysyłki w magazynie źródłowym.');
       }
       return;
     }
 
-    this.loadingOptions.set(true);
+    this.state.set({ status: 'loading', message: '' });
     this.service.getProductOptions().subscribe({
       next: (products) => {
         products.forEach((product) => (this.fractionalProducts[product.productId] = product.unitAllowsFraction));
@@ -199,38 +188,39 @@ export class ShipmentModalComponent extends NotifyingError implements OnInit {
           value: product.productId,
           label: this.productLabel(product),
         }));
-        this.loadingOptions.set(false);
+        this.state.set({ status: 'idle', message: '' });
       },
       error: () => {
         this.productOptions = [];
-        this.loadingOptions.set(false);
-        this.error = 'Nie udało się pobrać listy produktów.';
+        this.state.set({ status: 'idle', message: '' });
+        this.showError('Nie udało się pobrać listy produktów.');
       },
     });
   }
 
   private addProduct(product: ShipmentProduct, lookupMode: 'barcode' | 'product'): boolean {
     if (!this.isRequestMode && product.availableQuantity <= 0) {
-      this.error = `Produkt ${product.name} nie ma dostępnego stanu w tym magazynie.`;
+      this.showError(`Produkt ${product.name} nie ma dostępnego stanu w tym magazynie.`);
       return false;
     }
     if (!this.isRequestMode && this.quantity > product.availableQuantity) {
-      this.error = `Dostępne jest tylko ${product.availableQuantity} szt. dla kodu ${product.barcode}.`;
+      this.showError(`Dostępne jest tylko ${product.availableQuantity} szt. dla kodu ${product.barcode}.`);
       return false;
     }
 
     if (!isValidQuantity(this.quantity, product.unitAllowsFraction)) {
-      this.error =
+      this.showError(
         quantityStep(product.unitAllowsFraction) === 1
           ? `Dla produktu ${product.name} ilość musi być liczbą całkowitą.`
-          : 'Ilość może mieć najwyżej 3 miejsca po przecinku.';
+          : 'Ilość może mieć najwyżej 3 miejsca po przecinku.',
+      );
       return false;
     }
 
     const existing = this.items.find((item) => item.productId === product.productId);
     if (existing) {
       if (!this.isRequestMode && addQuantities(existing.quantity, this.quantity) > product.availableQuantity) {
-        this.error = `Dostępne jest tylko ${product.availableQuantity} szt. dla kodu ${product.barcode}.`;
+        this.showError(`Dostępne jest tylko ${product.availableQuantity} szt. dla kodu ${product.barcode}.`);
         return false;
       }
       existing.quantity = addQuantities(existing.quantity, this.quantity);
@@ -263,5 +253,10 @@ export class ShipmentModalComponent extends NotifyingError implements OnInit {
 
   private availableProductLabel(product: ShipmentProduct): string {
     return `${product.name} / ${product.sku} / ${product.barcode} / dostępne: ${product.availableQuantity}`;
+  }
+
+  private showError(message: string): void {
+    this.state.set({ status: 'error', message });
+    this.notification.error(message);
   }
 }
