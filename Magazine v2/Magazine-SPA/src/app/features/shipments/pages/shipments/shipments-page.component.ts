@@ -9,7 +9,7 @@ import { MatTableModule } from '@angular/material/table';
 import { ActivatedRoute } from '@angular/router';
 import JsBarcode from 'jsbarcode';
 import QRCode from 'qrcode';
-import { forkJoin, Observable } from 'rxjs';
+import { Observable, switchMap } from 'rxjs';
 import { formatPrintDate, taxLine } from '../../../../shared/utils/print-format';
 import { PrintService } from '../../../../shared/services/print.service';
 import { AccountService } from '../../../../core/auth/services/account.service';
@@ -18,7 +18,8 @@ import { ConfirmDialogComponent } from '../../../../shared/components/confirm-di
 import { ConfirmDialogData } from '../../../../shared/models/ui/confirm-dialog-data.model';
 import { NotificationService } from '../../../../shared/services/notification.service';
 import { SelectOption } from '../../../../shared/models/ui/select-option.model';
-import { Shipment, ShipmentPageData } from '../../models/shipments.models';
+import { Shipment } from '../../../../shared/models/entities/shipment.model';
+import { ShipmentPageData } from '../../../../shared/models/responses/shipment-page-data.response';
 import { ShipmentHistoryModalComponent } from '../../modals/shipment-history/shipment-history-modal.component';
 import { ShipmentItemsModalComponent } from '../../modals/shipment-items/shipment-items-modal.component';
 import { ShipmentReceiveModalComponent } from '../../modals/shipment-receive/shipment-receive-modal.component';
@@ -26,10 +27,8 @@ import { ShipmentModalComponent } from '../../modals/shipment/shipment-modal.com
 import { ShipmentService } from '../../services/shipment.service';
 import { onWarehouseChange } from '../../../../core/auth/on-warehouse-change';
 
-interface ShipmentPrintCodes {
-  qr: string;
-  barcode: string;
-}
+import { ViewState } from '../../../../shared/models/state/view-state.model';
+import { ShipmentPrintCodes } from '../../../../shared/models/print/shipment-print-codes.model';
 
 @Component({
   selector: 'app-shipments-page',
@@ -51,8 +50,7 @@ export class ShipmentsPageComponent implements OnInit {
   readonly shipments = signal<Shipment[]>([]);
   readonly readyShipments = signal<Shipment[]>([]);
   readonly pageData = signal<ShipmentPageData | null>(null);
-  readonly loading = signal(false);
-  readonly loadingReady = signal(false);
+  readonly state = signal<ViewState>({ status: 'idle', message: '' });
   readonly openingMode = signal<'create' | 'request' | null>(null);
   readonly busyShipmentId = signal('');
   readonly inTransitShipmentId = signal('');
@@ -72,18 +70,20 @@ export class ShipmentsPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loading.set(this.mode !== 'ready');
-    this.loadingReady.set(this.mode === 'ready');
-    forkJoin([this.account.load(), this.account.loadPermissions()]).subscribe({
-      next: () => {
-        this.initialized = true;
-        this.load();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.initialized = true;
-        this.showError(error);
-      },
-    });
+    this.state.set({ status: 'loading', message: '' });
+    this.account
+      .load()
+      .pipe(switchMap(() => this.account.loadPermissions()))
+      .subscribe({
+        next: () => {
+          this.initialized = true;
+          this.load();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.initialized = true;
+          this.showError(error);
+        },
+      });
   }
 
   get canCreate(): boolean {
@@ -126,7 +126,7 @@ export class ShipmentsPageComponent implements OnInit {
   }
 
   get tableLoading(): boolean {
-    return this.loading() || (this.mode === 'ready' && this.loadingReady());
+    return this.state().status === 'loading';
   }
 
   get moduleTitle(): string {
@@ -136,8 +136,7 @@ export class ShipmentsPageComponent implements OnInit {
   }
 
   load(): void {
-    this.loading.set(this.mode !== 'ready');
-    this.loadingReady.set(this.mode === 'ready');
+    this.state.set({ status: 'loading', message: '' });
 
     const request =
       this.mode === 'ready' ? this.service.getReady() : this.mode === 'pending' ? this.service.getPending() : this.service.getAll();
@@ -146,8 +145,7 @@ export class ShipmentsPageComponent implements OnInit {
       next: (rows) => {
         if (this.mode === 'ready') this.readyShipments.set(rows);
         else this.shipments.set(rows);
-        this.loading.set(false);
-        this.loadingReady.set(false);
+        this.state.set({ status: 'idle', message: '' });
       },
       error: (error: HttpErrorResponse) => {
         this.showError(error);
@@ -364,9 +362,8 @@ export class ShipmentsPageComponent implements OnInit {
   }
 
   private showError(error: HttpErrorResponse): void {
-    this.loading.set(false);
-    this.loadingReady.set(false);
-    this.notification.error(error.error?.message ?? 'Nie udało się pobrać wysyłek.');
+    this.state.set({ status: 'error', message: error.error?.message ?? 'Nie udało się pobrać wysyłek.' });
+    this.notification.error(this.state().message);
   }
 
   private async printShipmentDocument(row: Shipment, type: 'wz' | 'label'): Promise<void> {
