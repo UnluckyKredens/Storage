@@ -3,7 +3,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Authentication;
 
-public sealed record UpdateOwnAccountCommand(
+public record UpdateOwnAccountCommand(
     Guid UserId,
     string Login,
     string FirstName,
@@ -12,4 +12,4 @@ public sealed record UpdateOwnAccountCommand(
     string? CurrentPassword,
     string? NewPassword) : ICommand<UpdatedAccountResult>;
 
-public sealed record UpdatedAccountResult(string Token, UserView User);
+public record UpdatedAccountResult(string Token, UserView User);

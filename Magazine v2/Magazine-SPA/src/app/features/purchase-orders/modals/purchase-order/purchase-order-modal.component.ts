@@ -10,7 +10,7 @@ import { FormInputComponent } from '../../../../shared/components/form-input/for
 import { FormTextareaComponent } from '../../../../shared/components/form-textarea/form-textarea.component';
 import { SearchSelectComponent } from '../../../../shared/components/search-select/search-select.component';
 import { PurchaseOrderPageData, PurchaseOrderProduct } from '../../models/purchase-orders.models';
-import { SelectOption } from '../../../../shared/models/master-data.models';
+import { SelectOption } from '../../../../shared/models/ui/select-option.model';
 import { PurchaseOrderFormItem, PurchaseOrderService } from '../../services/purchase-order.service';
 import { NotifyingError } from '../../../../shared/utils/notifying-error';
 import { addQuantities, isValidQuantity, quantityStep } from '../../../../shared/utils/quantity';
@@ -40,10 +40,7 @@ interface PurchaseOrderDraftItem extends PurchaseOrderFormItem {
     SearchSelectComponent,
   ],
   templateUrl: './purchase-order-modal.component.html',
-  styleUrls: [
-    '../../../../shared/styles/management-modal.scss',
-    './purchase-order-modal.component.scss',
-  ],
+  styleUrls: ['../../../../shared/styles/management-modal.scss', './purchase-order-modal.component.scss'],
 })
 export class PurchaseOrderModalComponent extends NotifyingError {
   readonly data = inject<PurchaseOrderModalData>(MAT_DIALOG_DATA);
@@ -73,7 +70,7 @@ export class PurchaseOrderModalComponent extends NotifyingError {
   }
 
   get quantityStep(): number {
-    return quantityStep(this.findProduct(this.selectedProductId)?.unitSymbol);
+    return quantityStep(this.findProduct(this.selectedProductId)?.unitAllowsFraction ?? false);
   }
 
   get totalValue(): number {
@@ -93,7 +90,7 @@ export class PurchaseOrderModalComponent extends NotifyingError {
       return;
     }
 
-    if (!isValidQuantity(this.quantity, product.unitSymbol)) {
+    if (!isValidQuantity(this.quantity, product.unitAllowsFraction)) {
       this.error =
         this.quantityStep === 1
           ? 'Dla tej jednostki miary ilość musi być liczbą całkowitą.'
@@ -101,9 +98,7 @@ export class PurchaseOrderModalComponent extends NotifyingError {
       return;
     }
 
-    const existing = this.items.find(
-      (item) => item.productId === product.productId && item.unitPrice === this.unitPrice,
-    );
+    const existing = this.items.find((item) => item.productId === product.productId && item.unitPrice === this.unitPrice);
     if (existing) {
       existing.quantity = addQuantities(existing.quantity, this.quantity);
       existing.unitPrice = this.unitPrice;

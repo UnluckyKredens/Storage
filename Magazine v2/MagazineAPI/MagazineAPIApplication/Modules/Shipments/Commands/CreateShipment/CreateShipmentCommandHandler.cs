@@ -10,7 +10,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Shipments;
 
-public sealed class CreateShipmentCommandHandler(
+public class CreateShipmentCommandHandler(
     IRepository<Shipment> shipmentRepository,
     IRepository<Product> productRepository,
     IRepository<Warehouse> warehouseRepository,
@@ -52,7 +52,7 @@ public sealed class CreateShipmentCommandHandler(
         foreach (var item in command.Items)
         {
             var product = await ResolveProductAsync(item, cancellationToken);
-            QuantityRules.Ensure(item.Quantity, (await unitRepository.FirstOrDefaultAsync(unit => unit.Id == product.UnitOfMeasureId, cancellationToken))?.Symbol);
+            QuantityRules.Ensure(item.Quantity, (await unitRepository.FirstOrDefaultAsync(unit => unit.Id == product.UnitOfMeasureId, cancellationToken))?.AllowsFraction ?? false);
             requestedItems.Add(new ResolvedShipmentItem(
                 product,
                 ResolveShipmentBarcode(product, item.Barcode),
@@ -153,5 +153,5 @@ public sealed class CreateShipmentCommandHandler(
 
     private static string NormalizeBarcode(string? barcode) => barcode?.Trim() ?? string.Empty;
 
-    private sealed record ResolvedShipmentItem(Product Product, string Barcode, decimal Quantity);
+    private record ResolvedShipmentItem(Product Product, string Barcode, decimal Quantity);
 }

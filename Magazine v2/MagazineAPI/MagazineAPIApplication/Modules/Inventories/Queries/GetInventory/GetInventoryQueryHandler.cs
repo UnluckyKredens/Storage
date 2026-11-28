@@ -6,7 +6,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Inventories;
 
-public sealed class GetInventoryQueryHandler(
+public class GetInventoryQueryHandler(
     IRepository<Inventory> inventoryRepository,
     IRepository<Product> productRepository,
     IRepository<Location> locationRepository,

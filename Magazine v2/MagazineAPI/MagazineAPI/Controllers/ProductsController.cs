@@ -11,7 +11,7 @@ namespace MagazineAPI.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public sealed class ProductsController(ISender sender) : ControllerBase
+public class ProductsController(ISender sender) : ControllerBase
 {
     [HttpGet]
     [HasPermission(PermissionCodes.ProductsRead)]

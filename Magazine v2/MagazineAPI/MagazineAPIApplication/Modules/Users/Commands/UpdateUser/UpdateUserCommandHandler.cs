@@ -7,7 +7,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Users;
 
-public sealed class UpdateUserCommandHandler(
+public class UpdateUserCommandHandler(
     IRepository<User> userRepository,
     IRepository<Role> roleRepository,
     IRepository<Warehouse> warehouseRepository,
@@ -114,7 +114,7 @@ public sealed class UpdateUserCommandHandler(
         await userRepository.UpdateAsync(user, cancellationToken);
 
         return new UserView(user.Id, user.Login, user.FirstName, user.LastName, user.Email,
-            role.Id, role.Name, user.WarehouseId, warehouse?.Name);
+            role.Id, role.Name, user.WarehouseId, warehouse?.Name, role.Id == RoleIds.Administrator);
     }
 
     private static string NormalizeEmail(string email)

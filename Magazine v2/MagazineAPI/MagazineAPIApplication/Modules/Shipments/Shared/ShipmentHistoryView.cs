@@ -1,6 +1,6 @@
 namespace MagazineAPIApplication.Modules.Shipments;
 
-public sealed record ShipmentHistoryView(
+public record ShipmentHistoryView(
     Guid Id,
     string EventType,
     string EventName,

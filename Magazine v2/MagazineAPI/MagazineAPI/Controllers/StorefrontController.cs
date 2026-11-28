@@ -22,7 +22,7 @@ namespace MagazineAPI.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public sealed class StorefrontController(
+public class StorefrontController(
     AppDbContext dbContext,
     IWarehouseContext warehouseContext,
     IDocumentNumberGenerator numberGenerator,
@@ -31,7 +31,7 @@ public sealed class StorefrontController(
     IAuditLogWriter auditLogWriter,
     IPublisher publisher) : ControllerBase
 {
-    public sealed record StorefrontProductResponse(
+    public record StorefrontProductResponse(
         Guid Id,
         string Name,
         string Sku,
@@ -41,7 +41,7 @@ public sealed class StorefrontController(
         decimal Price,
         decimal AvailableQuantity);
 
-    public sealed record StorefrontOrderRequest(
+    public record StorefrontOrderRequest(
         string CustomerName,
         string CustomerEmail,
         string? CustomerPhone,
@@ -50,9 +50,9 @@ public sealed class StorefrontController(
         IReadOnlyList<StorefrontOrderItemRequest> Items,
         string? IdempotencyKey = null);
 
-    public sealed record StorefrontOrderItemRequest(Guid ProductId, decimal Quantity);
+    public record StorefrontOrderItemRequest(Guid ProductId, decimal Quantity);
 
-    public sealed record StorefrontOrderResponse(
+    public record StorefrontOrderResponse(
         Guid Id,
         string Number,
         decimal TotalValue,
@@ -60,7 +60,7 @@ public sealed class StorefrontController(
         string AssignedWarehouseName,
         string TrackingToken);
 
-    public sealed record StorefrontTrackingResponse(
+    public record StorefrontTrackingResponse(
         Guid Id,
         string Number,
         string Status,
@@ -72,14 +72,14 @@ public sealed class StorefrontController(
         string? CarrierName = null,
         string? CarrierTrackingNumber = null);
 
-    public sealed record StorefrontTrackingItemResponse(
+    public record StorefrontTrackingItemResponse(
         string ProductName,
         string Sku,
         decimal Quantity,
         decimal UnitPrice,
         decimal TotalPrice);
 
-    public sealed record StorefrontPoolItemResponse(
+    public record StorefrontPoolItemResponse(
         string ProductName,
         string Sku,
         decimal Quantity,
@@ -87,7 +87,7 @@ public sealed class StorefrontController(
         decimal TotalPrice,
         decimal AvailableHere);
 
-    public sealed record StorefrontPoolOrderResponse(
+    public record StorefrontPoolOrderResponse(
         Guid Id,
         string Number,
         string CustomerName,
@@ -99,9 +99,9 @@ public sealed class StorefrontController(
         bool CanFulfil,
         IReadOnlyList<StorefrontPoolItemResponse> Items);
 
-    public sealed record ShipOrderRequest(string CarrierName, string? TrackingNumber);
+    public record ShipOrderRequest(string CarrierName, string? TrackingNumber);
 
-    public sealed record StorefrontOrderHistoryResponse(
+    public record StorefrontOrderHistoryResponse(
         Guid Id,
         string Number,
         string CustomerName,
@@ -125,7 +125,7 @@ public sealed class StorefrontController(
         decimal TotalValue,
         IReadOnlyList<StorefrontTrackingItemResponse> Items);
 
-    public sealed record StorefrontPackingOrderResponse(
+    public record StorefrontPackingOrderResponse(
         Guid Id,
         string Number,
         string CustomerName,
@@ -142,7 +142,7 @@ public sealed class StorefrontController(
         decimal TotalValue,
         IReadOnlyList<StorefrontPackingOrderItemResponse> Items);
 
-    public sealed record StorefrontPackingOrderItemResponse(
+    public record StorefrontPackingOrderItemResponse(
         Guid Id,
         Guid ProductId,
         string ProductName,
@@ -153,7 +153,7 @@ public sealed class StorefrontController(
         decimal StockQuantity,
         IReadOnlyList<StorefrontPackingAllocationResponse> Allocations);
 
-    public sealed record StorefrontPackingAllocationResponse(
+    public record StorefrontPackingAllocationResponse(
         string LocationCode,
         decimal Quantity,
         decimal ConsumedQuantity);
@@ -188,12 +188,12 @@ public sealed class StorefrontController(
             .Select(group => new StorefrontOrderItemRequest(group.Key, group.Sum(item => item.Quantity)))
             .OrderBy(item => item.ProductId).ToArray();
         var requestedProductIds = requestedItems.Select(item => item.ProductId).ToArray();
-        var unitSymbols = await dbContext.Products.AsNoTracking()
+        var unitFractions = await dbContext.Products.AsNoTracking()
             .Where(product => requestedProductIds.Contains(product.Id))
-            .Select(product => new { ProductId = product.Id, product.UnitOfMeasure.Symbol })
-            .ToDictionaryAsync(product => product.ProductId, product => product.Symbol, ct);
+            .Select(product => new { ProductId = product.Id, product.UnitOfMeasure.AllowsFraction })
+            .ToDictionaryAsync(product => product.ProductId, product => product.AllowsFraction, ct);
         foreach (var item in requestedItems)
-            QuantityRules.Ensure(item.Quantity, unitSymbols.GetValueOrDefault(item.ProductId));
+            QuantityRules.Ensure(item.Quantity, unitFractions.GetValueOrDefault(item.ProductId));
         var fingerprint = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new {
             Name = request.CustomerName.Trim(), Email = request.CustomerEmail.Trim().ToLowerInvariant(),
             Phone = request.CustomerPhone?.Trim(), Address = request.DeliveryAddress?.Trim(),
@@ -732,7 +732,7 @@ public sealed class StorefrontController(
             ? location
             : $"{location} - {warehouseName}";
 
-    private sealed record WarehouseSelection(
+    private record WarehouseSelection(
         Guid WarehouseId,
         string WarehouseName,
         IReadOnlyDictionary<Guid, decimal> AvailableByProduct,

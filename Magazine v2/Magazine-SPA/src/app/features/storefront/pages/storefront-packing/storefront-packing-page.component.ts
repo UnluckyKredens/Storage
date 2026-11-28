@@ -7,21 +7,15 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { forkJoin } from 'rxjs';
-import { administratorRoleId } from '../../../../core/auth/roles';
 import { AccountService } from '../../../../core/auth/services/account.service';
 import { TableNavigationComponent } from '../../../../shared/components/table-navigation-component/table-navigation-component.component';
-import {
-  ConfirmDialogComponent,
-  ConfirmDialogData,
-} from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { ConfirmDialogData } from '../../../../shared/models/ui/confirm-dialog-data.model';
 import { NotificationService } from '../../../../shared/services/notification.service';
-import {
-  StorefrontPackingAllocation,
-  StorefrontPackingOrder,
-  StorefrontPoolOrder,
-} from '../../models/storefront.models';
+import { StorefrontPackingAllocation, StorefrontPackingOrder, StorefrontPoolOrder } from '../../models/storefront.models';
 import { StorefrontPackingService } from '../../services/storefront-packing.service';
-import { formatPrintDate, printDocument } from '../../../../shared/print/print-document';
+import { formatPrintDate } from '../../../../shared/utils/print-format';
+import { PrintService } from '../../../../shared/services/print.service';
 import { onWarehouseChange } from '../../../../core/auth/on-warehouse-change';
 
 @Component({
@@ -37,27 +31,16 @@ import { onWarehouseChange } from '../../../../core/auth/on-warehouse-change';
     TableNavigationComponent,
   ],
   templateUrl: './storefront-packing-page.component.html',
-  styleUrls: [
-    '../../../../shared/styles/management-page.scss',
-    './storefront-packing-page.component.scss',
-  ],
+  styleUrls: ['../../../../shared/styles/management-page.scss', './storefront-packing-page.component.scss'],
 })
 export class StorefrontPackingPageComponent implements OnInit {
   private readonly service = inject(StorefrontPackingService);
   private readonly account = inject(AccountService);
   private readonly notification = inject(NotificationService);
   private readonly dialog = inject(MatDialog);
+  private readonly print = inject(PrintService);
 
-  readonly displayedColumns = [
-    'number',
-    'customer',
-    'warehouse',
-    'createdOnUtc',
-    'items',
-    'totalValue',
-    'status',
-    'actions',
-  ];
+  readonly displayedColumns = ['number', 'customer', 'warehouse', 'createdOnUtc', 'items', 'totalValue', 'status', 'actions'];
   readonly orders = signal<StorefrontPackingOrder[]>([]);
   readonly pool = signal<StorefrontPoolOrder[]>([]);
   readonly poolColumns = ['number', 'customer', 'items', 'totalValue', 'actions'];
@@ -87,15 +70,11 @@ export class StorefrontPackingPageComponent implements OnInit {
   }
 
   get canPack(): boolean {
-    return (
-      this.account.user()?.roleId === administratorRoleId ||
-      this.account.permissionCodes().includes('shipments.approve')
-    );
+    return this.account.hasPermission('shipments.approve');
   }
 
   load(): void {
     this.loading.set(true);
-    // Pula zawiera dane klientów z całej sieci, więc API udostępnia ją tylko osobom, które mogą przejmować zamówienia.
     if (this.canPack) {
       this.service.getPool().subscribe({
         next: (pool) => this.pool.set(pool),
@@ -114,9 +93,7 @@ export class StorefrontPackingPageComponent implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         this.loading.set(false);
-        this.notification.error(
-          error.error?.message ?? 'Nie udało się pobrać zakupów do spakowania.',
-        );
+        this.notification.error(error.error?.message ?? 'Nie udało się pobrać zakupów do spakowania.');
       },
     });
   }
@@ -127,9 +104,7 @@ export class StorefrontPackingPageComponent implements OnInit {
     this.service.claim(row.id).subscribe({
       next: () => {
         this.processing.set(null);
-        this.notification.success(
-          'Zamówienie przyjęte przez Twój magazyn. Towar został zarezerwowany.',
-        );
+        this.notification.success('Zamówienie przyjęte przez Twój magazyn. Towar został zarezerwowany.');
         this.load();
       },
       error: (error: HttpErrorResponse) => {
@@ -202,7 +177,7 @@ export class StorefrontPackingPageComponent implements OnInit {
   }
 
   printDocument(row: StorefrontPackingOrder): void {
-    printDocument({
+    this.print.print({
       title: `Pakowanie ${row.number}`,
       heading: `Lista kompletacji ${row.number}`,
       meta: [
@@ -220,21 +195,13 @@ export class StorefrontPackingPageComponent implements OnInit {
         { label: 'Ilość', align: 'right', width: '60px' },
         { label: 'Lokalizacje' },
       ],
-      rows: row.items.map((item, index) => [
-        index + 1,
-        item.productName,
-        item.sku,
-        item.quantity,
-        this.allocationLabel(item.allocations),
-      ]),
+      rows: row.items.map((item, index) => [index + 1, item.productName, item.sku, item.quantity, this.allocationLabel(item.allocations)]),
       signatures: [{ title: 'Spakował(a):', caption: 'Podpis osoby pakującej' }],
     });
   }
 
   allocationLabel(allocations: StorefrontPackingAllocation[]): string {
-    return allocations
-      .map((allocation) => `${allocation.locationCode}: ${allocation.quantity}`)
-      .join(', ');
+    return allocations.map((allocation) => `${allocation.locationCode}: ${allocation.quantity}`).join(', ');
   }
 
   private showActionError(error: HttpErrorResponse): void {

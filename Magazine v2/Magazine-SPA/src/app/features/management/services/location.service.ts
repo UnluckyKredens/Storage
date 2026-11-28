@@ -1,15 +1,14 @@
 import { Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { EntityApiService } from '../../../core/entity/entity-api.service';
-import { Location, SelectOption, Warehouse } from '../../../shared/models/master-data.models';
+import { Location } from '../../../shared/models/entities/location.model';
+import { SelectOption } from '../../../shared/models/ui/select-option.model';
+import { Warehouse } from '../../../shared/models/entities/warehouse.model';
 
 @Injectable({ providedIn: 'root' })
-export class LocationService extends EntityApiService<
-  Location,
-  { warehouseId: string; locationCode: string; description: string }
-> {
+export class LocationService extends EntityApiService<Location, { warehouseId: string; locationCode: string; description: string }> {
   constructor() {
-    super('Locations');
+    super('Locations', true);
   }
 
   getFormOptions(): Observable<SelectOption[]> {

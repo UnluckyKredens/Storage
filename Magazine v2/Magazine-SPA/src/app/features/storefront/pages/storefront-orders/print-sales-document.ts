@@ -1,14 +1,9 @@
-import {
-  formatPrintDate,
-  formatPrintDateTime,
-  formatPrintMoney,
-  printDocument as printPrintDocument,
-  taxLine,
-} from '../../../../shared/print/print-document';
+import { formatPrintDate, formatPrintDateTime, formatPrintMoney, taxLine } from '../../../../shared/utils/print-format';
+import { PrintDocument } from '../../../../shared/models/print/print-document.model';
 import { StorefrontOrderHistory } from '../../models/storefront.models';
 
-export function printSalesDocument(order: StorefrontOrderHistory): void {
-  printPrintDocument({
+export function salesDocument(order: StorefrontOrderHistory): PrintDocument {
+  return {
     title: order.number,
     heading: `Wydanie do klienta ${order.number}`,
     meta: [
@@ -20,20 +15,11 @@ export function printSalesDocument(order: StorefrontOrderHistory): void {
     parties: [
       {
         title: 'Wydający',
-        lines: [
-          order.assignedWarehouseName,
-          order.assignedWarehouseAddress,
-          taxLine(order.assignedWarehouseTaxNumber),
-        ],
+        lines: [order.assignedWarehouseName, order.assignedWarehouseAddress, taxLine(order.assignedWarehouseTaxNumber)],
       },
       {
         title: 'Nabywca',
-        lines: [
-          order.customerName,
-          order.deliveryAddress,
-          order.customerEmail,
-          order.customerPhone,
-        ],
+        lines: [order.customerName, order.deliveryAddress, order.customerEmail, order.customerPhone],
       },
     ],
     columns: [
@@ -54,16 +40,10 @@ export function printSalesDocument(order: StorefrontOrderHistory): void {
     ]),
     summary: [['Razem', `${formatPrintMoney(order.totalValue)} zł`]],
     notes: [
-      [
-        'Spakował(a)',
-        order.packedBy ? `${order.packedBy} ${formatPrintDateTime(order.packedOnUtc)}` : null,
-      ],
+      ['Spakował(a)', order.packedBy ? `${order.packedBy} ${formatPrintDateTime(order.packedOnUtc)}` : null],
       ['Przewoźnik', order.carrierName],
       ['Nr przesyłki', order.carrierTrackingNumber],
-      [
-        'Przekazał(a) przewoźnikowi',
-        order.shippedBy ? `${order.shippedBy} ${formatPrintDateTime(order.shippedOnUtc)}` : null,
-      ],
+      ['Przekazał(a) przewoźnikowi', order.shippedBy ? `${order.shippedBy} ${formatPrintDateTime(order.shippedOnUtc)}` : null],
     ],
     signatures: [
       {
@@ -74,5 +54,5 @@ export function printSalesDocument(order: StorefrontOrderHistory): void {
       },
       { title: 'Odebrał(a):', caption: 'Podpis przewoźnika lub odbiorcy' },
     ],
-  });
+  };
 }

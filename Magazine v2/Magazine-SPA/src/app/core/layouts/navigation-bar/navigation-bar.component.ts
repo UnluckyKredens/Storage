@@ -1,12 +1,4 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  DestroyRef,
-  ElementRef,
-  inject,
-  OnInit,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, ElementRef, inject, OnInit, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -15,7 +7,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatMenuModule } from '@angular/material/menu';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
-import { administratorRoleId } from '../../auth/roles';
 import { AccountService } from '../../auth/services/account.service';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { SearchSelectComponent } from '../../../shared/components/search-select/search-select.component';
@@ -23,15 +14,7 @@ import { SearchSelectComponent } from '../../../shared/components/search-select/
 @Component({
   selector: 'app-navigation-bar',
   standalone: true,
-  imports: [
-    FormsModule,
-    MatButtonModule,
-    MatIconModule,
-    MatMenuModule,
-    RouterLink,
-    RouterLinkActive,
-    SearchSelectComponent,
-  ],
+  imports: [FormsModule, MatButtonModule, MatIconModule, MatMenuModule, RouterLink, RouterLinkActive, SearchSelectComponent],
   templateUrl: './navigation-bar.component.html',
   styleUrl: './navigation-bar.component.scss',
 })
@@ -62,9 +45,7 @@ export class NavigationBarComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (user) => {
-          if (user.roleId === administratorRoleId) {
-            this.loadWarehouses();
-          }
+          if (user.isAdministrator) this.loadWarehouses();
         },
         error: () => {
           this.nameError = true;
@@ -72,10 +53,6 @@ export class NavigationBarComponent implements OnInit {
           this.cdr.markForCheck();
         },
       });
-  }
-
-  get isAdministrator(): boolean {
-    return this.account.user()?.roleId === administratorRoleId;
   }
 
   get warehouseOptions(): { value: string; label: string }[] {

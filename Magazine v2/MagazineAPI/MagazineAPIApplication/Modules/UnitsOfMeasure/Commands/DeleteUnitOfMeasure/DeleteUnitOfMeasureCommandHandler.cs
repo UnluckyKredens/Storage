@@ -5,7 +5,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.UnitsOfMeasure;
 
-public sealed class DeleteUnitOfMeasureCommandHandler(IRepository<UnitOfMeasure> repository, IRepository<Product> productRepository)
+public class DeleteUnitOfMeasureCommandHandler(IRepository<UnitOfMeasure> repository, IRepository<Product> productRepository)
     : ICommandHandler<DeleteUnitOfMeasureCommand, bool>
 {
     public async ValueTask<bool> Handle(DeleteUnitOfMeasureCommand command, CancellationToken cancellationToken)

@@ -7,25 +7,19 @@ export const inventoryRoutes: Routes = [
     pathMatch: 'full',
     canActivate: [permissionGuard],
     data: { permission: 'inventory.read' },
-    loadComponent: () =>
-      import('./pages/inventory/inventory-page.component').then((m) => m.InventoryPageComponent),
+    loadComponent: () => import('./pages/inventory/inventory-page.component').then((m) => m.InventoryPageComponent),
   },
   {
     path: 'movements',
     canActivate: [permissionGuard],
     data: { permission: 'inventory.read' },
-    loadComponent: () =>
-      import('./pages/stock-movements/stock-movements-page.component').then(
-        (m) => m.StockMovementsPageComponent,
-      ),
+    loadComponent: () => import('./pages/stock-movements/stock-movements-page.component').then((m) => m.StockMovementsPageComponent),
   },
   {
     path: 'operations',
     canActivate: [permissionGuard],
     data: { permission: 'inventory.read' },
     loadComponent: () =>
-      import('./pages/warehouse-operations/warehouse-operations-page.component').then(
-        (m) => m.WarehouseOperationsPageComponent,
-      ),
+      import('./pages/warehouse-operations/warehouse-operations-page.component').then((m) => m.WarehouseOperationsPageComponent),
   },
 ];

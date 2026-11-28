@@ -7,7 +7,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { forkJoin } from 'rxjs';
-import { administratorRoleId } from '../../../../core/auth/roles';
 import { AccountService } from '../../../../core/auth/services/account.service';
 import { TableNavigationComponent } from '../../../../shared/components/table-navigation-component/table-navigation-component.component';
 import { NotificationService } from '../../../../shared/services/notification.service';
@@ -15,41 +14,24 @@ import { StorefrontOrderHistory } from '../../models/storefront.models';
 import { StorefrontPackingService } from '../../services/storefront-packing.service';
 import { StorefrontOrderDetailsModalComponent } from './storefront-order-details-modal.component';
 import { StorefrontOrderShipModalComponent } from './storefront-order-ship-modal.component';
-import { printSalesDocument } from './print-sales-document';
+import { salesDocument } from './print-sales-document';
+import { PrintService } from '../../../../shared/services/print.service';
 import { onWarehouseChange } from '../../../../core/auth/on-warehouse-change';
 
 @Component({
   selector: 'app-storefront-orders-page',
-  imports: [
-    DatePipe,
-    CurrencyPipe,
-    FormsModule,
-    MatButtonModule,
-    MatProgressBarModule,
-    MatTableModule,
-    TableNavigationComponent,
-  ],
+  imports: [DatePipe, CurrencyPipe, FormsModule, MatButtonModule, MatProgressBarModule, MatTableModule, TableNavigationComponent],
   templateUrl: './storefront-orders-page.component.html',
-  styleUrls: [
-    '../../../../shared/styles/management-page.scss',
-    './storefront-orders-page.component.scss',
-  ],
+  styleUrls: ['../../../../shared/styles/management-page.scss', './storefront-orders-page.component.scss'],
 })
 export class StorefrontOrdersPageComponent implements OnInit {
   private readonly service = inject(StorefrontPackingService);
   private readonly account = inject(AccountService);
   private readonly dialog = inject(MatDialog);
   private readonly notification = inject(NotificationService);
+  private readonly print = inject(PrintService);
 
-  readonly displayedColumns = [
-    'number',
-    'customer',
-    'status',
-    'handling',
-    'carrier',
-    'totalValue',
-    'actions',
-  ];
+  readonly displayedColumns = ['number', 'customer', 'status', 'handling', 'carrier', 'totalValue', 'actions'];
   readonly statusOptions = [
     { value: null, label: 'Wszystkie' },
     { value: 1, label: 'Nowe' },
@@ -88,10 +70,7 @@ export class StorefrontOrdersPageComponent implements OnInit {
   }
 
   get canShip(): boolean {
-    return (
-      this.account.user()?.roleId === administratorRoleId ||
-      this.account.permissionCodes().includes('shipments.approve')
-    );
+    return this.account.hasPermission('shipments.approve');
   }
 
   load(): void {
@@ -132,6 +111,6 @@ export class StorefrontOrdersPageComponent implements OnInit {
   }
 
   printDocument(row: StorefrontOrderHistory): void {
-    printSalesDocument(row);
+    this.print.print(salesDocument(row));
   }
 }

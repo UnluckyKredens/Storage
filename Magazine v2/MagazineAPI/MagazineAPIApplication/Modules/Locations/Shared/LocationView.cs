@@ -1,6 +1,6 @@
 namespace MagazineAPIApplication.Modules.Locations;
 
-public sealed record LocationView(
+public record LocationView(
     Guid Id,
     Guid WarehouseId,
     string WarehouseName,

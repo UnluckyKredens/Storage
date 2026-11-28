@@ -1,9 +1,10 @@
 namespace MagazineAPIApplication.Modules.Shipments;
 
-public sealed record ShipmentProductView(
+public record ShipmentProductView(
     Guid ProductId,
     string Name,
     string Sku,
     string Barcode,
     decimal AvailableQuantity,
-    string? UnitSymbol = null);
+    string? UnitSymbol = null,
+    bool UnitAllowsFraction = false);

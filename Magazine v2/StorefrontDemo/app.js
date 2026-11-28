@@ -128,7 +128,7 @@ async function track(token) {
       <p>Zamówienie <b>${esc(order.number)}</b>: <b>${esc(order.status)}</b></p>
       <p>${esc(order.description)}</p>
       ${order.carrierName ? `<p>Przewoźnik: ${esc(order.carrierName)} ${esc(order.carrierTrackingNumber)}</p>` : ''}
-      <ul>${order.items.map((i) => `<li>${esc(i.productName)} × ${i.quantity} – ${money(i.totalPrice)}</li>`).join('')}</ul>
+      <ul>${order.items.map((i) => `<li>${esc(i.productName)} × ${i.quantity} - ${money(i.totalPrice)}</li>`).join('')}</ul>
       <p>Razem: <b>${money(order.totalValue)}</b></p>
       ${order.status === 'Nowe' ? '<button class="link" id="cancel">Anuluj zamówienie</button>' : ''}`;
   } catch (error) {

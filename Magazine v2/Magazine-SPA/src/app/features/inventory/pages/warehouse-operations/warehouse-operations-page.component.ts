@@ -7,21 +7,17 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { forkJoin } from 'rxjs';
-import { administratorRoleId } from '../../../../core/auth/roles';
 import { AccountService } from '../../../../core/auth/services/account.service';
 import { FormInputComponent } from '../../../../shared/components/form-input/form-input.component';
 import { FormTextareaComponent } from '../../../../shared/components/form-textarea/form-textarea.component';
 import { SearchSelectComponent } from '../../../../shared/components/search-select/search-select.component';
 import { TableNavigationComponent } from '../../../../shared/components/table-navigation-component/table-navigation-component.component';
 import { NotificationService } from '../../../../shared/services/notification.service';
-import { SelectOption } from '../../../../shared/models/master-data.models';
+import { SelectOption } from '../../../../shared/models/ui/select-option.model';
 import { isValidQuantity, quantityStep } from '../../../../shared/utils/quantity';
 import { WarehouseOperation } from '../../models/inventory.models';
 import { InventoryService } from '../../services/inventory.service';
-import {
-  WarehouseOperationFormItem,
-  WarehouseOperationService,
-} from '../../services/warehouse-operation.service';
+import { WarehouseOperationFormItem, WarehouseOperationService } from '../../services/warehouse-operation.service';
 import { onWarehouseChange } from '../../../../core/auth/on-warehouse-change';
 
 interface OperationTypeOption {
@@ -44,10 +40,7 @@ interface OperationTypeOption {
     TableNavigationComponent,
   ],
   templateUrl: './warehouse-operations-page.component.html',
-  styleUrls: [
-    '../../../../shared/styles/management-page.scss',
-    './warehouse-operations-page.component.scss',
-  ],
+  styleUrls: ['../../../../shared/styles/management-page.scss', './warehouse-operations-page.component.scss'],
 })
 export class WarehouseOperationsPageComponent implements OnInit {
   private readonly service = inject(WarehouseOperationService);
@@ -72,7 +65,7 @@ export class WarehouseOperationsPageComponent implements OnInit {
   type = 1;
   notes = '';
   items: WarehouseOperationFormItem[] = [this.emptyItem()];
-  private unitSymbols: Record<string, string> = {};
+  private fractionalProducts: Record<string, boolean> = {};
   private initialized = false;
 
   constructor() {
@@ -103,10 +96,7 @@ export class WarehouseOperationsPageComponent implements OnInit {
   }
 
   get canManage(): boolean {
-    return (
-      this.account.user()?.roleId === administratorRoleId ||
-      this.account.permissionCodes().includes('inventory.manage')
-    );
+    return this.account.hasPermission('inventory.manage');
   }
 
   get usesSource(): boolean {
@@ -140,14 +130,14 @@ export class WarehouseOperationsPageComponent implements OnInit {
       next: (options) => {
         this.products.set(options.products);
         this.locations.set(options.locations);
-        this.unitSymbols = options.unitSymbols;
+        this.fractionalProducts = options.fractionalProducts;
       },
       error: () => this.notification.error('Nie udało się pobrać produktów i lokalizacji.'),
     });
   }
 
   stepFor(item: WarehouseOperationFormItem): number {
-    return quantityStep(this.unitSymbols[item.productId]);
+    return quantityStep(this.fractionalProducts[item.productId] ?? false);
   }
 
   addItem(): void {
@@ -178,7 +168,7 @@ export class WarehouseOperationsPageComponent implements OnInit {
       (item) =>
         !isValidQuantity(
           Number(this.usesTargetQuantity ? item.targetQuantity : item.quantity),
-          this.unitSymbols[item.productId],
+          this.fractionalProducts[item.productId] ?? false,
         ),
     );
     if (badItem) {

@@ -2,11 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import {
-  StorefrontOrderHistory,
-  StorefrontPackingOrder,
-  StorefrontPoolOrder,
-} from '../models/storefront.models';
+import { warehouseScoped } from '../../../core/http/warehouse-scoped';
+import { StorefrontOrderHistory, StorefrontPackingOrder, StorefrontPoolOrder } from '../models/storefront.models';
 
 @Injectable({ providedIn: 'root' })
 export class StorefrontPackingService {
@@ -14,7 +11,7 @@ export class StorefrontPackingService {
   private readonly apiUrl = `${environment.apiUrl}/Storefront/orders`;
 
   getPackingOrders(): Observable<StorefrontPackingOrder[]> {
-    return this.http.get<StorefrontPackingOrder[]>(`${this.apiUrl}/packing`);
+    return this.http.get<StorefrontPackingOrder[]>(`${this.apiUrl}/packing`, warehouseScoped());
   }
 
   accept(id: string): Observable<void> {
@@ -32,7 +29,7 @@ export class StorefrontPackingService {
   getHistory(status: number | null, days: number): Observable<StorefrontOrderHistory[]> {
     const params: Record<string, number> = { days };
     if (status !== null) params['status'] = status;
-    return this.http.get<StorefrontOrderHistory[]>(`${this.apiUrl}/history`, { params });
+    return this.http.get<StorefrontOrderHistory[]>(`${this.apiUrl}/history`, { params, ...warehouseScoped() });
   }
 
   ship(id: string, carrierName: string, trackingNumber: string | null): Observable<void> {
@@ -40,7 +37,7 @@ export class StorefrontPackingService {
   }
 
   getPool(): Observable<StorefrontPoolOrder[]> {
-    return this.http.get<StorefrontPoolOrder[]>(`${this.apiUrl}/pool`);
+    return this.http.get<StorefrontPoolOrder[]>(`${this.apiUrl}/pool`, warehouseScoped());
   }
 
   claim(id: string): Observable<void> {

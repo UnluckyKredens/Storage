@@ -3,7 +3,7 @@ using Microsoft.Extensions.Options;
 
 namespace MagazineAPI.Authorization;
 
-public sealed class PermissionAuthorizationPolicyProvider(IOptions<AuthorizationOptions> options)
+public class PermissionAuthorizationPolicyProvider(IOptions<AuthorizationOptions> options)
     : DefaultAuthorizationPolicyProvider(options)
 {
     public override Task<AuthorizationPolicy?> GetPolicyAsync(string policyName)
