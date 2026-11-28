@@ -7,7 +7,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Users;
 
-public sealed class DeleteUserCommandHandler(
+public class DeleteUserCommandHandler(
     IRepository<User> userRepository,
     IRolePermissionRepository rolePermissionRepository,
     IWarehouseContext warehouseContext)

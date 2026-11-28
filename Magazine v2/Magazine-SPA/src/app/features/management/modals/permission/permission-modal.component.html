@@ -22,13 +22,7 @@
       <div class="fields">
         <app-form-input label="Kod" name="code" [(ngModel)]="form.code" required />
         <app-form-input label="Nazwa" name="name" [(ngModel)]="form.name" required />
-        <app-form-textarea
-          class="full-width"
-          label="Opis"
-          name="description"
-          [(ngModel)]="form.description"
-          [rows]="3"
-        />
+        <app-form-textarea class="full-width" label="Opis" name="description" [(ngModel)]="form.description" [rows]="3" />
       </div>
     </mat-dialog-content>
     <app-form-dialog-actions [saving]="saving" [invalid]="modalForm.invalid" />

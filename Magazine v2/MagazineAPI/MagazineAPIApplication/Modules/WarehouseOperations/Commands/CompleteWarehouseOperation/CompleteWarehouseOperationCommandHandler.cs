@@ -10,7 +10,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.WarehouseOperations;
 
-public sealed class CompleteWarehouseOperationCommandHandler(
+public class CompleteWarehouseOperationCommandHandler(
     IRepository<WarehouseOperation> operationRepository,
     IRepository<Product> productRepository,
     IRepository<UnitOfMeasure> unitRepository,
@@ -48,11 +48,11 @@ public sealed class CompleteWarehouseOperationCommandHandler(
                     cancellationToken)
                 ?? throw new CommandValidationException("Dokument zawiera nieaktywny albo nieistniejący produkt.");
             ValidateItem(command.Type, item, locations);
-            var unitSymbol = (await unitRepository.FirstOrDefaultAsync(
-                unit => unit.Id == itemProduct.UnitOfMeasureId, cancellationToken))?.Symbol;
-            QuantityRules.Ensure(item.Quantity, unitSymbol, allowZero: true);
+            var allowsFraction = (await unitRepository.FirstOrDefaultAsync(
+                unit => unit.Id == itemProduct.UnitOfMeasureId, cancellationToken))?.AllowsFraction ?? false;
+            QuantityRules.Ensure(item.Quantity, allowsFraction, allowZero: true);
             if (item.TargetQuantity is { } targetQuantity)
-                QuantityRules.Ensure(targetQuantity, unitSymbol, allowZero: true);
+                QuantityRules.Ensure(targetQuantity, allowsFraction, allowZero: true);
             foreach (var id in new[] { item.SourceLocationId, item.DestinationLocationId }.OfType<Guid>())
             {
                 if (!warehouseContext.CanAccess(locations[id].WarehouseId))

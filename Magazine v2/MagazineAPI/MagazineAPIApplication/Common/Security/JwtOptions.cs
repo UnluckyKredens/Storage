@@ -1,6 +1,6 @@
 namespace MagazineAPIApplication.Common.Security;
 
-public sealed class JwtOptions
+public class JwtOptions
 {
     public const string SectionName = "Jwt";
 

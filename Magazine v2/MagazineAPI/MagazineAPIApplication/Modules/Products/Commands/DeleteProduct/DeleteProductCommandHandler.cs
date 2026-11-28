@@ -5,7 +5,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Products;
 
-public sealed class DeleteProductCommandHandler(
+public class DeleteProductCommandHandler(
     IRepository<Product> productRepository,
     IRepository<Inventory> inventoryRepository) : ICommandHandler<DeleteProductCommand, bool>
 {

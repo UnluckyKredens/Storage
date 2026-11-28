@@ -2,4 +2,4 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Users;
 
-public sealed record GetUserQuery(Guid Id) : IQuery<UserView>;
+public record GetUserQuery(Guid Id) : IQuery<UserView>;

@@ -1,6 +1,6 @@
 namespace MagazineAPIDomain.Entities;
 
-public sealed class HistoryOutboxMessage
+public class HistoryOutboxMessage
 {
     public Guid Id { get; set; }
     public string EntityType { get; set; } = string.Empty;

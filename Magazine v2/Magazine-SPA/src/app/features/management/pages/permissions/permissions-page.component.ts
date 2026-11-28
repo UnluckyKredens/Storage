@@ -2,7 +2,6 @@ import { Component, inject } from '@angular/core';
 import { EntityListPage, entityListPageImports } from '../../../../core/entity/entity-list-page';
 import { PermissionModalComponent } from '../../modals/permission/permission-modal.component';
 import { Permission } from '../../models/management.models';
-import { systemPermissionCodes } from '../../../../core/auth/permission-codes';
 import { PermissionService } from '../../services/permission.service';
 
 @Component({
@@ -24,10 +23,10 @@ export class PermissionsPageComponent extends EntityListPage<Permission> {
   readonly displayedColumns = ['code', 'name', 'description', 'actions'];
 
   override canEdit(row: Permission): boolean {
-    return this.canManage && !systemPermissionCodes.has(row.code);
+    return this.canManage && !row.isSystem;
   }
 
   override canDelete(row: Permission): boolean {
-    return this.canManage && !systemPermissionCodes.has(row.code);
+    return this.canManage && !row.isSystem;
   }
 }

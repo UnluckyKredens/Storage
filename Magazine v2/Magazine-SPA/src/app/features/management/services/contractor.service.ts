@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { EntityApiService } from '../../../core/entity/entity-api.service';
-import { Contractor } from '../../../shared/models/master-data.models';
+import { Contractor } from '../../../shared/models/entities/contractor.model';
 
 export interface ContractorForm {
   name: string;

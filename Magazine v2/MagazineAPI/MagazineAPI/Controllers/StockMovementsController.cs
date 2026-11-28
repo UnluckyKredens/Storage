@@ -8,7 +8,7 @@ namespace MagazineAPI.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public sealed class StockMovementsController(ISender sender) : ControllerBase
+public class StockMovementsController(ISender sender) : ControllerBase
 {
     [HttpGet]
     [HasPermission(PermissionCodes.InventoryRead)]

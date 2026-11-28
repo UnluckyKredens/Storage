@@ -50,10 +50,6 @@ public class UsersController(ISender sender) : ControllerBase
 
     [HttpPut("{id:guid}")]
     [HasPermission(PermissionCodes.UsersManage)]
-    [ProducesResponseType<UserView>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<UserView>> Update(
         Guid id,
         [FromBody] UpdateUserRequest request,
@@ -96,8 +92,6 @@ public class UsersController(ISender sender) : ControllerBase
 
     [HttpDelete("{id:guid}")]
     [HasPermission(PermissionCodes.UsersManage)]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         try

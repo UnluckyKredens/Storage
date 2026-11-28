@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPInfrastructure.Persistence;
 
-public sealed class HistoryDbContext : DbContext
+public class HistoryDbContext : DbContext
 {
     public HistoryDbContext(DbContextOptions<HistoryDbContext> options) : base(options)
     {}

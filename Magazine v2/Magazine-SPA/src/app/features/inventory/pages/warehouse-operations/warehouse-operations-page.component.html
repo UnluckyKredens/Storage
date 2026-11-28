@@ -1,9 +1,5 @@
 <section class="management-page">
-  <app-table-navigation-component
-    title="Dokumenty magazynowe"
-    backLink="/main/management"
-    [showAddButton]="false"
-  />
+  <app-table-navigation-component title="Dokumenty magazynowe" backLink="/main/management" [showAddButton]="false" />
 
   @if (canManage) {
     <form class="operation-form" #operationForm="ngForm" (ngSubmit)="save()">
@@ -22,13 +18,7 @@
       <div class="items">
         @for (item of items; track $index) {
           <div class="item-row">
-            <app-search-select
-              label="Produkt"
-              name="product-{{ $index }}"
-              [(ngModel)]="item.productId"
-              [options]="products()"
-              required
-            />
+            <app-search-select label="Produkt" name="product-{{ $index }}" [(ngModel)]="item.productId" [options]="products()" required />
             @if (usesSource) {
               <app-search-select
                 label="Źródło"
@@ -69,12 +59,7 @@
                 required
               />
             }
-            <button
-              mat-icon-button
-              type="button"
-              [disabled]="items.length === 1"
-              (click)="removeItem($index)"
-            >
+            <button mat-icon-button type="button" [disabled]="items.length === 1" (click)="removeItem($index)">
               <mat-icon>delete</mat-icon>
             </button>
           </div>

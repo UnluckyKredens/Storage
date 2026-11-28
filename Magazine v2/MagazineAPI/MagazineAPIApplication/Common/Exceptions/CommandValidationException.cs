@@ -1,3 +1,3 @@
 namespace MagazineAPIApplication.Common.Exceptions;
 
-public sealed class CommandValidationException(string message) : Exception(message);
+public class CommandValidationException(string message) : Exception(message);
