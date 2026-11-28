@@ -46,6 +46,11 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'storefront',
+        loadChildren: () =>
+          import('./features/storefront/storefront.routes').then((m) => m.storefrontRoutes),
+      },
+      {
         path: 'management',
         loadChildren: () =>
           import('./features/management/management.routes').then((m) => m.managementRoutes),
