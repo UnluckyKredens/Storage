@@ -7,16 +7,14 @@ import { DialogHeaderComponent } from '../../../../shared/components/dialog-head
 import { FormInputComponent } from '../../../../shared/components/form-input/form-input.component';
 import { SearchSelectComponent } from '../../../../shared/components/search-select/search-select.component';
 import { FormSelectComponent } from '../../../../shared/components/form-select/form-select.component';
-import { InventoryItem } from '../../models/inventory.models';
+import { InventoryItem } from '../../../../shared/models/entities/inventory-item.model';
 import { SelectOption } from '../../../../shared/models/ui/select-option.model';
 import { InventoryService } from '../../services/inventory.service';
 import { isValidQuantity, quantityStep } from '../../../../shared/utils/quantity';
-import { NotifyingError } from '../../../../shared/utils/notifying-error';
-
-interface InventoryModalData {
-  mode: 'details' | 'form' | 'delete';
-  row: InventoryItem | null;
-}
+import { NotificationService } from '../../../../shared/services/notification.service';
+import { EntityDialogData } from '../../../../shared/models/ui/entity-dialog-data.model';
+import { ViewState } from '../../../../shared/models/state/view-state.model';
+import { dialogTitle, displayValue } from '../../../../core/entity/entity-dialog';
 
 @Component({
   selector: 'app-inventory-modal',
@@ -32,10 +30,17 @@ interface InventoryModalData {
   templateUrl: './inventory-modal.component.html',
   styleUrl: '../../../../shared/styles/management-modal.scss',
 })
-export class InventoryModalComponent extends NotifyingError implements OnInit {
-  readonly data = inject<InventoryModalData>(MAT_DIALOG_DATA);
+export class InventoryModalComponent implements OnInit {
+  readonly data = inject<EntityDialogData<InventoryItem>>(MAT_DIALOG_DATA);
+  private readonly notification = inject(NotificationService);
   private readonly service = inject(InventoryService);
   private readonly dialogRef = inject(MatDialogRef<InventoryModalComponent, boolean>);
+  readonly title = dialogTitle(this.data, {
+    details: 'Szczegóły stanu magazynowego',
+    delete: 'Usuń stan magazynowy',
+    edit: 'Edytuj stan magazynowy',
+    add: 'Dodaj stan magazynowy',
+  });
 
   form = {
     productId: String(this.data.row?.productId ?? ''),
@@ -43,7 +48,7 @@ export class InventoryModalComponent extends NotifyingError implements OnInit {
     quantity: Number(this.data.row?.quantity ?? 0),
     reservedQuantity: Number(this.data.row?.reservedQuantity ?? 0),
   };
-  saving = signal(false);
+  state: ViewState = { status: 'idle', message: '' };
   private fractionalProducts: Record<string, boolean> = {};
   readonly products = signal<SelectOption[]>(this.rowOptions().products);
   readonly locations = signal<SelectOption[]>(this.rowOptions().locations);
@@ -57,7 +62,7 @@ export class InventoryModalComponent extends NotifyingError implements OnInit {
         this.products.set(options.products);
         this.locations.set(options.locations);
       },
-      error: () => (this.error = 'Nie udało się pobrać produktów i lokalizacji.'),
+      error: () => this.showError('Nie udało się pobrać produktów i lokalizacji.'),
     });
   }
 
@@ -74,43 +79,38 @@ export class InventoryModalComponent extends NotifyingError implements OnInit {
     return quantityStep(this.fractionalProducts[this.form.productId] ?? false);
   }
 
-  get title(): string {
-    if (this.data.mode === 'details') return 'Szczegóły stanu magazynowego';
-    if (this.data.mode === 'delete') return 'Usuń stan magazynowy';
-    return this.data.row ? 'Edytuj stan magazynowy' : 'Dodaj stan magazynowy';
-  }
-
   save(): void {
     if (!this.formIsValid()) return;
-    this.saving.set(true);
-    this.error = '';
+    this.state = { status: 'saving', message: '' };
 
     this.service.save(this.data.row?.id ?? null, this.form).subscribe({
       next: () => this.dialogRef.close(true),
       error: (error: HttpErrorResponse) => {
-        this.saving.set(false);
-        this.error = error.error?.message ?? 'Nie udało się zapisać danych.';
+        this.showError(error.error?.message ?? 'Nie udało się zapisać danych.');
       },
     });
   }
 
   display(value: unknown): string {
-    if (value === null || value === undefined || value === '') return '—';
-    if (typeof value === 'boolean') return value ? 'Tak' : 'Nie';
-    if (Array.isArray(value)) return value.join(', ') || '—';
-    return String(value);
+    return displayValue(value);
+  }
+
+  private showError(message: string): void {
+    this.state = { status: 'error', message };
+    this.notification.error(message);
   }
 
   private formIsValid(): boolean {
     if (!isValidQuantity(this.form.quantity, this.fractionalProducts[this.form.productId] ?? false)) {
-      this.error =
+      this.showError(
         this.quantityStep === 1
           ? 'Dla tej jednostki miary ilość musi być liczbą całkowitą.'
-          : 'Ilość może mieć najwyżej 3 miejsca po przecinku.';
+          : 'Ilość może mieć najwyżej 3 miejsca po przecinku.',
+      );
       return false;
     }
     if (this.form.reservedQuantity <= this.form.quantity) return true;
-    this.error = 'Rezerwacja nie może przekraczać ilości.';
+    this.showError('Rezerwacja nie może przekraczać ilości.');
     return false;
   }
 }

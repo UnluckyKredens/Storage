@@ -3,15 +3,10 @@ import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { warehouseScoped } from '../../../core/http/warehouse-scoped';
-import { InventoryItem } from '../models/inventory.models';
-import { SelectOption } from '../../../shared/models/ui/select-option.model';
-
-export interface InventoryForm {
-  productId: string;
-  locationId: string;
-  quantity: number;
-  reservedQuantity: number;
-}
+import { InventoryItem } from '../../../shared/models/entities/inventory-item.model';
+import { InventoryFormOptions } from '../../../shared/models/responses/inventory-form-options.response';
+import { InventoryPageData } from '../../../shared/models/responses/inventory-page-data.response';
+import { InventoryForm } from '../../../shared/models/requests/inventory-form.request';
 
 @Injectable({ providedIn: 'root' })
 export class InventoryService {
@@ -34,25 +29,16 @@ export class InventoryService {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
-  getFormOptions(): Observable<{
-    products: SelectOption[];
-    locations: SelectOption[];
-    fractionalProducts: Record<string, boolean>;
-  }> {
-    return this.http
-      .get<{
-        products: { id: string; name: string; unitAllowsFraction: boolean }[];
-        locations: { id: string; code: string; warehouseName: string }[];
-      }>(`${this.apiUrl}/page-data`, warehouseScoped())
-      .pipe(
-        map((data) => ({
-          products: data.products.map((item) => ({ value: item.id, label: item.name })),
-          fractionalProducts: Object.fromEntries(data.products.map((item) => [item.id, item.unitAllowsFraction])),
-          locations: data.locations.map((item) => ({
-            value: item.id,
-            label: `${item.warehouseName} / ${item.code}`,
-          })),
+  getFormOptions(): Observable<InventoryFormOptions> {
+    return this.http.get<InventoryPageData>(`${this.apiUrl}/page-data`, warehouseScoped()).pipe(
+      map((data) => ({
+        products: data.products.map((item) => ({ value: item.id, label: item.name })),
+        fractionalProducts: Object.fromEntries(data.products.map((item) => [item.id, item.unitAllowsFraction])),
+        locations: data.locations.map((item) => ({
+          value: item.id,
+          label: `${item.warehouseName} / ${item.code}`,
         })),
-      );
+      })),
+    );
   }
 }
