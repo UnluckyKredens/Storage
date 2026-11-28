@@ -54,4 +54,28 @@ export const managementRoutes: Routes = [
     data: { permission: 'contractors.read' },
     loadComponent: () => import('./pages/contractors/contractors-page.component').then((m) => m.ContractorsPageComponent),
   },
+  {
+    path: 'users',
+    canActivate: [permissionGuard],
+    data: { permission: 'users.read' },
+    loadComponent: () => import('./pages/users/users-page.component').then((m) => m.UsersPageComponent),
+  },
+  {
+    path: 'roles',
+    canActivate: [permissionGuard],
+    data: { permission: 'roles.manage' },
+    loadComponent: () => import('./pages/roles/roles-page.component').then((m) => m.RolesPageComponent),
+  },
+  {
+    path: 'permissions',
+    canActivate: [permissionGuard],
+    data: { permission: 'roles.manage' },
+    loadComponent: () => import('./pages/permissions/permissions-page.component').then((m) => m.PermissionsPageComponent),
+  },
+  {
+    path: 'audit-logs',
+    canActivate: [permissionGuard],
+    data: { permission: 'roles.manage' },
+    loadComponent: () => import('./pages/audit-logs/audit-logs-page.component').then((m) => m.AuditLogsPageComponent),
+  },
 ];
