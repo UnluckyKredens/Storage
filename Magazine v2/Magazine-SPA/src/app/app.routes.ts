@@ -40,6 +40,10 @@ export const routes: Routes = [
         loadChildren: () => import('./features/purchase-orders/purchase-orders.routes').then((m) => m.purchaseOrderRoutes),
       },
       {
+        path: 'storefront',
+        loadChildren: () => import('./features/storefront/storefront.routes').then((m) => m.storefrontRoutes),
+      },
+      {
         path: 'management',
         loadChildren: () => import('./features/management/management.routes').then((m) => m.managementRoutes),
       },
