@@ -3,14 +3,8 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { warehouseScoped } from '../../../core/http/warehouse-scoped';
-import { StockMovement } from '../models/inventory.models';
-
-export interface StockMovementFilters {
-  productId?: string | null;
-  warehouseId?: string | null;
-  sourceId?: string | null;
-  limit?: number;
-}
+import { StockMovement } from '../../../shared/models/entities/stock-movement.model';
+import { StockMovementFilters } from '../../../shared/models/requests/stock-movement-filters.request';
 
 @Injectable({ providedIn: 'root' })
 export class StockMovementService {

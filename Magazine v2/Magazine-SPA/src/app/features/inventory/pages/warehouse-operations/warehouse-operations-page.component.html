@@ -71,15 +71,15 @@
           <mat-icon>add</mat-icon>
           Pozycja
         </button>
-        <button mat-flat-button type="submit" [disabled]="operationForm.invalid || saving()">
-          {{ saving() ? 'Księgowanie...' : 'Zaksięguj' }}
+        <button mat-flat-button type="submit" [disabled]="operationForm.invalid || state().status === 'saving'">
+          {{ state().status === 'saving' ? 'Księgowanie...' : 'Zaksięguj' }}
         </button>
       </div>
     </form>
   }
 
   <div class="table-wrapper">
-    @if (loading()) {
+    @if (state().status === 'loading') {
       <mat-progress-bar mode="indeterminate" />
     }
     <table mat-table [dataSource]="operations()" aria-label="Tabela: Dokumenty magazynowe">
