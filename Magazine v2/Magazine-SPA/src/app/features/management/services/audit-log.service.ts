@@ -2,13 +2,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { AuditLog } from '../models/management.models';
-
-export interface AuditLogFilters {
-  entityName?: string | null;
-  entityId?: string | null;
-  limit?: number;
-}
+import { AuditLog } from '../../../shared/models/entities/audit-log.model';
+import { AuditLogFilters } from '../../../shared/models/requests/audit-log-filters.request';
 
 @Injectable({ providedIn: 'root' })
 export class AuditLogService {

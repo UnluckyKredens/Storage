@@ -6,7 +6,7 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { TableNavigationComponent } from '../../../../shared/components/table-navigation-component/table-navigation-component.component';
 import { NotificationService } from '../../../../shared/services/notification.service';
-import { AuditLog } from '../../models/management.models';
+import { AuditLog } from '../../../../shared/models/entities/audit-log.model';
 import { AuditLogService } from '../../services/audit-log.service';
 
 const actionLabels: Record<string, string> = {
@@ -44,6 +44,7 @@ const entityLabels: Record<string, string> = {
   Warehouse: 'Magazyn',
   WarehouseOperation: 'Dokument magazynowy',
 };
+import { ViewState } from '../../../../shared/models/state/view-state.model';
 
 @Component({
   selector: 'app-audit-logs-page',
@@ -60,7 +61,7 @@ export class AuditLogsPageComponent implements OnInit, AfterViewInit {
 
   readonly displayedColumns = ['createdOnUtc', 'action', 'entityName', 'userName', 'summary'];
   readonly dataSource = new MatTableDataSource<AuditLog>([]);
-  loading = false;
+  state: ViewState = { status: 'idle', message: '' };
   searchValue = '';
 
   ngOnInit(): void {
@@ -95,11 +96,11 @@ export class AuditLogsPageComponent implements OnInit, AfterViewInit {
   }
 
   load(): void {
-    this.loading = true;
+    this.state = { status: 'loading', message: '' };
     this.service.getAll({ limit: 1000 }).subscribe({
       next: (rows) => {
         this.dataSource.data = rows;
-        this.loading = false;
+        this.state = { status: 'idle', message: '' };
       },
       error: (error: HttpErrorResponse) => this.showError(error),
     });
@@ -112,7 +113,7 @@ export class AuditLogsPageComponent implements OnInit, AfterViewInit {
   }
 
   private showError(error: HttpErrorResponse): void {
-    this.notification.error(error.error?.message ?? 'Nie udało się pobrać audytu.');
-    this.loading = false;
+    this.state = { status: 'error', message: error.error?.message ?? 'Nie udało się pobrać audytu.' };
+    this.notification.error(this.state.message);
   }
 }
