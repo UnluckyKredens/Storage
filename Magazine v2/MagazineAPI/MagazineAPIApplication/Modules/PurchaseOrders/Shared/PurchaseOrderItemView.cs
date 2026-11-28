@@ -1,6 +1,6 @@
 namespace MagazineAPIApplication.Modules.PurchaseOrders;
 
-public sealed record PurchaseOrderItemView(
+public record PurchaseOrderItemView(
     Guid Id,
     Guid ProductId,
     string ProductName,

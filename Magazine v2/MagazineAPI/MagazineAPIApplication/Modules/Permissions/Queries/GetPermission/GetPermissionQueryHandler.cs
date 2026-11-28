@@ -5,7 +5,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Permissions;
 
-public sealed class GetPermissionQueryHandler(IRepository<Permission> repository)
+public class GetPermissionQueryHandler(IRepository<Permission> repository)
     : IQueryHandler<GetPermissionQuery, PermissionView>
 {
     public async ValueTask<PermissionView> Handle(GetPermissionQuery query, CancellationToken cancellationToken)

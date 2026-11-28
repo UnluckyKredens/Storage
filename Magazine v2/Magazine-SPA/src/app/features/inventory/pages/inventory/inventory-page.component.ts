@@ -5,7 +5,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { administratorRoleId } from '../../../../core/auth/roles';
 import { AccountService } from '../../../../core/auth/services/account.service';
 import { TableNavigationComponent } from '../../../../shared/components/table-navigation-component/table-navigation-component.component';
 import { NotificationService } from '../../../../shared/services/notification.service';
@@ -16,13 +15,7 @@ import { onWarehouseChange } from '../../../../core/auth/on-warehouse-change';
 
 @Component({
   selector: 'app-inventory-page',
-  imports: [
-    MatButtonModule,
-    MatPaginatorModule,
-    MatSortModule,
-    MatTableModule,
-    TableNavigationComponent,
-  ],
+  imports: [MatButtonModule, MatPaginatorModule, MatSortModule, MatTableModule, TableNavigationComponent],
   templateUrl: './inventory-page.component.html',
   styleUrl: '../../../../shared/styles/management-page.scss',
 })
@@ -66,10 +59,7 @@ export class InventoryPageComponent implements OnInit, AfterViewInit {
   }
 
   get canManage(): boolean {
-    return (
-      this.account.user()?.roleId === administratorRoleId ||
-      this.account.permissionCodes().includes('inventory.manage')
-    );
+    return this.account.hasPermission('inventory.manage');
   }
 
   load(): void {

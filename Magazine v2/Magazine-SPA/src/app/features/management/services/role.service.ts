@@ -2,9 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable, of, switchMap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { administratorRoleId, isSystemRole } from '../../../core/auth/roles';
 import { Role } from '../models/management.models';
-import { SelectOption } from '../../../shared/models/master-data.models';
+import { SelectOption } from '../../../shared/models/ui/select-option.model';
 
 @Injectable({ providedIn: 'root' })
 export class RoleService {
@@ -23,17 +22,13 @@ export class RoleService {
     if (!role) {
       return this.http
         .post<Role>(this.apiUrl, { name: form.name })
-        .pipe(
-          switchMap((createdRole) => this.savePermissions(createdRole.id, form.permissionCodes)),
-        );
+        .pipe(switchMap((createdRole) => this.savePermissions(createdRole.id, form.permissionCodes)));
     }
 
-    if (role.id === administratorRoleId) return of(role);
+    if (role.hasAllPermissions) return of(role);
 
     const saveName =
-      isSystemRole(role.id) || role.name === form.name
-        ? of(role)
-        : this.http.put<Role>(`${this.apiUrl}/${role.id}`, { name: form.name });
+      role.isSystem || role.name === form.name ? of(role) : this.http.put<Role>(`${this.apiUrl}/${role.id}`, { name: form.name });
 
     return saveName.pipe(switchMap(() => this.savePermissions(role.id, form.permissionCodes)));
   }

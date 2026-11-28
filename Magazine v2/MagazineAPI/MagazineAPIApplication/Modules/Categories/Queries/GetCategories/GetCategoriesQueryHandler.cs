@@ -4,7 +4,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Categories;
 
-public sealed class GetCategoriesQueryHandler(IRepository<Category> repository)
+public class GetCategoriesQueryHandler(IRepository<Category> repository)
     : IQueryHandler<GetCategoriesQuery, IReadOnlyList<CategoryView>>
 {
     public async ValueTask<IReadOnlyList<CategoryView>> Handle(GetCategoriesQuery query, CancellationToken cancellationToken)

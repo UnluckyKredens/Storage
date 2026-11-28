@@ -166,7 +166,7 @@ Strona *Zarządzanie* zbiera pozostałe moduły, widoczne według uprawnień:
 
 ## 5. Lista kontrolna do ręcznego sprawdzenia
 
-Najprościej: wykonaj kroki 1–6 z [szybkiego startu](#2-szybki-start), załaduj seed i przejdź [scenariusz](seeds/scenariusz-czesci-komputerowe.md).
+Najprościej: wykonaj kroki 1-6 z [szybkiego startu](#2-szybki-start), załaduj seed i przejdź [scenariusz](seeds/scenariusz-czesci-komputerowe.md).
 Poniższa lista pozwala sprawdzić każdą funkcję osobno. Wynik oczekiwany podano w drugiej kolumnie.
 
 ### A. Logowanie i sesja
@@ -212,7 +212,7 @@ Poniższa lista pozwala sprawdzić każdą funkcję osobno. Wynik oczekiwany pod
 - [ ] **Akceptuj** → status „Zaakceptowana", rezerwacja nadal trzyma towar. **Spakuj** → „Spakowana" (od tej chwili dostępne **WZ** i **Naklejka**). **Wyślij** → „W drodze", rezerwacja zamienia się w rozchód ze stanu A (status „Wysłana" mają już tylko starsze wysyłki). „Anuluj" działa do momentu wysłania.
 - [ ] **W drodze**, a potem w magazynie **B**: *Przyjmij wysyłkę* (wpisz numer albo zeskanuj), odhacz pozycje → status „Odebrana", towar w `REC-01` magazynu B.
 - [ ] Próba przyjęcia w magazynie A → **„Brak dostępu do magazynu docelowego tej wysyłki."** Przyciski akceptacji i anulowania są widoczne tylko w magazynie źródłowym.
-- [ ] **Historia** wysyłki pokazuje zdarzenia: utworzono, zaakceptowano, spakowano, wysłano, w drodze, odebrano (pojawiają się po 2–3 sekundach).
+- [ ] **Historia** wysyłki pokazuje zdarzenia: utworzono, zaakceptowano, spakowano, wysłano, w drodze, odebrano (pojawiają się po 2-3 sekundach).
 - [ ] Dla wysyłki od statusu „Spakowana" (także „Wysłana", „W drodze", „Odebrana") w kolumnie *Dokumenty* są przyciski **WZ** i **Naklejka**, widoczne w każdym widoku wysyłek.
 
 ### F. Prośba o wysyłkę
@@ -266,9 +266,9 @@ Poniższa lista pozwala sprawdzić każdą funkcję osobno. Wynik oczekiwany pod
 | **Magazyn dla zamówienia ze sklepu** | Przy składaniu sprawdzane jest tylko, czy istnieje magazyn, który zmieści całe zamówienie. Przypisanie i rezerwacja następują dopiero, gdy magazyn **przejmie** zamówienie z puli. |
 | **Magazyn przeładunkowy (hub)** | Jeden magazyn może być oznaczony jako przeładunkowy (*Magazyny*). Tylko on składa zamówienia zewnętrzne, do niego trafiają prośby o wysyłkę, a numer zamówień ze sklepu (`SW`) bierze jego prefiks. |
 | **Źródło dla prośby o wysyłkę** | Magazyn z pełnym zapotrzebowaniem i największą dostępnością żądanych pozycji. |
-| **Numery dokumentów** | `<ODDZIAŁ>/<TYP>/<rok>/<000001>` (nazwa magazynu bez polskich znaków i wielkimi literami, do pierwszego „ – " lub „ - " w nazwie; np. „Warszawa – Oddział" daje `WARSZAWA`, a „Główny Kraków" daje `GLOWNYKRAKOW`), typy: `PW`, `RW`, `MM` (przesunięcie), `KOR` (korekta), `INV` (inwentaryzacja), `WZ` (wysyłka), `ZZ` (zamówienie zewnętrzne), `SW` (sklep), `REQ` (prośba). Numeracja jest osobna dla magazynu, typu i roku. |
+| **Numery dokumentów** | `<ODDZIAŁ>/<TYP>/<rok>/<000001>` (nazwa magazynu bez polskich znaków i wielkimi literami, do pierwszego myślnika „ - " w nazwie; np. „Warszawa - Oddział" daje `WARSZAWA`, a „Główny Kraków" daje `GLOWNYKRAKOW`), typy: `PW`, `RW`, `MM` (przesunięcie), `KOR` (korekta), `INV` (inwentaryzacja), `WZ` (wysyłka), `ZZ` (zamówienie zewnętrzne), `SW` (sklep), `REQ` (prośba). Numeracja jest osobna dla magazynu, typu i roku. |
 | **Jednostki** | Ułamki ilości są dozwolone tylko dla jednostek ciągłych: `kg`, `g`, `t`, `m`, `mb`, `cm`, `mm`, `l`, `ml`, `m2`, `m3` (maks. 3 miejsca po przecinku, limit 1 000 000). |
-| **Historia** | Zdarzenia stanów i wysyłek trafiają do osobnej bazy historii przez outbox, z opóźnieniem 2–3 s. |
+| **Historia** | Zdarzenia stanów i wysyłek trafiają do osobnej bazy historii przez outbox, z opóźnieniem 2-3 s. |
 | **Limity zapytań (na adres IP, na minutę)** | logowanie 10, zakupy w sklepie 20, śledzenie zamówienia 120. |
 | **Statystyki przepływu** | Dni liczone w UTC. Wysyłki i przesunięcia MM liczą się jako wydanie i jako przyjęcie. |
 
@@ -279,7 +279,7 @@ Poniższa lista pozwala sprawdzić każdą funkcję osobno. Wynik oczekiwany pod
 | `ConnectionStrings:DefaultConnection` | `ConnectionStrings__DefaultConnection` | tak | baza główna |
 | `ConnectionStrings:HistoryConnection` | `ConnectionStrings__HistoryConnection` | tak | baza historii |
 | `Jwt:SecretKey` | `Jwt__SecretKey` | tak | minimum 32 bajty, niezależny od środowiska DEV |
-| `Jwt:Issuer`, `Jwt:Audience`, `Jwt:ExpirationMinutes` | `Jwt__Issuer` itd. | nie | domyślnie `MagazineAPI`, `MagazineAPI.Client`, 60 min (dozwolone 1–1440) |
+| `Jwt:Issuer`, `Jwt:Audience`, `Jwt:ExpirationMinutes` | `Jwt__Issuer` itd. | nie | domyślnie `MagazineAPI`, `MagazineAPI.Client`, 60 min (dozwolone 1-1440) |
 | `InitialAdmin:Enabled` | `InitialAdmin__Enabled` | nie | `true` tworzy administratora, jeśli go nie ma |
 | `InitialAdmin:Login`, `Password`, `Email`, `FirstName`, `LastName` | `InitialAdmin__…` | gdy `Enabled` | hasło minimum 8 znaków |
 

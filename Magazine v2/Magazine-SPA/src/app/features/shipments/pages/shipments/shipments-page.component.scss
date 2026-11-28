@@ -26,13 +26,11 @@
   gap: 8px;
 }
 
-td,
-th {
+td, th {
   white-space: nowrap;
 }
 
-td:nth-child(2),
-th:nth-child(2) {
+td:nth-child(2), th:nth-child(2) {
   white-space: normal;
 }
 
@@ -118,9 +116,7 @@ th:nth-child(2) {
   }
 }
 
-/* Kolumna akcji przypięta do prawej krawędzi, by przyciski były dostępne bez przewijania poziomego. */
-td.mat-column-actions,
-th.mat-column-actions {
+td.mat-column-actions, th.mat-column-actions {
   background: var(--app-surface);
   box-shadow: -8px 0 8px -8px rgb(15 23 42 / 18%);
 }

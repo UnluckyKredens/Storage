@@ -16,12 +16,7 @@
         [disabled]="loading() || saving()"
         required
       />
-      <button
-        mat-flat-button
-        type="button"
-        [disabled]="loading() || saving()"
-        (click)="findShipment()"
-      >
+      <button mat-flat-button type="button" [disabled]="loading() || saving()" (click)="findShipment()">
         <mat-icon>qr_code_scanner</mat-icon>
         {{ loading() ? 'Szukam...' : 'Skanuj' }}
       </button>
@@ -39,9 +34,7 @@
         </div>
         <div>
           <span>Trasa</span>
-          <strong
-            >{{ shipment.sourceWarehouseName }} -> {{ shipment.destinationWarehouseName }}</strong
-          >
+          <strong>{{ shipment.sourceWarehouseName }} -> {{ shipment.destinationWarehouseName }}</strong>
         </div>
         <div>
           <span>Status</span>
@@ -56,11 +49,7 @@
         </header>
 
         @for (item of shipment.items; track item.id) {
-          <mat-checkbox
-            [checked]="checkedItemIds.has(item.id)"
-            [disabled]="saving()"
-            (change)="toggleItem(item.id, $event.checked)"
-          >
+          <mat-checkbox [checked]="checkedItemIds.has(item.id)" [disabled]="saving()" (change)="toggleItem(item.id, $event.checked)">
             <span class="check-item">
               <strong>{{ item.productName }}</strong>
               <small>{{ item.sku }} / {{ item.barcode }} / {{ item.quantity }} szt.</small>
@@ -69,13 +58,7 @@
         }
       </section>
 
-      <app-form-textarea
-        label="Błędy lub skargi dotyczące zawartości"
-        name="notes"
-        [(ngModel)]="notes"
-        [disabled]="saving()"
-        [rows]="4"
-      />
+      <app-form-textarea label="Błędy lub skargi dotyczące zawartości" name="notes" [(ngModel)]="notes" [disabled]="saving()" [rows]="4" />
     }
   </mat-dialog-content>
 

@@ -10,22 +10,14 @@ import { ActivatedRoute } from '@angular/router';
 import JsBarcode from 'jsbarcode';
 import QRCode from 'qrcode';
 import { forkJoin, Observable } from 'rxjs';
-import {
-  escapeHtml,
-  formatPrintDate,
-  openPrintWindow,
-  printDocument,
-  taxLine,
-} from '../../../../shared/print/print-document';
-import { administratorRoleId } from '../../../../core/auth/roles';
+import { formatPrintDate, taxLine } from '../../../../shared/utils/print-format';
+import { PrintService } from '../../../../shared/services/print.service';
 import { AccountService } from '../../../../core/auth/services/account.service';
 import { TableNavigationComponent } from '../../../../shared/components/table-navigation-component/table-navigation-component.component';
-import {
-  ConfirmDialogComponent,
-  ConfirmDialogData,
-} from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { ConfirmDialogData } from '../../../../shared/models/ui/confirm-dialog-data.model';
 import { NotificationService } from '../../../../shared/services/notification.service';
-import { SelectOption } from '../../../../shared/models/master-data.models';
+import { SelectOption } from '../../../../shared/models/ui/select-option.model';
 import { Shipment, ShipmentPageData } from '../../models/shipments.models';
 import { ShipmentHistoryModalComponent } from '../../modals/shipment-history/shipment-history-modal.component';
 import { ShipmentItemsModalComponent } from '../../modals/shipment-items/shipment-items-modal.component';
@@ -41,14 +33,7 @@ interface ShipmentPrintCodes {
 
 @Component({
   selector: 'app-shipments-page',
-  imports: [
-    DatePipe,
-    MatButtonModule,
-    MatIconModule,
-    MatProgressBarModule,
-    MatTableModule,
-    TableNavigationComponent,
-  ],
+  imports: [DatePipe, MatButtonModule, MatIconModule, MatProgressBarModule, MatTableModule, TableNavigationComponent],
   templateUrl: './shipments-page.component.html',
   styleUrls: ['../../../../shared/styles/management-page.scss', './shipments-page.component.scss'],
 })
@@ -58,17 +43,10 @@ export class ShipmentsPageComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly notification = inject(NotificationService);
   private readonly route = inject(ActivatedRoute);
+  private readonly print = inject(PrintService);
 
   readonly maxVisibleItems = 3;
-  readonly displayedColumns = [
-    'number',
-    'route',
-    'createdOnUtc',
-    'items',
-    'documents',
-    'status',
-    'actions',
-  ];
+  readonly displayedColumns = ['number', 'route', 'createdOnUtc', 'items', 'documents', 'status', 'actions'];
   readonly mode = this.route.snapshot.data['mode'] as 'all' | 'pending' | 'ready';
   readonly shipments = signal<Shipment[]>([]);
   readonly readyShipments = signal<Shipment[]>([]);
@@ -109,17 +87,11 @@ export class ShipmentsPageComponent implements OnInit {
   }
 
   get canCreate(): boolean {
-    return (
-      this.account.user()?.roleId === administratorRoleId ||
-      this.account.permissionCodes().includes('shipments.create')
-    );
+    return this.account.hasPermission('shipments.create');
   }
 
   get canApprove(): boolean {
-    return (
-      this.account.user()?.roleId === administratorRoleId ||
-      this.account.permissionCodes().includes('shipments.approve')
-    );
+    return this.account.hasPermission('shipments.approve');
   }
 
   get destinationOptions(): SelectOption[] {
@@ -168,11 +140,7 @@ export class ShipmentsPageComponent implements OnInit {
     this.loadingReady.set(this.mode === 'ready');
 
     const request =
-      this.mode === 'ready'
-        ? this.service.getReady()
-        : this.mode === 'pending'
-          ? this.service.getPending()
-          : this.service.getAll();
+      this.mode === 'ready' ? this.service.getReady() : this.mode === 'pending' ? this.service.getPending() : this.service.getAll();
 
     request.subscribe({
       next: (rows) => {
@@ -271,20 +239,12 @@ export class ShipmentsPageComponent implements OnInit {
 
   pack(row: Shipment): void {
     if (!this.canApprove || row.status !== 'Zaakceptowana') return;
-    this.runStep(
-      row,
-      this.service.pack(row.id),
-      'Wysyłka została spakowana. Możesz wydrukować WZ.',
-    );
+    this.runStep(row, this.service.pack(row.id), 'Wysyłka została spakowana. Możesz wydrukować WZ.');
   }
 
   dispatch(row: Shipment): void {
     if (!this.canApprove || row.status !== 'Spakowana') return;
-    this.runStep(
-      row,
-      this.service.dispatch(row.id),
-      'Wysyłka jest w drodze, towar zdjęty ze stanu.',
-    );
+    this.runStep(row, this.service.dispatch(row.id), 'Wysyłka jest w drodze, towar zdjęty ze stanu.');
   }
 
   canCancel(row: Shipment): boolean {
@@ -356,8 +316,7 @@ export class ShipmentsPageComponent implements OnInit {
     return (
       this.canApprove &&
       (row.status === 'Wysłana' || row.status === 'W drodze') &&
-      (this.account.user()?.roleId === administratorRoleId ||
-        row.destinationWarehouseId === this.account.activeWarehouseId())
+      (this.account.isAdministrator() || row.destinationWarehouseId === this.account.activeWarehouseId())
     );
   }
 
@@ -414,37 +373,33 @@ export class ShipmentsPageComponent implements OnInit {
     try {
       const codes = await this.generateShipmentCodes(row.id);
       if (type === 'label') {
-        openPrintWindow(`Naklejka ${row.number}`, this.labelDocument(row, codes));
+        this.print.printShipmentLabel({
+          title: row.number,
+          subtitle: 'Wysyłka magazynowa',
+          codes: { ...codes, identifier: row.id },
+          from: { name: row.sourceWarehouseName, address: row.sourceWarehouseAddress },
+          to: { name: row.destinationWarehouseName, address: row.destinationWarehouseAddress },
+          itemsCount: row.items.length,
+        });
         return;
       }
-      printDocument({
+      this.print.print({
         title: `WZ ${row.number}`,
         heading: `WZ ${row.number}`,
         meta: [
           ['Miejsce wystawienia', row.sourceWarehouseName],
           ['Data wystawienia', formatPrintDate(row.createdOnUtc)],
-          [
-            'Data wydania towaru',
-            formatPrintDate(row.sentOnUtc ?? row.packedOnUtc ?? row.approvedOnUtc),
-          ],
+          ['Data wydania towaru', formatPrintDate(row.sentOnUtc ?? row.packedOnUtc ?? row.approvedOnUtc)],
           ['Status', row.status],
         ],
         parties: [
           {
             title: 'Wydający',
-            lines: [
-              row.sourceWarehouseName,
-              row.sourceWarehouseAddress,
-              taxLine(row.sourceWarehouseTaxNumber),
-            ],
+            lines: [row.sourceWarehouseName, row.sourceWarehouseAddress, taxLine(row.sourceWarehouseTaxNumber)],
           },
           {
             title: 'Odbierający',
-            lines: [
-              row.destinationWarehouseName,
-              row.destinationWarehouseAddress,
-              taxLine(row.destinationWarehouseTaxNumber),
-            ],
+            lines: [row.destinationWarehouseName, row.destinationWarehouseAddress, taxLine(row.destinationWarehouseTaxNumber)],
           },
         ],
         columns: [
@@ -454,13 +409,7 @@ export class ShipmentsPageComponent implements OnInit {
           { label: 'Kod' },
           { label: 'Ilość', align: 'right', width: '70px' },
         ],
-        rows: row.items.map((item, index) => [
-          index + 1,
-          item.productName,
-          item.sku,
-          item.barcode,
-          item.quantity,
-        ]),
+        rows: row.items.map((item, index) => [index + 1, item.productName, item.sku, item.barcode, item.quantity]),
         codes: { ...codes, identifier: row.id },
         signatures: [
           {
@@ -480,39 +429,6 @@ export class ShipmentsPageComponent implements OnInit {
     } catch {
       this.notification.error('Nie udało się wygenerować kodów do druku.');
     }
-  }
-
-  private labelParty(name: string, address: string | null): string {
-    return `<strong>${escapeHtml(name)}</strong>${address ? `<br />${escapeHtml(address)}` : ''}`;
-  }
-
-  private labelDocument(row: Shipment, codes: ShipmentPrintCodes): string {
-    return `
-      <style>
-        .label { width: 420px; padding: 20px; border: 2px solid #111; }
-        .label h2 { margin: 0 0 4px; font-size: 22px; }
-        .label .muted { margin: 0 0 12px; color: #555; }
-        .label .label-code { margin: 16px 0; text-align: center; }
-        .label .label-code img { display: block; margin: 0 auto 10px; }
-        .label .barcode { width: 260px; max-width: 100%; }
-        .label .identifier { font-size: 11px; overflow-wrap: anywhere; }
-        .label .party-title { margin-top: 10px; }
-      </style>
-      <div class="label">
-        <h2>${escapeHtml(row.number)}</h2>
-        <p class="muted">Wysyłka magazynowa</p>
-        <div class="label-code">
-          <img src="${codes.qr}" width="180" height="180" alt="QR wysyłki" />
-          <img class="barcode" src="${codes.barcode}" alt="Kod kreskowy wysyłki" />
-          <div class="identifier">${escapeHtml(row.id)}</div>
-        </div>
-        <div class="party-title">Skąd</div>
-        <div class="party-body">${this.labelParty(row.sourceWarehouseName, row.sourceWarehouseAddress)}</div>
-        <div class="party-title">Dokąd</div>
-        <div class="party-body">${this.labelParty(row.destinationWarehouseName, row.destinationWarehouseAddress)}</div>
-        <p><strong>Pozycji:</strong> ${row.items.length}</p>
-      </div>
-    `;
   }
 
   private async generateShipmentCodes(identifier: string): Promise<ShipmentPrintCodes> {

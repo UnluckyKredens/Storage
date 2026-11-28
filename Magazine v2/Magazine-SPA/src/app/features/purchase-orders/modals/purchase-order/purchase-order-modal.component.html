@@ -3,19 +3,8 @@
 <form #purchaseOrderForm="ngForm" (ngSubmit)="save()">
   <mat-dialog-content>
     <section class="purchase-order-route">
-      <app-form-input
-        label="Magazyn"
-        name="warehouse"
-        [ngModel]="data.pageData.warehouse.name"
-        disabled
-      />
-      <app-search-select
-        label="Dostawca"
-        name="contractorId"
-        [(ngModel)]="contractorId"
-        [options]="supplierOptions"
-        required
-      />
+      <app-form-input label="Magazyn" name="warehouse" [ngModel]="data.pageData.warehouse.name" disabled />
+      <app-search-select label="Dostawca" name="contractorId" [(ngModel)]="contractorId" [options]="supplierOptions" required />
     </section>
 
     <section class="purchase-order-entry">
@@ -35,15 +24,7 @@
         [step]="quantityStep"
         required
       />
-      <app-form-input
-        label="Cena zakupu"
-        type="number"
-        name="unitPrice"
-        [(ngModel)]="unitPrice"
-        [min]="0"
-        [step]="0.01"
-        required
-      />
+      <app-form-input label="Cena zakupu" type="number" name="unitPrice" [(ngModel)]="unitPrice" [min]="0" [step]="0.01" required />
       <button mat-flat-button type="button" [disabled]="saving()" (click)="addItem()">
         <mat-icon>add</mat-icon>
         Dodaj

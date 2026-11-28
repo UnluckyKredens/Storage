@@ -25,8 +25,7 @@
   padding: 12px 0;
   border-bottom: 1px solid var(--app-border);
 
-  span,
-  strong {
+  span, strong {
     display: block;
   }
 
@@ -96,8 +95,7 @@
 }
 
 @media (width <= 760px) {
-  .receive-scan,
-  .receive-summary {
+  .receive-scan, .receive-summary {
     grid-template-columns: 1fr;
   }
 }

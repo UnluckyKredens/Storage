@@ -1,6 +1,6 @@
 namespace MagazineAPIApplication.Modules.WarehouseOperations;
 
-public sealed record WarehouseOperationView(
+public record WarehouseOperationView(
     Guid Id,
     string Number,
     string Type,
@@ -11,7 +11,7 @@ public sealed record WarehouseOperationView(
     string? Notes,
     IReadOnlyList<WarehouseOperationItemView> Items);
 
-public sealed record WarehouseOperationItemView(
+public record WarehouseOperationItemView(
     Guid Id,
     Guid ProductId,
     string ProductName,

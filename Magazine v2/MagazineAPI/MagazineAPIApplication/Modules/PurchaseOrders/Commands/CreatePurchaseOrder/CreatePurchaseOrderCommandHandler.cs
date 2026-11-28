@@ -9,7 +9,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.PurchaseOrders;
 
-public sealed class CreatePurchaseOrderCommandHandler(
+public class CreatePurchaseOrderCommandHandler(
     IRepository<PurchaseOrder> orderRepository,
     IRepository<Product> productRepository,
     IRepository<Contractor> contractorRepository,
@@ -59,7 +59,7 @@ public sealed class CreatePurchaseOrderCommandHandler(
                 candidate => candidate.Id == item.ProductId && candidate.IsActive,
                 cancellationToken)
                 ?? throw new CommandValidationException("Nie znaleziono aktywnego produktu.");
-            QuantityRules.Ensure(item.Quantity, (await unitRepository.FirstOrDefaultAsync(unit => unit.Id == product.UnitOfMeasureId, cancellationToken))?.Symbol);
+            QuantityRules.Ensure(item.Quantity, (await unitRepository.FirstOrDefaultAsync(unit => unit.Id == product.UnitOfMeasureId, cancellationToken))?.AllowsFraction ?? false);
 
             requestedItems.Add(new PurchaseOrderItem
             {

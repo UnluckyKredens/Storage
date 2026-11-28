@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MagazineAPI.Contracts.Authentication;
 
-public sealed class LoginRequest
+public class LoginRequest
 {
     [Required]
     [MaxLength(255)]

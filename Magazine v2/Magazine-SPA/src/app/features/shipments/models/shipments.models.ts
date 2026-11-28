@@ -1,4 +1,4 @@
-import { Warehouse } from '../../../shared/models/master-data.models';
+import { Warehouse } from '../../../shared/models/entities/warehouse.model';
 
 export interface ShipmentItem {
   id: string;
@@ -60,6 +60,7 @@ export interface ShipmentProductOption {
   sku: string;
   barcode: string;
   unitSymbol: string | null;
+  unitAllowsFraction: boolean;
 }
 
 export interface ShipmentProduct {
@@ -69,4 +70,5 @@ export interface ShipmentProduct {
   barcode: string;
   availableQuantity: number;
   unitSymbol: string | null;
+  unitAllowsFraction: boolean;
 }

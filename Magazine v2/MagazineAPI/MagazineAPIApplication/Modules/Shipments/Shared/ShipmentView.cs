@@ -1,6 +1,6 @@
 namespace MagazineAPIApplication.Modules.Shipments;
 
-public sealed record ShipmentView(
+public record ShipmentView(
     Guid Id,
     string Number,
     Guid SourceWarehouseId,

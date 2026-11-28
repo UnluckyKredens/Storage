@@ -48,15 +48,7 @@
           [disabled]="!!data.row"
           required
         />
-        <app-form-input
-          label="Ilość"
-          type="number"
-          name="quantity"
-          [(ngModel)]="form.quantity"
-          [min]="0"
-          [step]="quantityStep"
-          required
-        />
+        <app-form-input label="Ilość" type="number" name="quantity" [(ngModel)]="form.quantity" [min]="0" [step]="quantityStep" required />
         <app-form-input
           label="Rezerwacja"
           type="number"

@@ -12,10 +12,7 @@ interface ShipmentItemsModalData {
   selector: 'app-shipment-items-modal',
   imports: [MatButtonModule, MatDialogModule, DialogHeaderComponent],
   templateUrl: './shipment-items-modal.component.html',
-  styleUrls: [
-    '../../../../shared/styles/management-modal.scss',
-    './shipment-items-modal.component.scss',
-  ],
+  styleUrls: ['../../../../shared/styles/management-modal.scss', './shipment-items-modal.component.scss'],
 })
 export class ShipmentItemsModalComponent {
   readonly data = inject<ShipmentItemsModalData>(MAT_DIALOG_DATA);

@@ -9,6 +9,8 @@
       <dd>{{ display(data.row?.name) }}</dd>
       <dt>Symbol</dt>
       <dd>{{ display(data.row?.symbol) }}</dd>
+      <dt>Dopuszcza ułamki</dt>
+      <dd>{{ display(data.row?.allowsFraction) }}</dd>
     </dl>
   </mat-dialog-content>
   <app-close-dialog-actions />
@@ -20,6 +22,7 @@
       <div class="fields">
         <app-form-input label="Nazwa" name="name" [(ngModel)]="form.name" required />
         <app-form-input label="Symbol" name="symbol" [(ngModel)]="form.symbol" required />
+        <mat-checkbox name="allowsFraction" [(ngModel)]="form.allowsFraction">Dopuszcza ułamki (np. kg, m, l)</mat-checkbox>
       </div>
     </mat-dialog-content>
     <app-form-dialog-actions [saving]="saving" [invalid]="modalForm.invalid" />

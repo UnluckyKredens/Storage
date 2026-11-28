@@ -8,7 +8,7 @@ using MagazineAPIEvent.Request;
 
 namespace MagazineAPI.Services;
 
-public sealed class ShipmentReservationService(
+public class ShipmentReservationService(
     IRepository<Location> locationRepository,
     IRepository<Inventory> inventoryRepository,
     IRepository<StockReservation> reservationRepository,

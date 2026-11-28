@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { warehouseScoped } from '../../../core/http/warehouse-scoped';
 import { PurchaseOrder, PurchaseOrderPageData } from '../models/purchase-orders.models';
 
 export interface PurchaseOrderFormItem {
@@ -33,11 +34,11 @@ export class PurchaseOrderService {
   private readonly apiUrl = `${environment.apiUrl}/PurchaseOrders`;
 
   getAll(): Observable<PurchaseOrder[]> {
-    return this.http.get<PurchaseOrder[]>(this.apiUrl);
+    return this.http.get<PurchaseOrder[]>(this.apiUrl, warehouseScoped());
   }
 
   getPageData(): Observable<PurchaseOrderPageData> {
-    return this.http.get<PurchaseOrderPageData>(`${this.apiUrl}/page-data`);
+    return this.http.get<PurchaseOrderPageData>(`${this.apiUrl}/page-data`, warehouseScoped());
   }
 
   create(form: PurchaseOrderForm): Observable<PurchaseOrder> {

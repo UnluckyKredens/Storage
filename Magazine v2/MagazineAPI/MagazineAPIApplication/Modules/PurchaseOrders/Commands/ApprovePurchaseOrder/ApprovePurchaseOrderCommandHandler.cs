@@ -8,7 +8,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.PurchaseOrders;
 
-public sealed class ApprovePurchaseOrderCommandHandler(
+public class ApprovePurchaseOrderCommandHandler(
     IRepository<PurchaseOrder> orderRepository,
     IWarehouseContext warehouseContext,
     ICurrentUser currentUser,

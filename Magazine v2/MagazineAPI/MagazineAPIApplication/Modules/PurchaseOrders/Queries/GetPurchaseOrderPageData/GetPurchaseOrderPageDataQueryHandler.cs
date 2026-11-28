@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPIApplication.Modules.PurchaseOrders;
 
-public sealed class GetPurchaseOrderPageDataQueryHandler(
+public class GetPurchaseOrderPageDataQueryHandler(
     IRepository<Warehouse> warehouseRepository,
     IRepository<Contractor> contractorRepository,
     IRepository<Product> productRepository,
@@ -45,7 +45,8 @@ public sealed class GetPurchaseOrderPageDataQueryHandler(
                 product.Sku,
                 product.Barcode ?? product.Sku,
                 product.PurchasePrice,
-                product.UnitOfMeasure.Symbol))
+                product.UnitOfMeasure.Symbol,
+                product.UnitOfMeasure.AllowsFraction))
             .ToArrayAsync(cancellationToken);
 
         var hubName = await warehouseRepository.Query()

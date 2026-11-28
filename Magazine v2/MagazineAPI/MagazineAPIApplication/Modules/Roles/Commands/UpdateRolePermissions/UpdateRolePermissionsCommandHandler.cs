@@ -6,7 +6,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Roles;
 
-public sealed class UpdateRolePermissionsCommandHandler(
+public class UpdateRolePermissionsCommandHandler(
     IRolePermissionRepository rolePermissionRepository)
     : ICommandHandler<UpdateRolePermissionsCommand, RolePermissionsResult>
 {
@@ -64,6 +64,7 @@ public sealed class UpdateRolePermissionsCommandHandler(
             role.Id,
             role.Name,
             false,
+            RoleIds.IsSystem(role.Id),
             requestedCodes.Order(StringComparer.Ordinal).ToArray());
     }
 }

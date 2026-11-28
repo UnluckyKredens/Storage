@@ -7,7 +7,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Shipments;
 
-public sealed class GetShipmentHistoryQueryHandler(
+public class GetShipmentHistoryQueryHandler(
     IRepository<Shipment> shipmentRepository,
     IRepository<ShipmentHistory> shipmentHistoryRepository,
     IRepository<Warehouse> warehouseRepository,

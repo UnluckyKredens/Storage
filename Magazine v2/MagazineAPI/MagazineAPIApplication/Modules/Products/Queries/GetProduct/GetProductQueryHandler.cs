@@ -6,7 +6,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Products;
 
-public sealed class GetProductQueryHandler(
+public class GetProductQueryHandler(
     IRepository<Product> productRepository,
     IRepository<Category> categoryRepository,
     IRepository<UnitOfMeasure> unitRepository) : IQueryHandler<GetProductQuery, ProductReadModel>

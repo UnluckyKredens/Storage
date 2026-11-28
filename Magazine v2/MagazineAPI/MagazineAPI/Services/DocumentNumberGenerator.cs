@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPI.Services;
 
-public sealed class DocumentNumberGenerator(AppDbContext dbContext, MagazineAPIDomain.Repositories.IUnitOfWork unitOfWork) : IDocumentNumberGenerator
+public class DocumentNumberGenerator(AppDbContext dbContext, MagazineAPIDomain.Repositories.IUnitOfWork unitOfWork) : IDocumentNumberGenerator
 {
     public async Task<string> GenerateAsync(
         Guid warehouseId,
@@ -74,7 +74,7 @@ public sealed class DocumentNumberGenerator(AppDbContext dbContext, MagazineAPID
 
     private static string Slug(string name)
     {
-        var head = name.Split(new[] { " – ", " - ", " — " }, StringSplitOptions.None)[0];
+        var head = name.Split(new[] { " - ", " \u2013 ", " — " }, StringSplitOptions.None)[0];
         var letters = head.Normalize(NormalizationForm.FormD)
             .Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
             .Select(c => c == 'ł' ? 'l' : c == 'Ł' ? 'L' : c)

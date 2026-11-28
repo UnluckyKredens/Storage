@@ -31,10 +31,7 @@ interface ShipmentReceiveModalData {
     FormTextareaComponent,
   ],
   templateUrl: './shipment-receive-modal.component.html',
-  styleUrls: [
-    '../../../../shared/styles/management-modal.scss',
-    './shipment-receive-modal.component.scss',
-  ],
+  styleUrls: ['../../../../shared/styles/management-modal.scss', './shipment-receive-modal.component.scss'],
 })
 export class ShipmentReceiveModalComponent extends NotifyingError implements OnInit {
   readonly data = inject<ShipmentReceiveModalData>(MAT_DIALOG_DATA);
@@ -54,10 +51,7 @@ export class ShipmentReceiveModalComponent extends NotifyingError implements OnI
   }
 
   get allChecked(): boolean {
-    return (
-      !!this.shipment?.items.length &&
-      this.shipment.items.every((item) => this.checkedItemIds.has(item.id))
-    );
+    return !!this.shipment?.items.length && this.shipment.items.every((item) => this.checkedItemIds.has(item.id));
   }
 
   get canSave(): boolean {

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPIApplication.Modules.Shipments;
 
-public sealed class GetShipmentPageDataQueryHandler(
+public class GetShipmentPageDataQueryHandler(
     IRepository<Warehouse> warehouseRepository,
     IRepository<Product> productRepository,
     IRepository<Location> locationRepository,
@@ -62,7 +62,8 @@ public sealed class GetShipmentPageDataQueryHandler(
                 product.Sku,
                 product.Barcode ?? product.Sku,
                 availableByProduct.GetValueOrDefault(product.Id),
-                product.UnitOfMeasure.Symbol))
+                product.UnitOfMeasure.Symbol,
+                product.UnitOfMeasure.AllowsFraction))
             .ToArray();
 
         return new ShipmentPageDataView(
