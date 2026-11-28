@@ -63,8 +63,8 @@
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button type="button" mat-dialog-close>Anuluj</button>
-      <button mat-flat-button type="submit" [disabled]="modalForm.invalid || saving()">
-        {{ saving() ? 'Zapisywanie...' : 'Zapisz' }}
+      <button mat-flat-button type="submit" [disabled]="modalForm.invalid || state.status === 'saving'">
+        {{ state.status === 'saving' ? 'Zapisywanie...' : 'Zapisz' }}
       </button>
     </mat-dialog-actions>
   </form>
