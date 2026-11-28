@@ -6,6 +6,7 @@ using MagazineAPIApplication.Modules.Contractors;
 using MagazineAPIApplication.Modules.Locations;
 using MagazineAPIApplication.Modules.Permissions;
 using MagazineAPIApplication.Modules.Products;
+using MagazineAPIApplication.Modules.Roles;
 using MagazineAPIApplication.Modules.UnitsOfMeasure;
 using MagazineAPIApplication.Modules.Users;
 using MagazineAPIApplication.Modules.Warehouses;
@@ -43,6 +44,9 @@ public sealed class AuditBehavior<TMessage, TResponse>(IAuditLogWriter auditLogW
         [typeof(UpdateUserCommand).Name] = new("User", "Update", "użytkownika", "UserId"),
         [typeof(DeleteUserCommand).Name] = new("User", "Delete", "użytkownika", "UserId"),
         [typeof(UpdateOwnAccountCommand).Name] = new("User", "Update", "własne konto", "UserId", ActorIsEntity: true),
+        [typeof(SaveRoleCommand).Name] = new("Role", null, "rolę"),
+        [typeof(DeleteRoleCommand).Name] = new("Role", "Delete", "rolę"),
+        [typeof(UpdateRolePermissionsCommand).Name] = new("Role", "UpdatePermissions", "uprawnienia roli", "RoleId"),
         [typeof(SavePermissionCommand).Name] = new("Permission", null, "uprawnienie"),
         [typeof(DeletePermissionCommand).Name] = new("Permission", "Delete", "uprawnienie"),
         [typeof(LoginUserCommand).Name] = new("Auth", "Login", "logowanie", ActorIsEntity: true)
