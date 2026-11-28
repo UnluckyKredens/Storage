@@ -6,11 +6,12 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
-import { forkJoin } from 'rxjs';
+import { switchMap } from 'rxjs';
 import { AccountService } from '../../../../core/auth/services/account.service';
 import { TableNavigationComponent } from '../../../../shared/components/table-navigation-component/table-navigation-component.component';
 import { NotificationService } from '../../../../shared/services/notification.service';
-import { PurchaseOrder, PurchaseOrderPageData } from '../../models/purchase-orders.models';
+import { PurchaseOrder } from '../../../../shared/models/entities/purchase-order.model';
+import { PurchaseOrderPageData } from '../../../../shared/models/responses/purchase-order-page-data.response';
 import { PurchaseOrderApproveModalComponent } from '../../modals/purchase-order-approve/purchase-order-approve-modal.component';
 import { PurchaseOrderReceiveModalComponent } from '../../modals/purchase-order-receive/purchase-order-receive-modal.component';
 import { PurchaseOrderModalComponent } from '../../modals/purchase-order/purchase-order-modal.component';
@@ -18,6 +19,7 @@ import { PurchaseOrderService } from '../../services/purchase-order.service';
 import { formatPrintDate, formatPrintMoney, taxLine } from '../../../../shared/utils/print-format';
 import { PrintService } from '../../../../shared/services/print.service';
 import { onWarehouseChange } from '../../../../core/auth/on-warehouse-change';
+import { ViewState } from '../../../../shared/models/state/view-state.model';
 
 @Component({
   selector: 'app-purchase-orders-page',
@@ -35,7 +37,7 @@ export class PurchaseOrdersPageComponent implements OnInit {
   readonly displayedColumns = ['number', 'contractorName', 'createdOnUtc', 'documents', 'items', 'totalValue', 'status', 'actions'];
   readonly orders = signal<PurchaseOrder[]>([]);
   readonly pageData = signal<PurchaseOrderPageData | null>(null);
-  readonly loading = signal(false);
+  readonly state = signal<ViewState>({ status: 'idle', message: '' });
   readonly opening = signal(false);
   private initialized = false;
 
@@ -49,17 +51,20 @@ export class PurchaseOrdersPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loading.set(true);
-    forkJoin([this.account.load(), this.account.loadPermissions()]).subscribe({
-      next: () => {
-        this.initialized = true;
-        this.load();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.initialized = true;
-        this.showError(error);
-      },
-    });
+    this.state.set({ status: 'loading', message: '' });
+    this.account
+      .load()
+      .pipe(switchMap(() => this.account.loadPermissions()))
+      .subscribe({
+        next: () => {
+          this.initialized = true;
+          this.load();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.initialized = true;
+          this.showError(error);
+        },
+      });
   }
 
   get canCreate(): boolean {
@@ -71,11 +76,11 @@ export class PurchaseOrdersPageComponent implements OnInit {
   }
 
   load(): void {
-    this.loading.set(true);
+    this.state.set({ status: 'loading', message: '' });
     this.service.getAll().subscribe({
       next: (orders) => {
         this.orders.set(orders);
-        this.loading.set(false);
+        this.state.set({ status: 'idle', message: '' });
       },
       error: (error: HttpErrorResponse) => this.showError(error),
     });
@@ -237,7 +242,7 @@ export class PurchaseOrdersPageComponent implements OnInit {
   }
 
   private showError(error: HttpErrorResponse): void {
-    this.loading.set(false);
-    this.notification.error(error.error?.message ?? 'Nie udało się pobrać zamówień.');
+    this.state.set({ status: 'error', message: error.error?.message ?? 'Nie udało się pobrać zamówień.' });
+    this.notification.error(this.state().message);
   }
 }

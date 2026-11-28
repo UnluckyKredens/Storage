@@ -3,30 +3,11 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { warehouseScoped } from '../../../core/http/warehouse-scoped';
-import { PurchaseOrder, PurchaseOrderPageData } from '../models/purchase-orders.models';
-
-export interface PurchaseOrderFormItem {
-  productId: string;
-  quantity: number;
-  unitPrice: number | null;
-}
-
-export interface PurchaseOrderForm {
-  contractorId: string;
-  items: PurchaseOrderFormItem[];
-  notes: string | null;
-}
-
-export interface PurchaseOrderApproveForm {
-  invoiceNumber: string;
-  paperDocumentNumber: string;
-  notes: string | null;
-}
-
-export interface PurchaseOrderReceiveForm {
-  checkedItemIds: string[];
-  notes: string | null;
-}
+import { PurchaseOrder } from '../../../shared/models/entities/purchase-order.model';
+import { PurchaseOrderPageData } from '../../../shared/models/responses/purchase-order-page-data.response';
+import { PurchaseOrderForm } from '../../../shared/models/requests/purchase-order-form.request';
+import { PurchaseOrderApproveForm } from '../../../shared/models/requests/purchase-order-approve-form.request';
+import { PurchaseOrderReceiveForm } from '../../../shared/models/requests/purchase-order-receive-form.request';
 
 @Injectable({ providedIn: 'root' })
 export class PurchaseOrderService {
