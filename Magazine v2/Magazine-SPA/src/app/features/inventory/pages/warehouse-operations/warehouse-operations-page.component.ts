@@ -6,7 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
-import { forkJoin } from 'rxjs';
+import { switchMap } from 'rxjs';
 import { AccountService } from '../../../../core/auth/services/account.service';
 import { FormInputComponent } from '../../../../shared/components/form-input/form-input.component';
 import { FormTextareaComponent } from '../../../../shared/components/form-textarea/form-textarea.component';
@@ -15,15 +15,13 @@ import { TableNavigationComponent } from '../../../../shared/components/table-na
 import { NotificationService } from '../../../../shared/services/notification.service';
 import { SelectOption } from '../../../../shared/models/ui/select-option.model';
 import { isValidQuantity, quantityStep } from '../../../../shared/utils/quantity';
-import { WarehouseOperation } from '../../models/inventory.models';
+import { WarehouseOperation } from '../../../../shared/models/entities/warehouse-operation.model';
 import { InventoryService } from '../../services/inventory.service';
-import { WarehouseOperationFormItem, WarehouseOperationService } from '../../services/warehouse-operation.service';
+import { WarehouseOperationService } from '../../services/warehouse-operation.service';
+import { WarehouseOperationFormItem } from '../../../../shared/models/requests/warehouse-operation-form-item.request';
 import { onWarehouseChange } from '../../../../core/auth/on-warehouse-change';
-
-interface OperationTypeOption {
-  value: number;
-  label: string;
-}
+import { NumberOption } from '../../../../shared/models/ui/number-option.model';
+import { ViewState } from '../../../../shared/models/state/view-state.model';
 
 @Component({
   selector: 'app-warehouse-operations-page',
@@ -49,7 +47,7 @@ export class WarehouseOperationsPageComponent implements OnInit {
   private readonly notification = inject(NotificationService);
 
   readonly displayedColumns = ['number', 'type', 'warehouseName', 'completedOnUtc', 'items'];
-  readonly operationTypes: OperationTypeOption[] = [
+  readonly operationTypes: NumberOption[] = [
     { value: 1, label: 'PW' },
     { value: 2, label: 'RW' },
     { value: 3, label: 'MM' },
@@ -60,8 +58,7 @@ export class WarehouseOperationsPageComponent implements OnInit {
   readonly operations = signal<WarehouseOperation[]>([]);
   readonly products = signal<SelectOption[]>([]);
   readonly locations = signal<SelectOption[]>([]);
-  readonly loading = signal(false);
-  readonly saving = signal(false);
+  readonly state = signal<ViewState>({ status: 'idle', message: '' });
   type = 1;
   notes = '';
   items: WarehouseOperationFormItem[] = [this.emptyItem()];
@@ -80,19 +77,21 @@ export class WarehouseOperationsPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loading.set(true);
-    forkJoin([this.account.load(), this.account.loadPermissions()]).subscribe({
-      next: () => {
-        this.initialized = true;
-        this.load();
-        if (this.canManage) this.loadOptions();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.initialized = true;
-        this.loading.set(false);
-        this.notification.error(error.error?.message ?? 'Nie udało się pobrać danych konta.');
-      },
-    });
+    this.state.set({ status: 'loading', message: '' });
+    this.account
+      .load()
+      .pipe(switchMap(() => this.account.loadPermissions()))
+      .subscribe({
+        next: () => {
+          this.initialized = true;
+          this.load();
+          if (this.canManage) this.loadOptions();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.initialized = true;
+          this.showError(error.error?.message ?? 'Nie udało się pobrać danych konta.');
+        },
+      });
   }
 
   get canManage(): boolean {
@@ -112,15 +111,14 @@ export class WarehouseOperationsPageComponent implements OnInit {
   }
 
   load(): void {
-    this.loading.set(true);
+    this.state.set({ status: 'loading', message: '' });
     this.service.getAll().subscribe({
       next: (rows) => {
         this.operations.set(rows);
-        this.loading.set(false);
+        this.state.set({ status: 'idle', message: '' });
       },
       error: (error: HttpErrorResponse) => {
-        this.loading.set(false);
-        this.notification.error(error.error?.message ?? 'Nie udało się pobrać dokumentów.');
+        this.showError(error.error?.message ?? 'Nie udało się pobrać dokumentów.');
       },
     });
   }
@@ -150,7 +148,7 @@ export class WarehouseOperationsPageComponent implements OnInit {
   }
 
   save(): void {
-    if (!this.canManage || this.saving()) return;
+    if (!this.canManage || this.state().status === 'saving') return;
     if (
       this.usesTargetQuantity &&
       this.items.some(
@@ -187,7 +185,7 @@ export class WarehouseOperationsPageComponent implements OnInit {
       targetQuantity: this.usesTargetQuantity ? Number(item.targetQuantity) : null,
     }));
 
-    this.saving.set(true);
+    this.state.set({ status: 'saving', message: '' });
     this.service
       .complete({
         type: this.type,
@@ -197,15 +195,14 @@ export class WarehouseOperationsPageComponent implements OnInit {
       })
       .subscribe({
         next: () => {
-          this.saving.set(false);
+          this.state.set({ status: 'idle', message: '' });
           this.notification.success('Dokument magazynowy zaksięgowany.');
           this.notes = '';
           this.items = [this.emptyItem()];
           this.load();
         },
         error: (error: HttpErrorResponse) => {
-          this.saving.set(false);
-          this.notification.error(error.error?.message ?? 'Nie udało się zaksięgować dokumentu.');
+          this.showError(error.error?.message ?? 'Nie udało się zaksięgować dokumentu.');
         },
       });
   }
@@ -230,5 +227,10 @@ export class WarehouseOperationsPageComponent implements OnInit {
       quantity: 1,
       targetQuantity: null,
     };
+  }
+
+  private showError(message: string): void {
+    this.state.set({ status: 'error', message });
+    this.notification.error(message);
   }
 }

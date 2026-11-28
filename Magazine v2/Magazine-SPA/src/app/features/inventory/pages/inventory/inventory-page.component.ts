@@ -8,10 +8,11 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { AccountService } from '../../../../core/auth/services/account.service';
 import { TableNavigationComponent } from '../../../../shared/components/table-navigation-component/table-navigation-component.component';
 import { NotificationService } from '../../../../shared/services/notification.service';
-import { InventoryItem } from '../../models/inventory.models';
+import { InventoryItem } from '../../../../shared/models/entities/inventory-item.model';
 import { InventoryModalComponent } from '../../modals/inventory/inventory-modal.component';
 import { InventoryService } from '../../services/inventory.service';
 import { onWarehouseChange } from '../../../../core/auth/on-warehouse-change';
+import { ViewState } from '../../../../shared/models/state/view-state.model';
 
 @Component({
   selector: 'app-inventory-page',
@@ -38,7 +39,7 @@ export class InventoryPageComponent implements OnInit, AfterViewInit {
     'actions',
   ];
   readonly dataSource = new MatTableDataSource<InventoryItem>([]);
-  loading = false;
+  state: ViewState = { status: 'idle', message: '' };
   private initialized = false;
 
   constructor() {
@@ -63,11 +64,11 @@ export class InventoryPageComponent implements OnInit, AfterViewInit {
   }
 
   load(): void {
-    this.loading = true;
+    this.state = { status: 'loading', message: '' };
     this.service.getAll().subscribe({
       next: (rows) => {
         this.dataSource.data = rows;
-        this.loading = false;
+        this.state = { status: 'idle', message: '' };
       },
       error: (error: HttpErrorResponse) => this.showError(error),
     });
@@ -136,7 +137,7 @@ export class InventoryPageComponent implements OnInit, AfterViewInit {
   }
 
   private showError(error: HttpErrorResponse): void {
-    this.notification.error(error.error?.message ?? 'Nie udało się pobrać stanów magazynowych.');
-    this.loading = false;
+    this.state = { status: 'error', message: error.error?.message ?? 'Nie udało się pobrać stanów magazynowych.' };
+    this.notification.error(this.state.message);
   }
 }
