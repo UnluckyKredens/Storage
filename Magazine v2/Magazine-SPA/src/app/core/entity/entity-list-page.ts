@@ -1,40 +1,19 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ComponentType } from '@angular/cdk/portal';
 import { AfterViewInit, Directive, inject, OnInit, ViewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { Observable } from 'rxjs';
-import { administratorRoleId } from '../auth/roles';
 import { AccountService } from '../auth/services/account.service';
 import { TableNavigationComponent } from '../../shared/components/table-navigation-component/table-navigation-component.component';
 import { NotificationService } from '../../shared/services/notification.service';
 import { onWarehouseChange } from '../auth/on-warehouse-change';
+import { EntityListPageConfig } from '../../shared/models/ui/entity-list-page-config.model';
+import { EntityListPageService } from '../../shared/models/ui/entity-list-page-service.model';
+import { ViewState } from '../../shared/models/state/view-state.model';
 
-export const entityListPageImports = [
-  MatButtonModule,
-  MatPaginatorModule,
-  MatSortModule,
-  MatTableModule,
-  TableNavigationComponent,
-];
-
-export interface EntityListPageService<T> {
-  getAll(): Observable<T[]>;
-  getById(id: string): Observable<T>;
-  delete(id: string): Observable<void>;
-}
-
-export interface EntityListPageConfig {
-  managePermission: string;
-  modal: ComponentType<unknown>;
-  added: string;
-  updated: string;
-  removed: string;
-  loadError: string;
-}
+export const entityListPageImports = [MatButtonModule, MatPaginatorModule, MatSortModule, MatTableModule, TableNavigationComponent];
 
 @Directive()
 export abstract class EntityListPage<T extends { id: string }> implements OnInit, AfterViewInit {
@@ -52,7 +31,7 @@ export abstract class EntityListPage<T extends { id: string }> implements OnInit
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
   readonly dataSource = new MatTableDataSource<T>([]);
-  loading = false;
+  state: ViewState = { status: 'idle', message: '' };
   private initialized = false;
 
   constructor() {
@@ -73,10 +52,7 @@ export abstract class EntityListPage<T extends { id: string }> implements OnInit
   }
 
   get canManage(): boolean {
-    return (
-      this.account.user()?.roleId === administratorRoleId ||
-      this.account.permissionCodes().includes(this.config.managePermission)
-    );
+    return this.account.hasPermission(this.config.managePermission);
   }
 
   canEdit(_row: T): boolean {
@@ -88,11 +64,11 @@ export abstract class EntityListPage<T extends { id: string }> implements OnInit
   }
 
   load(): void {
-    this.loading = true;
+    this.state = { status: 'loading', message: '' };
     this.service.getAll().subscribe({
       next: (rows) => {
         this.dataSource.data = rows;
-        this.loading = false;
+        this.state = { status: 'idle', message: '' };
       },
       error: (error: HttpErrorResponse) => this.showError(error),
     });
@@ -152,7 +128,8 @@ export abstract class EntityListPage<T extends { id: string }> implements OnInit
   }
 
   protected showError(error: HttpErrorResponse): void {
-    this.notification.error(error.error?.message ?? this.config.loadError);
-    this.loading = false;
+    const message = error.error?.message ?? this.config.loadError;
+    this.state = { status: 'error', message };
+    this.notification.error(message);
   }
 }

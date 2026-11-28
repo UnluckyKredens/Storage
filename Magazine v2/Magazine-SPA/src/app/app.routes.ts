@@ -14,8 +14,7 @@ export const routes: Routes = [
     path: 'main',
     canActivate: [authGuard],
     canActivateChild: [authGuard],
-    loadComponent: () =>
-      import('./core/layouts/main-layout/main-layout.component').then((m) => m.MainLayoutComponent),
+    loadComponent: () => import('./core/layouts/main-layout/main-layout.component').then((m) => m.MainLayoutComponent),
     children: [
       {
         path: '',
@@ -25,9 +24,7 @@ export const routes: Routes = [
       {
         path: 'account',
         loadComponent: () =>
-          import('./core/auth/containers/account-settings/account-settings.component').then(
-            (m) => m.AccountSettingsComponent,
-          ),
+          import('./core/auth/containers/account-settings/account-settings.component').then((m) => m.AccountSettingsComponent),
       },
       {
         path: '**',

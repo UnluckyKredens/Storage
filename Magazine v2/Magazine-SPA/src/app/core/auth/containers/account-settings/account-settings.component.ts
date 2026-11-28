@@ -5,7 +5,9 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { FormInputComponent } from '../../../../shared/components/form-input/form-input.component';
 import { NotificationService } from '../../../../shared/services/notification.service';
-import { AccountService, AccountUser } from '../../services/account.service';
+import { AccountService } from '../../services/account.service';
+import { AccountUser } from '../../../../shared/models/entities/account-user.model';
+import { ViewState } from '../../../../shared/models/state/view-state.model';
 
 @Component({
   selector: 'app-account-settings',
@@ -29,47 +31,35 @@ export class AccountSettingsComponent implements OnInit {
     confirmPassword: [''],
   });
 
-  loading = true;
-  saving = false;
-  error = '';
-  success = '';
+  state: ViewState = { status: 'loading', message: '' };
 
   ngOnInit(): void {
     this.load();
     this.account
       .loadPermissions()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        error: () => {
-          this.notification.error('Nie udało się pobrać uprawnień.');
-          this.cdr.markForCheck();
-        },
-      });
+      .subscribe({ error: () => this.notification.error('Nie udało się pobrać uprawnień.') });
   }
 
   load(): void {
-    this.loading = true;
+    this.state = { status: 'loading', message: '' };
     this.account
       .load()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (user) => {
           this.fillForm(user);
-          this.loading = false;
+          this.state = { status: 'idle', message: '' };
           this.cdr.markForCheck();
         },
         error: (error: HttpErrorResponse) => {
-          this.notification.error(this.errorText(error));
-          this.loading = false;
+          this.showError(this.errorText(error));
           this.cdr.markForCheck();
         },
       });
   }
 
   save(): void {
-    this.error = '';
-    this.success = '';
-
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       const labels: Record<string, string> = {
@@ -98,7 +88,7 @@ export class AccountSettingsComponent implements OnInit {
       return;
     }
 
-    this.saving = true;
+    this.state = { status: 'saving', message: '' };
     this.account
       .update({
         login: values.login,
@@ -113,13 +103,11 @@ export class AccountSettingsComponent implements OnInit {
         next: (result) => {
           this.fillForm(result.user);
           this.form.patchValue({ currentPassword: '', newPassword: '', confirmPassword: '' });
-          this.saving = false;
-          this.success = 'Ustawienia konta zostały zapisane.';
-          this.notification.success(this.success);
+          this.state = { status: 'success', message: 'Ustawienia konta zostały zapisane.' };
+          this.notification.success(this.state.message);
           this.cdr.markForCheck();
         },
         error: (error: HttpErrorResponse) => {
-          this.saving = false;
           this.showError(this.errorText(error));
           this.cdr.markForCheck();
         },
@@ -140,7 +128,7 @@ export class AccountSettingsComponent implements OnInit {
   }
 
   private showError(message: string): void {
-    this.error = message;
+    this.state = { status: 'error', message };
     this.notification.error(message);
   }
 }

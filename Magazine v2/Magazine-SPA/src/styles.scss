@@ -46,3 +46,16 @@ a {
   border: 1px solid var(--app-border) !important;
   border-radius: 10px !important;
 }
+
+.print-area { display: none; }
+
+@media print {
+  @page { size: a4; margin: 14mm; }
+
+  body.printing {
+    margin: 0;
+    background: #fff;
+  }
+  body.printing > :not(app-root), body.printing app-root > :not(.print-area) { display: none !important; }
+  body.printing .print-area { display: block; }
+}

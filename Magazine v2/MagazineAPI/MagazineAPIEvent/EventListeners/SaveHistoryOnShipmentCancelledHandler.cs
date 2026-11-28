@@ -5,7 +5,7 @@ using Mediator;
 
 namespace MagazineAPIEvent.EventListeners;
 
-public sealed class SaveHistoryOnShipmentCancelledHandler(IRepository<ShipmentHistory> histories)
+public class SaveHistoryOnShipmentCancelledHandler(IRepository<ShipmentHistory> histories)
     : INotificationHandler<ShipmentCancelledEvent>
 {
     public async ValueTask Handle(ShipmentCancelledEvent notification, CancellationToken ct) =>
