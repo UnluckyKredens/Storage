@@ -1,8 +1,14 @@
 using System.Reflection;
 using MagazineAPIApplication.Common.Interfaces;
 using MagazineAPIApplication.Modules.Authentication;
+using MagazineAPIApplication.Modules.Categories;
+using MagazineAPIApplication.Modules.Contractors;
+using MagazineAPIApplication.Modules.Locations;
 using MagazineAPIApplication.Modules.Permissions;
+using MagazineAPIApplication.Modules.Products;
+using MagazineAPIApplication.Modules.UnitsOfMeasure;
 using MagazineAPIApplication.Modules.Users;
+using MagazineAPIApplication.Modules.Warehouses;
 using Mediator;
 
 namespace MagazineAPI.Services;
@@ -21,6 +27,18 @@ public sealed class AuditBehavior<TMessage, TResponse>(IAuditLogWriter auditLogW
     // Klucze oparte na typach: zmiana nazwy komendy daje błąd kompilacji zamiast cichego wyłączenia audytu.
     private static readonly Dictionary<string, Rule> Rules = new()
     {
+        [typeof(SaveProductCommand).Name] = new("Product", null, "produkt", "ProductId"),
+        [typeof(DeleteProductCommand).Name] = new("Product", "Delete", "produkt"),
+        [typeof(SaveWarehouseCommand).Name] = new("Warehouse", null, "magazyn"),
+        [typeof(DeleteWarehouseCommand).Name] = new("Warehouse", "Delete", "magazyn"),
+        [typeof(SaveLocationCommand).Name] = new("Location", null, "lokalizację"),
+        [typeof(DeleteLocationCommand).Name] = new("Location", "Delete", "lokalizację"),
+        [typeof(SaveCategoryCommand).Name] = new("Category", null, "kategorię"),
+        [typeof(DeleteCategoryCommand).Name] = new("Category", "Delete", "kategorię"),
+        [typeof(SaveUnitOfMeasureCommand).Name] = new("UnitOfMeasure", null, "jednostkę miary"),
+        [typeof(DeleteUnitOfMeasureCommand).Name] = new("UnitOfMeasure", "Delete", "jednostkę miary"),
+        [typeof(SaveContractorCommand).Name] = new("Contractor", null, "kontrahenta"),
+        [typeof(DeleteContractorCommand).Name] = new("Contractor", "Delete", "kontrahenta"),
         [typeof(CreateUserCommand).Name] = new("User", "Create", "użytkownika"),
         [typeof(UpdateUserCommand).Name] = new("User", "Update", "użytkownika", "UserId"),
         [typeof(DeleteUserCommand).Name] = new("User", "Delete", "użytkownika", "UserId"),
