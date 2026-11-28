@@ -28,22 +28,10 @@
       <div class="fields">
         <app-form-input label="Nazwa" name="name" [(ngModel)]="form.name" required />
         <app-form-input label="NIP" name="taxNumber" [(ngModel)]="form.taxNumber" required />
-        <app-form-select
-          label="Typ"
-          name="type"
-          [(ngModel)]="form.type"
-          [options]="contractorTypes"
-          required
-        />
+        <app-form-select label="Typ" name="type" [(ngModel)]="form.type" [options]="contractorTypes" required />
         <app-form-input label="E-mail" type="email" name="email" [(ngModel)]="form.email" />
         <app-form-input label="Telefon" name="phone" [(ngModel)]="form.phone" />
-        <app-form-textarea
-          class="full-width"
-          label="Adres"
-          name="address"
-          [(ngModel)]="form.address"
-          [rows]="3"
-        />
+        <app-form-textarea class="full-width" label="Adres" name="address" [(ngModel)]="form.address" [rows]="3" />
       </div>
     </mat-dialog-content>
     <app-form-dialog-actions [saving]="saving" [invalid]="modalForm.invalid" />

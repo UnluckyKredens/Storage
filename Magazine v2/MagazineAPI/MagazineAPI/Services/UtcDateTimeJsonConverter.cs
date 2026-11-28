@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace MagazineAPI.Services;
 
-public sealed class UtcDateTimeJsonConverter : JsonConverter<DateTime>
+public class UtcDateTimeJsonConverter : JsonConverter<DateTime>
 {
     public override DateTime Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
         AsUtc(reader.GetDateTime());
@@ -19,7 +19,7 @@ public sealed class UtcDateTimeJsonConverter : JsonConverter<DateTime>
     };
 }
 
-public sealed class NullableUtcDateTimeJsonConverter : JsonConverter<DateTime?>
+public class NullableUtcDateTimeJsonConverter : JsonConverter<DateTime?>
 {
     private static readonly UtcDateTimeJsonConverter Inner = new();
 

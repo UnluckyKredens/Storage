@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { EntityListPage, entityListPageImports } from '../../../../core/entity/entity-list-page';
 import { UnitModalComponent } from '../../modals/unit/unit-modal.component';
-import { UnitOfMeasure } from '../../../../shared/models/master-data.models';
+import { UnitOfMeasure } from '../../../../shared/models/entities/unit-of-measure.model';
 import { UnitService } from '../../services/unit.service';
 
 @Component({

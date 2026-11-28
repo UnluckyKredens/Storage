@@ -6,11 +6,7 @@
       @if (data.row?.imageUrl) {
         <dt>Podgląd</dt>
         <dd>
-          <img
-            class="product-preview"
-            [src]="data.row?.imageUrl ?? ''"
-            [alt]="data.row?.name ?? 'Zdjęcie produktu'"
-          />
+          <img class="product-preview" [src]="data.row?.imageUrl ?? ''" [alt]="data.row?.name ?? 'Zdjęcie produktu'" />
         </dd>
       }
       <dt>ID</dt>
@@ -51,19 +47,8 @@
         <app-form-input label="Nazwa" name="name" [(ngModel)]="form.name" required />
         <app-form-input label="SKU" name="sku" [(ngModel)]="form.sku" required />
         <app-form-input label="Kod kreskowy" name="barcode" [(ngModel)]="form.barcode" />
-        <app-search-select
-          label="Kategoria"
-          name="categoryId"
-          [(ngModel)]="form.categoryId"
-          [options]="categories"
-        />
-        <app-search-select
-          label="Jednostka miary"
-          name="unitOfMeasureId"
-          [(ngModel)]="form.unitOfMeasureId"
-          [options]="units"
-          required
-        />
+        <app-search-select label="Kategoria" name="categoryId" [(ngModel)]="form.categoryId" [options]="categories" />
+        <app-search-select label="Jednostka miary" name="unitOfMeasureId" [(ngModel)]="form.unitOfMeasureId" [options]="units" required />
         <app-form-input
           label="Cena zakupu"
           type="number"
@@ -73,15 +58,7 @@
           step="0.01"
           required
         />
-        <app-form-input
-          label="Cena sprzedaży"
-          type="number"
-          name="salePrice"
-          [(ngModel)]="form.salePrice"
-          [min]="0"
-          step="0.01"
-          required
-        />
+        <app-form-input label="Cena sprzedaży" type="number" name="salePrice" [(ngModel)]="form.salePrice" [min]="0" step="0.01" required />
         <app-form-input
           label="Minimum"
           type="number"
@@ -99,21 +76,9 @@
           [min]="0"
           [step]="quantityStep"
         />
-        <app-form-textarea
-          class="full-width"
-          label="Opis"
-          name="description"
-          [(ngModel)]="form.description"
-          [rows]="3"
-        />
-        <app-form-input
-          class="full-width"
-          label="Adres zdjęcia"
-          name="imageUrl"
-          [(ngModel)]="form.imageUrl"
-          placeholder="https://..."
-        />
-        <app-form-checkbox label="Aktywny" name="isActive" [(ngModel)]="form.isActive" />
+        <app-form-textarea class="full-width" label="Opis" name="description" [(ngModel)]="form.description" [rows]="3" />
+        <app-form-input class="full-width" label="Adres zdjęcia" name="imageUrl" [(ngModel)]="form.imageUrl" placeholder="https://..." />
+        <mat-checkbox name="isActive" [(ngModel)]="form.isActive">Aktywny</mat-checkbox>
       </div>
     </mat-dialog-content>
     <app-form-dialog-actions [saving]="saving" [invalid]="modalForm.invalid" />

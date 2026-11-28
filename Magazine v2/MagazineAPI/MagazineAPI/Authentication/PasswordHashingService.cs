@@ -3,7 +3,7 @@ using MagazineAPIApplication.Common.Security;
 
 namespace MagazineAPI.Authentication;
 
-public sealed class PasswordHashingService : IPasswordHashingService
+public class PasswordHashingService : IPasswordHashingService
 {
     private const int SaltSize = 16;
     private const int KeySize = 32;

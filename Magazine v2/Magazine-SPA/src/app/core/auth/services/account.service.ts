@@ -1,39 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { finalize, forkJoin, map, Observable, of, shareReplay, Subject, tap } from 'rxjs';
+import { finalize, map, Observable, of, shareReplay, Subject, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { NotificationService } from '../../../shared/services/notification.service';
-
-export interface AccountUser {
-  id: string;
-  login: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  roleId: string;
-  roleName: string;
-  warehouseId: string | null;
-  warehouseName: string | null;
-}
-
-export interface WarehouseOption {
-  id: string;
-  name: string;
-}
-
-export interface AccountChanges {
-  login: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  currentPassword: string | null;
-  newPassword: string | null;
-}
-
-export interface UpdatedAccount {
-  token: string;
-  user: AccountUser;
-}
+import { AccountUser } from '../../../shared/models/entities/account-user.model';
+import { WarehouseOption } from '../../../shared/models/entities/warehouse-option.model';
+import { AccountChanges } from '../../../shared/models/requests/account-changes.request';
+import { PermissionsResponse } from '../../../shared/models/responses/permissions.response';
+import { UpdatedAccount } from '../../../shared/models/responses/updated-account.response';
 
 @Injectable({ providedIn: 'root' })
 export class AccountService {
@@ -45,13 +19,12 @@ export class AccountService {
   private permissionsLoaded = false;
   readonly warehouseChanges = new Subject<string | null>();
   readonly user = signal<AccountUser | null>(null);
+  readonly isAdministrator = computed(() => this.user()?.isAdministrator ?? false);
   readonly permissionCodes = signal<string[]>([]);
   readonly permissionNames = signal<Record<string, string>>({});
   readonly warehouses = signal<WarehouseOption[]>([]);
   readonly activeWarehouseId = signal<string | null>(localStorage.getItem('activeWarehouseId'));
-  readonly activeWarehouse = computed(
-    () => this.warehouses().find((warehouse) => warehouse.id === this.activeWarehouseId()) ?? null,
-  );
+  readonly activeWarehouse = computed(() => this.warehouses().find((warehouse) => warehouse.id === this.activeWarehouseId()) ?? null);
 
   load(): Observable<AccountUser> {
     const currentUser = this.user();
@@ -69,27 +42,26 @@ export class AccountService {
     return this.userRequest;
   }
 
-  /** Loads the user and permissions for a page; shows a snackbar if either request fails. */
   ensureLoaded(): void {
-    forkJoin([this.load(), this.loadPermissions()]).subscribe({
-      error: () => this.notification.error('Nie udało się pobrać danych konta i uprawnień.'),
-    });
+    this.load().subscribe({ error: () => this.notification.error('Nie udało się pobrać danych konta.') });
+    this.loadPermissions().subscribe({ error: () => this.notification.error('Nie udało się pobrać uprawnień.') });
+  }
+
+  hasPermission(code: string): boolean {
+    return this.isAdministrator() || this.permissionCodes().includes(code);
   }
 
   loadWarehouses(): Observable<WarehouseOption[]> {
-    // Równoległe wywołania (pasek nawigacji i strona) współdzielą jedno żądanie.
     if (this.warehousesRequest) return this.warehousesRequest;
-    this.warehousesRequest = this.http
-      .get<WarehouseOption[]>(`${environment.apiUrl}/Warehouses`)
-      .pipe(
-        tap((warehouses) => {
-          this.warehouses.set(warehouses);
-          const selectedExists = warehouses.some(({ id }) => id === this.activeWarehouseId());
-          if (!selectedExists) this.setActiveWarehouse(warehouses[0]?.id ?? null);
-        }),
-        finalize(() => (this.warehousesRequest = null)),
-        shareReplay(1),
-      );
+    this.warehousesRequest = this.http.get<WarehouseOption[]>(`${environment.apiUrl}/Warehouses`).pipe(
+      tap((warehouses) => {
+        this.warehouses.set(warehouses);
+        const selectedExists = warehouses.some(({ id }) => id === this.activeWarehouseId());
+        if (!selectedExists) this.setActiveWarehouse(warehouses[0]?.id ?? null);
+      }),
+      finalize(() => (this.warehousesRequest = null)),
+      shareReplay(1),
+    );
     return this.warehousesRequest;
   }
 
@@ -105,25 +77,16 @@ export class AccountService {
     if (this.permissionsLoaded) return of(this.permissionCodes());
     if (this.permissionsRequest) return this.permissionsRequest;
 
-    this.permissionsRequest = this.http
-      .get<{
-        permissionCodes: string[];
-        permissions: { code: string; name: string }[];
-      }>(`${environment.apiUrl}/Auth/me/permissions`)
-      .pipe(
-        tap((response) => {
-          this.permissionNames.set(
-            Object.fromEntries((response.permissions ?? []).map((item) => [item.code, item.name])),
-          );
-        }),
-        map((response) => response.permissionCodes),
-        tap((codes) => {
-          this.permissionCodes.set(codes);
-          this.permissionsLoaded = true;
-        }),
-        finalize(() => (this.permissionsRequest = null)),
-        shareReplay(1),
-      );
+    this.permissionsRequest = this.http.get<PermissionsResponse>(`${environment.apiUrl}/Auth/me/permissions`).pipe(
+      tap((response) => {
+        this.permissionNames.set(Object.fromEntries(response.permissions.map((item) => [item.code, item.name])));
+        this.permissionCodes.set(response.permissionCodes);
+        this.permissionsLoaded = true;
+      }),
+      map((response) => response.permissionCodes),
+      finalize(() => (this.permissionsRequest = null)),
+      shareReplay(1),
+    );
     return this.permissionsRequest;
   }
 

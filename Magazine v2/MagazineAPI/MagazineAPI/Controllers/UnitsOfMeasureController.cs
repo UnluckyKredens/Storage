@@ -9,7 +9,7 @@ namespace MagazineAPI.Controllers;
 [ApiController]
 [HasPermission(PermissionCodes.DictionariesManage)]
 [Route("api/[controller]")]
-public sealed class UnitsOfMeasureController(ISender sender) : ControllerBase
+public class UnitsOfMeasureController(ISender sender) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<UnitOfMeasureView>>> GetAll(CancellationToken cancellationToken)

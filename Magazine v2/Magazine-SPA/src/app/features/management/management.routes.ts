@@ -6,9 +6,7 @@ export const managementRoutes: Routes = [
     path: '',
     pathMatch: 'full',
     loadComponent: () =>
-      import('./containers/management-container/management-container.component').then(
-        (m) => m.ManagementContainerComponent,
-      ),
+      import('./containers/management-container/management-container.component').then((m) => m.ManagementContainerComponent),
   },
   { path: 'items', redirectTo: 'products' },
   { path: 'employees', redirectTo: 'users' },
@@ -24,44 +22,36 @@ export const managementRoutes: Routes = [
     path: 'products',
     canActivate: [permissionGuard],
     data: { permission: 'products.read' },
-    loadComponent: () =>
-      import('./pages/products/products-page.component').then((m) => m.ProductsPageComponent),
+    loadComponent: () => import('./pages/products/products-page.component').then((m) => m.ProductsPageComponent),
   },
   {
     path: 'categories',
     canActivate: [permissionGuard],
     data: { permission: 'dictionaries.manage' },
-    loadComponent: () =>
-      import('./pages/categories/categories-page.component').then((m) => m.CategoriesPageComponent),
+    loadComponent: () => import('./pages/categories/categories-page.component').then((m) => m.CategoriesPageComponent),
   },
   {
     path: 'units',
     canActivate: [permissionGuard],
     data: { permission: 'dictionaries.manage' },
-    loadComponent: () =>
-      import('./pages/units/units-page.component').then((m) => m.UnitsPageComponent),
+    loadComponent: () => import('./pages/units/units-page.component').then((m) => m.UnitsPageComponent),
   },
   {
     path: 'warehouses',
     canActivate: [permissionGuard],
     data: { permission: 'warehouses.read' },
-    loadComponent: () =>
-      import('./pages/warehouses/warehouses-page.component').then((m) => m.WarehousesPageComponent),
+    loadComponent: () => import('./pages/warehouses/warehouses-page.component').then((m) => m.WarehousesPageComponent),
   },
   {
     path: 'locations',
     canActivate: [permissionGuard],
     data: { permission: 'warehouses.read' },
-    loadComponent: () =>
-      import('./pages/locations/locations-page.component').then((m) => m.LocationsPageComponent),
+    loadComponent: () => import('./pages/locations/locations-page.component').then((m) => m.LocationsPageComponent),
   },
   {
     path: 'contractors',
     canActivate: [permissionGuard],
     data: { permission: 'contractors.read' },
-    loadComponent: () =>
-      import('./pages/contractors/contractors-page.component').then(
-        (m) => m.ContractorsPageComponent,
-      ),
+    loadComponent: () => import('./pages/contractors/contractors-page.component').then((m) => m.ContractorsPageComponent),
   },
 ];

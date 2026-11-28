@@ -6,24 +6,16 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
-import { administratorRoleId } from '../../../../core/auth/roles';
 import { AccountService } from '../../../../core/auth/services/account.service';
 import { TableNavigationComponent } from '../../../../shared/components/table-navigation-component/table-navigation-component.component';
 import { NotificationService } from '../../../../shared/services/notification.service';
-import { Product } from '../../../../shared/models/master-data.models';
+import { Product } from '../../../../shared/models/entities/product.model';
 import { ProductModalComponent } from '../../modals/product/product-modal.component';
 import { ProductService } from '../../../../shared/services/product.service';
 
 @Component({
   selector: 'app-products-page',
-  imports: [
-    CurrencyPipe,
-    MatButtonModule,
-    MatPaginatorModule,
-    MatSortModule,
-    MatTableModule,
-    TableNavigationComponent,
-  ],
+  imports: [CurrencyPipe, MatButtonModule, MatPaginatorModule, MatSortModule, MatTableModule, TableNavigationComponent],
   templateUrl: './products-page.component.html',
   styleUrls: ['../../../../shared/styles/management-page.scss', './products-page.component.scss'],
 })
@@ -33,16 +25,7 @@ export class ProductsPageComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly notification = inject(NotificationService);
 
-  readonly displayedColumns = [
-    'image',
-    'name',
-    'sku',
-    'category',
-    'unitOfMeasure',
-    'salePrice',
-    'isActive',
-    'actions',
-  ];
+  readonly displayedColumns = ['image', 'name', 'sku', 'category', 'unitOfMeasure', 'salePrice', 'isActive', 'actions'];
   products = signal<Product[]>([]);
   searchValue = '';
   sortBy = 'name';
@@ -58,24 +41,19 @@ export class ProductsPageComponent implements OnInit {
   }
 
   get canManage(): boolean {
-    return (
-      this.account.user()?.roleId === administratorRoleId ||
-      this.account.permissionCodes().includes('products.manage')
-    );
+    return this.account.hasPermission('products.manage');
   }
 
   load(): void {
     this.loading = true;
-    this.service
-      .getAll(this.pageIndex + 1, this.pageSize, this.searchValue, this.sortBy, this.order)
-      .subscribe({
-        next: (page) => {
-          this.products.set(page.list);
-          this.total = page.total;
-          this.loading = false;
-        },
-        error: (error: HttpErrorResponse) => this.showError(error),
-      });
+    this.service.getAll(this.pageIndex + 1, this.pageSize, this.searchValue, this.sortBy, this.order).subscribe({
+      next: (page) => {
+        this.products.set(page.list);
+        this.total = page.total;
+        this.loading = false;
+      },
+      error: (error: HttpErrorResponse) => this.showError(error),
+    });
   }
 
   search(value: string): void {

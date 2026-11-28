@@ -1,11 +1,5 @@
 import { booleanAttribute, Component, forwardRef, Input, OnChanges } from '@angular/core';
-import {
-  ControlValueAccessor,
-  NG_VALIDATORS,
-  NG_VALUE_ACCESSOR,
-  ValidationErrors,
-  Validator,
-} from '@angular/forms';
+import { ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 
@@ -78,7 +72,6 @@ export class FormInputComponent implements ControlValueAccessor, Validator, OnCh
     this.onValidatorChange = fn;
   }
 
-  /** Ponownie waliduje pole, gdy po ustawieniu wartości zmienią się np. `required`, `min` lub `disabled`. */
   ngOnChanges(): void {
     this.onValidatorChange();
   }

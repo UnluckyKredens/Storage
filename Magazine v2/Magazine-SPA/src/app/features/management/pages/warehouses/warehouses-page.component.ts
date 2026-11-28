@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { EntityListPage, entityListPageImports } from '../../../../core/entity/entity-list-page';
 import { WarehouseModalComponent } from '../../modals/warehouse/warehouse-modal.component';
-import { Warehouse } from '../../../../shared/models/master-data.models';
+import { Warehouse } from '../../../../shared/models/entities/warehouse.model';
 import { WarehouseService } from '../../services/warehouse.service';
 
 @Component({

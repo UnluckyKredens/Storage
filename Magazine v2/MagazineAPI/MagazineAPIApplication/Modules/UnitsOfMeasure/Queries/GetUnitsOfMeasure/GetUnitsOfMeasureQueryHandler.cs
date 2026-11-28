@@ -4,7 +4,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.UnitsOfMeasure;
 
-public sealed class GetUnitsOfMeasureQueryHandler(IRepository<UnitOfMeasure> repository)
+public class GetUnitsOfMeasureQueryHandler(IRepository<UnitOfMeasure> repository)
     : IQueryHandler<GetUnitsOfMeasureQuery, IReadOnlyList<UnitOfMeasureView>>
 {
     public async ValueTask<IReadOnlyList<UnitOfMeasureView>> Handle(GetUnitsOfMeasureQuery query, CancellationToken cancellationToken)

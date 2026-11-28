@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace MagazineAPI.Authorization;
 
-public sealed class PermissionAuthorizationHandler(IRolePermissionRepository rolePermissionRepository)
+public class PermissionAuthorizationHandler(IRolePermissionRepository rolePermissionRepository)
     : AuthorizationHandler<PermissionRequirement>
 {
     protected override async Task HandleRequirementAsync(

@@ -9,7 +9,7 @@ namespace MagazineAPI.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public sealed class LocationsController(ISender sender) : ControllerBase
+public class LocationsController(ISender sender) : ControllerBase
 {
     [HttpGet]
     [HasPermission(PermissionCodes.WarehousesRead)]

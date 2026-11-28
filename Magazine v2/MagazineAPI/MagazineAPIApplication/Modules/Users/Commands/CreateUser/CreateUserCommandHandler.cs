@@ -7,7 +7,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Users;
 
-public sealed class CreateUserCommandHandler(
+public class CreateUserCommandHandler(
     IRepository<User> userRepository,
     IRepository<Role> roleRepository,
     IRepository<Warehouse> warehouseRepository,
@@ -63,6 +63,6 @@ public sealed class CreateUserCommandHandler(
         };
         await userRepository.AddAsync(user, cancellationToken);
         return new UserView(user.Id, user.Login, user.FirstName, user.LastName,
-            user.Email, user.RoleId, role.Name, user.WarehouseId, warehouse?.Name);
+            user.Email, user.RoleId, role.Name, user.WarehouseId, warehouse?.Name, role.Id == RoleIds.Administrator);
     }
 }

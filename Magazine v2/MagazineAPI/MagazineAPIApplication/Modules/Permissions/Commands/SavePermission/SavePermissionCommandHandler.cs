@@ -7,7 +7,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Permissions;
 
-public sealed class SavePermissionCommandHandler(IRepository<Permission> repository)
+public class SavePermissionCommandHandler(IRepository<Permission> repository)
     : ICommandHandler<SavePermissionCommand, PermissionView>
 {
     public async ValueTask<PermissionView> Handle(SavePermissionCommand command, CancellationToken cancellationToken)

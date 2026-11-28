@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace MagazineAPInfrastructure.Persistence.HistoryMappings;
 
-public sealed class ShipmentHistoryMap : IEntityTypeConfiguration<ShipmentHistory>
+public class ShipmentHistoryMap : IEntityTypeConfiguration<ShipmentHistory>
 {
     public void Configure(EntityTypeBuilder<ShipmentHistory> builder)
     {

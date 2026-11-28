@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPIApplication.Modules.Products;
 
-public sealed class GetProductsQueryHandler(
+public class GetProductsQueryHandler(
     IRepository<Product> productRepository,
     IRepository<Category> categoryRepository,
     IRepository<UnitOfMeasure> unitOfMeasureRepository)
@@ -73,7 +73,6 @@ public sealed class GetProductsQueryHandler(
             (_, false) => readModels.OrderBy(product => product.Name),
             _ => readModels.OrderByDescending(product => product.Name)
         };
-        // Unikalny klucz na końcu zapewnia deterministyczne stronicowanie przy remisach.
         readModels = ordered.ThenBy(product => product.ProductId);
 
         var results = readModels

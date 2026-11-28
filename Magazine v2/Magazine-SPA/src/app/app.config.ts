@@ -14,7 +14,7 @@ import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/interceptors/auth.interceptor';
 import { UnauthorizedInterceptor } from './core/auth/interceptors/unauthorized.interceptor';
-import { PolishPaginatorIntl } from './core/i18n/polish-paginator-intl';
+import { polishPaginatorIntl } from './core/i18n/polish-paginator-intl';
 
 registerLocaleData(localePl);
 
@@ -26,6 +26,6 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     { provide: LOCALE_ID, useValue: 'pl' },
     { provide: DEFAULT_CURRENCY_CODE, useValue: 'PLN' },
-    { provide: MatPaginatorIntl, useClass: PolishPaginatorIntl },
+    { provide: MatPaginatorIntl, useFactory: polishPaginatorIntl },
   ],
 };
