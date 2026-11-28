@@ -48,6 +48,6 @@
         />
       </div>
     </mat-dialog-content>
-    <app-form-dialog-actions [saving]="saving" [invalid]="modalForm.invalid" />
+    <app-form-dialog-actions [saving]="state.status === 'saving'" [invalid]="modalForm.invalid" />
   </form>
 }
