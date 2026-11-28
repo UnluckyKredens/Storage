@@ -3,7 +3,9 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { warehouseScoped } from '../../../core/http/warehouse-scoped';
-import { StorefrontOrderHistory, StorefrontPackingOrder, StorefrontPoolOrder } from '../models/storefront.models';
+import { StorefrontOrderHistory } from '../../../shared/models/entities/storefront-order-history.model';
+import { StorefrontPackingOrder } from '../../../shared/models/entities/storefront-packing-order.model';
+import { StorefrontPoolOrder } from '../../../shared/models/entities/storefront-pool-order.model';
 
 @Injectable({ providedIn: 'root' })
 export class StorefrontPackingService {
