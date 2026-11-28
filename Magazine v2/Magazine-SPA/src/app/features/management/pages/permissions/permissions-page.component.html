@@ -3,12 +3,12 @@
     title="Uprawnienia"
     backLink="/main/management"
     [showAddButton]="canManage"
-    (searchSubmit)="search($event)"
-    (add)="add()"
+    (searchSubmit)="list.search($event)"
+    (add)="list.add()"
   />
 
   <div class="table-wrapper">
-    <table mat-table [dataSource]="dataSource" matSort aria-label="Tabela: Uprawnienia">
+    <table mat-table [dataSource]="list.dataSource" matSort aria-label="Tabela: Uprawnienia">
       <ng-container matColumnDef="code">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Kod</th>
         <td mat-cell *matCellDef="let row">{{ row.code }}</td>
@@ -26,12 +26,12 @@
         <th mat-header-cell *matHeaderCellDef></th>
         <td mat-cell *matCellDef="let row">
           <div class="actions">
-            <button mat-button type="button" (click)="showDetails(row)">Szczegóły</button>
+            <button mat-button type="button" (click)="list.showDetails(row)">Szczegóły</button>
             @if (canEdit(row)) {
-              <button mat-button type="button" (click)="edit(row)">Edytuj</button>
+              <button mat-button type="button" (click)="list.edit(row)">Edytuj</button>
             }
             @if (canDelete(row)) {
-              <button mat-button type="button" (click)="remove(row)">Usuń</button>
+              <button mat-button type="button" (click)="list.remove(row)">Usuń</button>
             }
           </div>
         </td>
