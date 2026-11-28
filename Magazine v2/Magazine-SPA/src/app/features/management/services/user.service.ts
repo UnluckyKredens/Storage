@@ -1,37 +1,36 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { EntityApiService } from '../../../core/entity/entity-api.service';
-import { Role, User } from '../models/management.models';
-import { SelectOption } from '../../../shared/models/ui/select-option.model';
+import { environment } from '../../../../environments/environment';
+import { User } from '../../../shared/models/entities/user.model';
+import { UserForm } from '../../../shared/models/requests/user-form.request';
+import { Role } from '../../../shared/models/entities/role.model';
 import { Warehouse } from '../../../shared/models/entities/warehouse.model';
-
-export interface UserForm {
-  login: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  password: string;
-  roleId: string;
-  warehouseId: string | null;
-}
+import { UserFormOptions } from '../../../shared/models/responses/user-form-options.response';
 
 @Injectable({ providedIn: 'root' })
-export class UserService extends EntityApiService<User, UserForm> {
-  constructor() {
-    super('Users');
+export class UserService {
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${environment.apiUrl}/Users`;
+
+  getAll(): Observable<User[]> {
+    return this.http.get<User[]>(this.apiUrl);
   }
 
-  override save(id: string | null, form: UserForm): Observable<User> {
-    const warehouseId = form.warehouseId || null;
-    const keepPassword = !id || !!form.password;
-    return super.save(id, {
-      ...form,
-      warehouseId,
-      password: keepPassword ? form.password : undefined,
-    } as UserForm);
+  getById(id: string): Observable<User> {
+    return this.http.get<User>(`${this.apiUrl}/${id}`);
   }
 
-  getFormOptions(): Observable<{ roles: SelectOption[]; warehouses: SelectOption[]; administratorRoleIds: string[] }> {
+  save(id: string | null, form: UserForm): Observable<User> {
+    const body = { ...form, warehouseId: form.warehouseId || null, password: !id || form.password ? form.password : undefined };
+    return id ? this.http.put<User>(`${this.apiUrl}/${id}`, body) : this.http.post<User>(this.apiUrl, body);
+  }
+
+  delete(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  getFormOptions(): Observable<UserFormOptions> {
     return this.http.get<{ roles: Role[]; warehouses: Warehouse[] }>(`${this.apiUrl}/page-data`).pipe(
       map((data) => ({
         roles: data.roles.map((item) => ({ value: item.id, label: item.name })),

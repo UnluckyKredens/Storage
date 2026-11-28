@@ -12,6 +12,7 @@ import { NotificationService } from '../../../../shared/services/notification.se
 import { Product } from '../../../../shared/models/entities/product.model';
 import { ProductModalComponent } from '../../modals/product/product-modal.component';
 import { ProductService } from '../../../../shared/services/product.service';
+import { ViewState } from '../../../../shared/models/state/view-state.model';
 
 @Component({
   selector: 'app-products-page',
@@ -33,7 +34,7 @@ export class ProductsPageComponent implements OnInit {
   pageIndex = 0;
   pageSize = 25;
   total = 0;
-  loading = false;
+  state: ViewState = { status: 'idle', message: '' };
 
   ngOnInit(): void {
     this.account.ensureLoaded();
@@ -45,12 +46,12 @@ export class ProductsPageComponent implements OnInit {
   }
 
   load(): void {
-    this.loading = true;
+    this.state = { status: 'loading', message: '' };
     this.service.getAll(this.pageIndex + 1, this.pageSize, this.searchValue, this.sortBy, this.order).subscribe({
       next: (page) => {
         this.products.set(page.list);
         this.total = page.total;
-        this.loading = false;
+        this.state = { status: 'idle', message: '' };
       },
       error: (error: HttpErrorResponse) => this.showError(error),
     });
@@ -133,7 +134,7 @@ export class ProductsPageComponent implements OnInit {
   }
 
   private showError(error: HttpErrorResponse): void {
-    this.notification.error(error.error?.message ?? 'Nie udało się pobrać produktów.');
-    this.loading = false;
+    this.state = { status: 'error', message: error.error?.message ?? 'Nie udało się pobrać produktów.' };
+    this.notification.error(this.state.message);
   }
 }
