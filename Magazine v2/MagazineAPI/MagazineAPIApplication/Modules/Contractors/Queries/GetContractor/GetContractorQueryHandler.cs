@@ -5,7 +5,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Contractors;
 
-public sealed class GetContractorQueryHandler(IRepository<Contractor> repository)
+public class GetContractorQueryHandler(IRepository<Contractor> repository)
     : IQueryHandler<GetContractorQuery, ContractorView>
 {
     public async ValueTask<ContractorView> Handle(GetContractorQuery query, CancellationToken cancellationToken)

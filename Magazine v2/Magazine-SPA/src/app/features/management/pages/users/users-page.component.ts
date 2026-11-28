@@ -21,13 +21,5 @@ export class UsersPageComponent extends EntityListPage<User> {
     loadError: 'Nie udało się pobrać użytkowników.',
   };
   protected override readonly reloadOnWarehouseChange = true;
-  readonly displayedColumns = [
-    'login',
-    'firstName',
-    'lastName',
-    'email',
-    'roleName',
-    'warehouseName',
-    'actions',
-  ];
+  readonly displayedColumns = ['login', 'firstName', 'lastName', 'email', 'roleName', 'warehouseName', 'actions'];
 }

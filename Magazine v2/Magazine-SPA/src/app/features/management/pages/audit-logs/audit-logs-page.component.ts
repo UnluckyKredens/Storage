@@ -69,14 +69,7 @@ export class AuditLogsPageComponent implements OnInit, AfterViewInit {
 
   constructor() {
     this.dataSource.filterPredicate = (row, filter) =>
-      [
-        this.actionLabel(row.action),
-        this.entityLabel(row.entityName),
-        row.action,
-        row.entityName,
-        row.userName,
-        row.summary,
-      ]
+      [this.actionLabel(row.action), this.entityLabel(row.entityName), row.action, row.entityName, row.userName, row.summary]
         .join(' ')
         .toLowerCase()
         .includes(filter);

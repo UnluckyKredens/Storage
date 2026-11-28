@@ -6,7 +6,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Locations;
 
-public sealed class GetLocationsQueryHandler(
+public class GetLocationsQueryHandler(
     IRepository<Location> repository,
     IRepository<Warehouse> warehouseRepository,
     IWarehouseContext warehouseContext)

@@ -8,7 +8,7 @@ namespace MagazineAPI.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public sealed class ContractorsController(ISender sender) : ControllerBase
+public class ContractorsController(ISender sender) : ControllerBase
 {
     [HttpGet]
     [HasPermission(PermissionCodes.ContractorsRead)]

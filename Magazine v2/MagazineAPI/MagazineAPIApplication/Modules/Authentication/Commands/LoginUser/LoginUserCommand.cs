@@ -3,6 +3,6 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Authentication;
 
-public sealed record LoginUserCommand(
+public record LoginUserCommand(
     string Login,
     string Password) : ICommand<AuthenticationResult>;

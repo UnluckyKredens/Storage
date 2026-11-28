@@ -7,7 +7,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Roles;
 
-public sealed class SaveRoleCommandHandler(IRepository<Role> roleRepository, IRolePermissionRepository rolePermissionRepository)
+public class SaveRoleCommandHandler(IRepository<Role> roleRepository, IRolePermissionRepository rolePermissionRepository)
     : ICommandHandler<SaveRoleCommand, RolePermissionsResult>
 {
     public async ValueTask<RolePermissionsResult> Handle(SaveRoleCommand command, CancellationToken cancellationToken)
@@ -27,7 +27,7 @@ public sealed class SaveRoleCommandHandler(IRepository<Role> roleRepository, IRo
         }
         else
         {
-            if (IsBuiltIn(command.Id.Value))
+            if (RoleIds.IsSystem(command.Id.Value))
                 throw new ForbiddenOperationException("Nie można zmienić nazwy roli systemowej.");
             role = await roleRepository.FirstOrDefaultAsync(x => x.Id == command.Id, cancellationToken)
                 ?? throw new ResourceNotFoundException("Rola nie została znaleziona.");
@@ -38,5 +38,4 @@ public sealed class SaveRoleCommandHandler(IRepository<Role> roleRepository, IRo
         return await new GetRoleQueryHandler(rolePermissionRepository).Handle(new GetRoleQuery(role.Id), cancellationToken);
     }
 
-    private static bool IsBuiltIn(Guid id) => id == RoleIds.Administrator || id == RoleIds.Manager || id == RoleIds.User;
 }

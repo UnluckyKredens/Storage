@@ -14,8 +14,7 @@ export const routes: Routes = [
     path: 'main',
     canActivate: [authGuard],
     canActivateChild: [authGuard],
-    loadComponent: () =>
-      import('./core/layouts/main-layout/main-layout.component').then((m) => m.MainLayoutComponent),
+    loadComponent: () => import('./core/layouts/main-layout/main-layout.component').then((m) => m.MainLayoutComponent),
     children: [
       {
         path: '',
@@ -26,8 +25,7 @@ export const routes: Routes = [
         path: 'dashboard',
         canActivate: [permissionGuard],
         data: { permission: 'inventory.read' },
-        loadChildren: () =>
-          import('./features/dashboard/dashboard.routes').then((m) => m.dashboardRoutes),
+        loadChildren: () => import('./features/dashboard/dashboard.routes').then((m) => m.dashboardRoutes),
       },
       {
         path: 'magazine',
@@ -35,39 +33,30 @@ export const routes: Routes = [
       },
       {
         path: 'inventory',
-        loadChildren: () =>
-          import('./features/inventory/inventory.routes').then((m) => m.inventoryRoutes),
+        loadChildren: () => import('./features/inventory/inventory.routes').then((m) => m.inventoryRoutes),
       },
       {
         path: 'shipments',
         canActivate: [permissionGuard],
         data: { permission: 'shipments.read' },
-        loadChildren: () =>
-          import('./features/shipments/shipments.routes').then((m) => m.shipmentRoutes),
+        loadChildren: () => import('./features/shipments/shipments.routes').then((m) => m.shipmentRoutes),
       },
       {
         path: 'purchase-orders',
-        loadChildren: () =>
-          import('./features/purchase-orders/purchase-orders.routes').then(
-            (m) => m.purchaseOrderRoutes,
-          ),
+        loadChildren: () => import('./features/purchase-orders/purchase-orders.routes').then((m) => m.purchaseOrderRoutes),
       },
       {
         path: 'storefront',
-        loadChildren: () =>
-          import('./features/storefront/storefront.routes').then((m) => m.storefrontRoutes),
+        loadChildren: () => import('./features/storefront/storefront.routes').then((m) => m.storefrontRoutes),
       },
       {
         path: 'management',
-        loadChildren: () =>
-          import('./features/management/management.routes').then((m) => m.managementRoutes),
+        loadChildren: () => import('./features/management/management.routes').then((m) => m.managementRoutes),
       },
       {
         path: 'account',
         loadComponent: () =>
-          import('./core/auth/containers/account-settings/account-settings.component').then(
-            (m) => m.AccountSettingsComponent,
-          ),
+          import('./core/auth/containers/account-settings/account-settings.component').then((m) => m.AccountSettingsComponent),
       },
       {
         path: '**',

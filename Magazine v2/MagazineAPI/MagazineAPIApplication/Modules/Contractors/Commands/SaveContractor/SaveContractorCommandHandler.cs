@@ -5,7 +5,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Contractors;
 
-public sealed class SaveContractorCommandHandler(IRepository<Contractor> repository)
+public class SaveContractorCommandHandler(IRepository<Contractor> repository)
     : ICommandHandler<SaveContractorCommand, ContractorView>
 {
     public async ValueTask<ContractorView> Handle(SaveContractorCommand command, CancellationToken cancellationToken)

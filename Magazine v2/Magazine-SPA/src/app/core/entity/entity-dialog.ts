@@ -3,11 +3,7 @@ import { Directive, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Observable } from 'rxjs';
 import { NotificationService } from '../../shared/services/notification.service';
-
-export interface EntityDialogData<T> {
-  mode: 'details' | 'form' | 'delete';
-  row: T | null;
-}
+import { EntityDialogData } from '../../shared/models/ui/entity-dialog-data.model';
 
 @Directive()
 export abstract class EntityDialog<T> {

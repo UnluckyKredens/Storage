@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace MagazineAPInfrastructure.Persistence.Configurations;
 
-public sealed class HistoryOutboxMessageConfiguration : IEntityTypeConfiguration<HistoryOutboxMessage>
+public class HistoryOutboxMessageConfiguration : IEntityTypeConfiguration<HistoryOutboxMessage>
 {
     public void Configure(EntityTypeBuilder<HistoryOutboxMessage> builder)
     {

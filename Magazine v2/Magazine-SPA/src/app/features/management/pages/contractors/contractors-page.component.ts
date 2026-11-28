@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { EntityListPage, entityListPageImports } from '../../../../core/entity/entity-list-page';
 import { ContractorModalComponent } from '../../modals/contractor/contractor-modal.component';
-import { Contractor } from '../../../../shared/models/master-data.models';
+import { Contractor } from '../../../../shared/models/entities/contractor.model';
 import { ContractorService } from '../../services/contractor.service';
 
 @Component({

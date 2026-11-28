@@ -4,18 +4,8 @@
   <mat-dialog-content>
     <p class="muted">Zamówienie {{ data.order.number }} od {{ data.order.contractorName }}</p>
 
-    <app-form-input
-      label="Numer faktury"
-      name="invoiceNumber"
-      [(ngModel)]="invoiceNumber"
-      required
-    />
-    <app-form-input
-      label="Numer dokumentu papierowego"
-      name="paperDocumentNumber"
-      [(ngModel)]="paperDocumentNumber"
-      required
-    />
+    <app-form-input label="Numer faktury" name="invoiceNumber" [(ngModel)]="invoiceNumber" required />
+    <app-form-input label="Numer dokumentu papierowego" name="paperDocumentNumber" [(ngModel)]="paperDocumentNumber" required />
     <app-form-textarea label="Uwagi" name="notes" [(ngModel)]="notes" [rows]="3" />
 
     @if (error) {

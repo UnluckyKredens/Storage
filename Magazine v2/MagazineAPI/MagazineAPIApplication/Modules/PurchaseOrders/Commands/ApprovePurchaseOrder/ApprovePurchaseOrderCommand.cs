@@ -2,7 +2,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.PurchaseOrders;
 
-public sealed record ApprovePurchaseOrderCommand(
+public record ApprovePurchaseOrderCommand(
     Guid PurchaseOrderId,
     string InvoiceNumber,
     string PaperDocumentNumber,

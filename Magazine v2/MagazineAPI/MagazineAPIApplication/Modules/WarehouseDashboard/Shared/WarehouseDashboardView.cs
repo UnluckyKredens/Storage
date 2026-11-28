@@ -1,6 +1,6 @@
 namespace MagazineAPIApplication.Modules.WarehouseDashboard;
 
-public sealed record WarehouseDashboardView(
+public record WarehouseDashboardView(
     int ProductCount,
     int InventoryItemCount,
     decimal TotalQuantity,
@@ -13,13 +13,13 @@ public sealed record WarehouseDashboardView(
     IReadOnlyList<WarehouseDashboardAlertView> Alerts,
     IReadOnlyList<WarehouseDashboardBackorderView> Backorders);
 
-public sealed record WarehouseDashboardBackorderView(
+public record WarehouseDashboardBackorderView(
     Guid WarehouseId,
     Guid ProductId,
     string ProductName,
     decimal Quantity);
 
-public sealed record WarehouseDashboardAlertView(
+public record WarehouseDashboardAlertView(
     string Type,
     Guid WarehouseId,
     string WarehouseName,

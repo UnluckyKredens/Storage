@@ -3,13 +3,13 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.WarehouseOperations;
 
-public sealed record CompleteWarehouseOperationCommand(
+public record CompleteWarehouseOperationCommand(
     WarehouseOperationType Type,
     Guid? WarehouseId,
     string? Notes,
     IReadOnlyList<CompleteWarehouseOperationItem> Items) : ICommand<Guid>;
 
-public sealed record CompleteWarehouseOperationItem(
+public record CompleteWarehouseOperationItem(
     Guid ProductId,
     Guid? SourceLocationId,
     Guid? DestinationLocationId,

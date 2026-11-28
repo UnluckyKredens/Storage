@@ -27,23 +27,13 @@
       object-fit: contain;
     }
 
-    strong,
-    span {
+    strong {
       display: block;
       line-height: 1.2;
-    }
-
-    strong {
       color: var(--app-text);
       font-size: 18px;
       font-weight: 800;
       letter-spacing: -0.01em;
-    }
-
-    span {
-      color: var(--app-muted);
-      font-size: 12px;
-      font-weight: 600;
     }
   }
 

@@ -1,10 +1,5 @@
 <section class="management-page">
-  <app-table-navigation-component
-    title="Pulpit"
-    backLink="/main/management"
-    [showAddButton]="false"
-    [showSearch]="false"
-  />
+  <app-table-navigation-component title="Pulpit" backLink="/main/management" [showAddButton]="false" [showSearch]="false" />
 
   @if (loading()) {
     <mat-progress-bar mode="indeterminate" />
@@ -49,12 +44,7 @@
     <div class="alerts-head">
       <h2>Alerty magazynowe</h2>
       @if (canOrder && (dashboard.alerts.length > 0 || dashboard.backorders.length > 0)) {
-        <button
-          mat-flat-button
-          type="button"
-          [disabled]="opening()"
-          (click)="createReplenishmentOrder()"
-        >
+        <button mat-flat-button type="button" [disabled]="opening()" (click)="createReplenishmentOrder()">
           {{ opening() ? 'Ładowanie...' : 'Utwórz zamówienie' }}
         </button>
       }
@@ -62,9 +52,7 @@
 
     @if (dashboard.backorders.length > 0) {
       <p class="backorder-note" role="status">
-        Prośby o wysyłkę czekają na towar, którego brakuje w tym magazynie ({{
-          dashboard.backorders.length
-        }}
+        Prośby o wysyłkę czekają na towar, którego brakuje w tym magazynie ({{ dashboard.backorders.length }}
         poz.). Utwórz zamówienie, aby je uzupełnić.
       </p>
     }

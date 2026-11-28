@@ -29,15 +29,15 @@ BEGIN TRY
     USING
     (
         VALUES
-            (N'Sztuka', N'szt.'),
-            (N'Komplet', N'kpl.'),
-            (N'Opakowanie', N'op.'),
-            (N'Metr', N'm')
-    ) AS source (Name, Symbol)
+            (N'Sztuka', N'szt.', 0),
+            (N'Komplet', N'kpl.', 0),
+            (N'Opakowanie', N'op.', 0),
+            (N'Metr', N'm', 1)
+    ) AS source (Name, Symbol, AllowsFraction)
         ON target.Symbol = source.Symbol
     WHEN NOT MATCHED THEN
-        INSERT (Id, Name, Symbol)
-        VALUES (NEWID(), source.Name, source.Symbol);
+        INSERT (Id, Name, Symbol, AllowsFraction)
+        VALUES (NEWID(), source.Name, source.Symbol, source.AllowsFraction);
 
     ---------------------------------------------------------------------------
     -- Kategorie

@@ -63,8 +63,7 @@
   margin-bottom: 14px;
 }
 
-.kpi,
-.panel {
+.kpi, .panel {
   border: 1px solid var(--app-border);
   border-radius: 8px;
   background: var(--app-surface);
@@ -164,8 +163,7 @@ table {
   width: 100%;
   border-collapse: collapse;
 
-  th,
-  td {
+  th, td {
     padding: 6px 10px;
     border-bottom: 1px solid var(--app-border);
     text-align: left;

@@ -2,13 +2,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import {
-  Shipment,
-  ShipmentHistory,
-  ShipmentPageData,
-  ShipmentProduct,
-  ShipmentProductOption,
-} from '../models/shipments.models';
+import { warehouseScoped } from '../../../core/http/warehouse-scoped';
+import { Shipment, ShipmentHistory, ShipmentPageData, ShipmentProduct, ShipmentProductOption } from '../models/shipments.models';
 
 export interface ShipmentFormItem {
   barcode?: string;
@@ -36,46 +31,46 @@ export class ShipmentService {
   private readonly apiUrl = `${environment.apiUrl}/Shipments`;
 
   getAll(): Observable<Shipment[]> {
-    return this.http.get<Shipment[]>(this.apiUrl);
+    return this.http.get<Shipment[]>(this.apiUrl, warehouseScoped());
   }
 
   getReady(): Observable<Shipment[]> {
-    return this.http.get<Shipment[]>(`${this.apiUrl}/ready`);
+    return this.http.get<Shipment[]>(`${this.apiUrl}/ready`, warehouseScoped());
   }
 
   getPending(): Observable<Shipment[]> {
-    return this.http.get<Shipment[]>(`${this.apiUrl}/pending`);
+    return this.http.get<Shipment[]>(`${this.apiUrl}/pending`, warehouseScoped());
   }
 
   getById(id: string): Observable<Shipment> {
-    return this.http.get<Shipment>(`${this.apiUrl}/${id}`);
+    return this.http.get<Shipment>(`${this.apiUrl}/${id}`, warehouseScoped());
   }
 
   lookup(identifier: string): Observable<Shipment> {
     const params = new HttpParams().set('identifier', identifier);
-    return this.http.get<Shipment>(`${this.apiUrl}/lookup`, { params });
+    return this.http.get<Shipment>(`${this.apiUrl}/lookup`, { params, ...warehouseScoped() });
   }
 
   getHistory(id: string): Observable<ShipmentHistory[]> {
-    return this.http.get<ShipmentHistory[]>(`${this.apiUrl}/${id}/history`);
+    return this.http.get<ShipmentHistory[]>(`${this.apiUrl}/${id}/history`, warehouseScoped());
   }
 
   getPageData(): Observable<ShipmentPageData> {
-    return this.http.get<ShipmentPageData>(`${this.apiUrl}/page-data`);
+    return this.http.get<ShipmentPageData>(`${this.apiUrl}/page-data`, warehouseScoped());
   }
 
   getProductOptions(): Observable<ShipmentProductOption[]> {
-    return this.http.get<ShipmentProductOption[]>(`${this.apiUrl}/product-options`);
+    return this.http.get<ShipmentProductOption[]>(`${this.apiUrl}/product-options`, warehouseScoped());
   }
 
   getProductByBarcode(barcode: string): Observable<ShipmentProduct> {
     const params = new HttpParams().set('barcode', barcode);
-    return this.http.get<ShipmentProduct>(`${this.apiUrl}/product-by-barcode`, { params });
+    return this.http.get<ShipmentProduct>(`${this.apiUrl}/product-by-barcode`, { params, ...warehouseScoped() });
   }
 
   getProduct(productId: string): Observable<ShipmentProduct> {
     const params = new HttpParams().set('productId', productId);
-    return this.http.get<ShipmentProduct>(`${this.apiUrl}/product`, { params });
+    return this.http.get<ShipmentProduct>(`${this.apiUrl}/product`, { params, ...warehouseScoped() });
   }
 
   create(form: ShipmentForm): Observable<Shipment> {

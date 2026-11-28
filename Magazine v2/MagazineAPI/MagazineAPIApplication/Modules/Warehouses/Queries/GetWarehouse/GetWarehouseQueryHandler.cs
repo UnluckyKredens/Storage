@@ -6,7 +6,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Warehouses;
 
-public sealed class GetWarehouseQueryHandler(
+public class GetWarehouseQueryHandler(
     IRepository<Warehouse> repository,
     IWarehouseContext warehouseContext)
     : IQueryHandler<GetWarehouseQuery, WarehouseView>

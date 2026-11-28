@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { warehouseScoped } from '../../../core/http/warehouse-scoped';
 import { StockMovement } from '../models/inventory.models';
 
 export interface StockMovementFilters {
@@ -23,6 +24,6 @@ export class StockMovementService {
     if (filters.sourceId) params = params.set('sourceId', filters.sourceId);
     if (filters.limit) params = params.set('limit', filters.limit);
 
-    return this.http.get<StockMovement[]>(this.apiUrl, { params });
+    return this.http.get<StockMovement[]>(this.apiUrl, { params, ...warehouseScoped() });
   }
 }

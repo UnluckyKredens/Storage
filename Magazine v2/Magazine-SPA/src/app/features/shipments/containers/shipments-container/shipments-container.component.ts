@@ -3,10 +3,9 @@ import { MatBadgeModule } from '@angular/material/badge';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-import { administratorRoleId } from '../../../../core/auth/roles';
 import { AccountService } from '../../../../core/auth/services/account.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
-import { SelectOption } from '../../../../shared/models/master-data.models';
+import { SelectOption } from '../../../../shared/models/ui/select-option.model';
 import { ShipmentPageData } from '../../models/shipments.models';
 import { ShipmentModalComponent } from '../../modals/shipment/shipment-modal.component';
 import { ShipmentService } from '../../services/shipment.service';
@@ -81,19 +80,14 @@ export class ShipmentsContainerComponent implements OnInit {
     });
     this.service.getAll().subscribe({
       next: (shipments) => {
-        this.pendingCount = shipments.filter(
-          (shipment) => shipment.status === 'Oczekuje na akceptację',
-        ).length;
+        this.pendingCount = shipments.filter((shipment) => shipment.status === 'Oczekuje na akceptację').length;
       },
       error: () => this.notification.error('Nie udało się pobrać liczby oczekujących wysyłek.'),
     });
   }
 
   canSee(permission: string): boolean {
-    return (
-      this.account.user()?.roleId === administratorRoleId ||
-      this.account.permissionCodes().includes(permission)
-    );
+    return this.account.hasPermission(permission);
   }
 
   canCreate(): boolean {
@@ -162,9 +156,7 @@ export class ShipmentsContainerComponent implements OnInit {
   private refreshPendingCount(): void {
     this.service.getAll().subscribe({
       next: (shipments) => {
-        this.pendingCount = shipments.filter(
-          (shipment) => shipment.status === 'Oczekuje na akceptację',
-        ).length;
+        this.pendingCount = shipments.filter((shipment) => shipment.status === 'Oczekuje na akceptację').length;
       },
       error: () => this.notification.error('Nie udało się pobrać liczby oczekujących wysyłek.'),
     });

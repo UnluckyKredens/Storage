@@ -6,7 +6,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Shipments;
 
-public sealed class GetProductForShipmentQueryHandler(
+public class GetProductForShipmentQueryHandler(
     IRepository<Product> productRepository,
     IRepository<UnitOfMeasure> unitRepository,
     IRepository<Inventory> inventoryRepository,
@@ -37,12 +37,14 @@ public sealed class GetProductForShipmentQueryHandler(
             .Where(inventory => sourceLocationIds.Contains(inventory.LocationId))
             .Sum(inventory => inventory.AvailableQuantity);
 
+        var unit = await unitRepository.FirstOrDefaultAsync(unit => unit.Id == product.UnitOfMeasureId, cancellationToken);
         return new ShipmentProductView(
             product.Id,
             product.Name,
             product.Sku,
             product.Barcode ?? product.Sku,
             availableQuantity,
-            (await unitRepository.FirstOrDefaultAsync(unit => unit.Id == product.UnitOfMeasureId, cancellationToken))?.Symbol);
+            unit?.Symbol,
+            unit?.AllowsFraction ?? false);
     }
 }

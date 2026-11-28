@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
-import { administratorRoleId, isSystemRole } from '../../../../core/auth/roles';
 import { EntityListPage, entityListPageImports } from '../../../../core/entity/entity-list-page';
 import { RoleModalComponent } from '../../modals/role/role-modal.component';
 import { Role } from '../../models/management.models';
@@ -35,16 +34,14 @@ export class RolesPageComponent extends EntityListPage<Role> {
 
   permissionLabels(row: Role): string {
     if (row.hasAllPermissions) return 'Wszystkie';
-    return (
-      row.permissionCodes.map((code) => this.permissionNames[code] ?? code).join(', ') || 'Brak'
-    );
+    return row.permissionCodes.map((code) => this.permissionNames[code] ?? code).join(', ') || 'Brak';
   }
 
   override canEdit(row: Role): boolean {
-    return this.canManage && row.id !== administratorRoleId;
+    return this.canManage && !row.hasAllPermissions;
   }
 
   override canDelete(row: Role): boolean {
-    return this.canManage && !isSystemRole(row.id);
+    return this.canManage && !row.isSystem;
   }
 }

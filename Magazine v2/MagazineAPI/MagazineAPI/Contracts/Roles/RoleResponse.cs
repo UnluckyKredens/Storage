@@ -1,7 +1,8 @@
 namespace MagazineAPI.Contracts.Roles;
 
-public sealed record RoleResponse(
+public record RoleResponse(
     Guid Id,
     string Name,
     bool HasAllPermissions,
+    bool IsSystem,
     IReadOnlyList<string> PermissionCodes);

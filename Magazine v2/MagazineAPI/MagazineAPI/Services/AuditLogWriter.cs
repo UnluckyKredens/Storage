@@ -5,7 +5,7 @@ using MagazineAPIApplication.Common.Security;
 
 namespace MagazineAPI.Services;
 
-public sealed class AuditLogWriter(
+public class AuditLogWriter(
     IRepository<AuditLog> auditLogRepository,
     IWarehouseContext currentUser) : IAuditLogWriter
 {

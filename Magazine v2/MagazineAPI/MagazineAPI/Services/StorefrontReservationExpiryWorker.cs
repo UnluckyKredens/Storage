@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPI.Services;
 
-public sealed class StorefrontReservationExpiryWorker(IServiceScopeFactory scopes,
+public class StorefrontReservationExpiryWorker(IServiceScopeFactory scopes,
     ILogger<StorefrontReservationExpiryWorker> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -43,7 +43,6 @@ public sealed class StorefrontReservationExpiryWorker(IServiceScopeFactory scope
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                // Jedno problematyczne zamówienie nie może blokować zwalniania pozostałych.
                 logger.LogError(ex, "Nie udało się zwolnić rezerwacji zamówienia {OrderId}.", id);
             }
         }

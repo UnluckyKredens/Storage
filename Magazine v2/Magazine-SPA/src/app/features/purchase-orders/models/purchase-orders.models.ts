@@ -1,4 +1,4 @@
-import { Warehouse } from '../../../shared/models/master-data.models';
+import { Warehouse } from '../../../shared/models/entities/warehouse.model';
 
 export interface PurchaseOrderItem {
   id: string;
@@ -51,6 +51,7 @@ export interface PurchaseOrderProduct {
   barcode: string;
   purchasePrice: number;
   unitSymbol: string | null;
+  unitAllowsFraction: boolean;
 }
 
 export interface PurchaseOrderPageData {

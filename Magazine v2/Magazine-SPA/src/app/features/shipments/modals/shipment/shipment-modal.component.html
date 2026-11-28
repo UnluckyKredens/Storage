@@ -9,19 +9,9 @@
 
     <section class="shipment-route" aria-label="Trasa wysyłki">
       @if (isRequestMode) {
-        <app-form-input
-          label="Do magazynu"
-          name="destinationWarehouse"
-          [ngModel]="data.sourceWarehouseName"
-          disabled
-        />
+        <app-form-input label="Do magazynu" name="destinationWarehouse" [ngModel]="data.sourceWarehouseName" disabled />
       } @else {
-        <app-form-input
-          label="Skąd"
-          name="sourceWarehouse"
-          [ngModel]="data.sourceWarehouseName"
-          disabled
-        />
+        <app-form-input label="Skąd" name="sourceWarehouse" [ngModel]="data.sourceWarehouseName" disabled />
         <app-form-select
           label="Dokąd"
           name="destinationWarehouseId"
@@ -62,12 +52,7 @@
           [step]="quantityStep"
           required
         />
-        <button
-          mat-flat-button
-          type="button"
-          [disabled]="loadingProduct() || loadingOptions() || saving()"
-          (click)="addItem()"
-        >
+        <button mat-flat-button type="button" [disabled]="loadingProduct() || loadingOptions() || saving()" (click)="addItem()">
           <mat-icon>add</mat-icon>
           {{ loadingProduct() ? 'Sprawdzam...' : 'Dodaj pozycję' }}
         </button>
@@ -107,11 +92,7 @@
 
   <mat-dialog-actions align="end">
     <button mat-button type="button" [disabled]="saving()" mat-dialog-close>Anuluj</button>
-    <button
-      mat-flat-button
-      type="submit"
-      [disabled]="saving() || loadingProduct() || loadingOptions()"
-    >
+    <button mat-flat-button type="submit" [disabled]="saving() || loadingProduct() || loadingOptions()">
       {{ submitLabel }}
     </button>
   </mat-dialog-actions>

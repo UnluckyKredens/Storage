@@ -27,20 +27,11 @@
         <app-form-input label="Nazwa" name="name" [(ngModel)]="form.name" required />
         <app-form-input label="Adres" name="address" [(ngModel)]="form.address" />
         <app-form-input label="NIP" name="taxNumber" [(ngModel)]="form.taxNumber" />
-        <app-form-textarea
-          class="full-width"
-          label="Opis"
-          name="description"
-          [(ngModel)]="form.description"
-          [rows]="3"
-        />
+        <app-form-textarea class="full-width" label="Opis" name="description" [(ngModel)]="form.description" [rows]="3" />
         @if (isAdministrator) {
-          <app-form-checkbox
-            class="full-width"
-            label="Magazyn przeładunkowy (hub): przyjmuje zamówienia zewnętrzne i zaopatruje pozostałe magazyny"
-            name="isHub"
-            [(ngModel)]="form.isHub"
-          />
+          <mat-checkbox class="full-width" name="isHub" [(ngModel)]="form.isHub">
+            Magazyn przeładunkowy (hub): przyjmuje zamówienia zewnętrzne i zaopatruje pozostałe magazyny
+          </mat-checkbox>
         }
       </div>
     </mat-dialog-content>

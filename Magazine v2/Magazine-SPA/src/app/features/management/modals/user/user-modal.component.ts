@@ -1,18 +1,15 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialogModule } from '@angular/material/dialog';
-import { administratorRoleId } from '../../../../core/auth/roles';
 import { DialogHeaderComponent } from '../../../../shared/components/dialog-header/dialog-header.component';
-import {
-  CloseDialogActionsComponent,
-  DeleteDialogBodyComponent,
-  FormDialogActionsComponent,
-} from '../../../../shared/components/dialog-parts/dialog-parts.component';
+import { CloseDialogActionsComponent } from '../../../../shared/components/close-dialog-actions/close-dialog-actions.component';
+import { DeleteDialogBodyComponent } from '../../../../shared/components/delete-dialog-body/delete-dialog-body.component';
+import { FormDialogActionsComponent } from '../../../../shared/components/form-dialog-actions/form-dialog-actions.component';
 import { EntityDialog } from '../../../../core/entity/entity-dialog';
 import { FormInputComponent } from '../../../../shared/components/form-input/form-input.component';
 import { FormSelectComponent } from '../../../../shared/components/form-select/form-select.component';
 import { User } from '../../models/management.models';
-import { SelectOption } from '../../../../shared/models/master-data.models';
+import { SelectOption } from '../../../../shared/models/ui/select-option.model';
 import { UserService } from '../../services/user.service';
 
 @Component({
@@ -43,6 +40,7 @@ export class UserModalComponent extends EntityDialog<User> implements OnInit {
     warehouseId: this.data.row?.warehouseId ?? null,
   };
   roles: SelectOption[] = [];
+  administratorRoleIds: string[] = [];
   warehouses: SelectOption[] = [];
 
   protected readonly titles = {
@@ -62,13 +60,14 @@ export class UserModalComponent extends EntityDialog<User> implements OnInit {
       next: (options) => {
         this.roles = options.roles;
         this.warehouses = options.warehouses;
+        this.administratorRoleIds = options.administratorRoleIds;
       },
       error: () => this.notification.error('Nie udało się pobrać ról i magazynów.'),
     });
   }
 
   get warehouseRequired(): boolean {
-    return this.form.roleId !== administratorRoleId;
+    return !this.administratorRoleIds.includes(this.form.roleId);
   }
 
   roleChanged(): void {

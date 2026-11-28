@@ -1,9 +1,5 @@
 <section class="management-page">
-  <app-table-navigation-component
-    title="Zamówienia sklepu"
-    backLink="/main/management"
-    [showAddButton]="false"
-  />
+  <app-table-navigation-component title="Zamówienia sklepu" backLink="/main/management" [showAddButton]="false" />
 
   <div class="filters">
     <label>
@@ -66,14 +62,10 @@
             <span class="subtle">Przyjął: {{ row.acceptedBy }}</span>
           }
           @if (row.packedBy) {
-            <span class="subtle"
-              >Spakował: {{ row.packedBy }} ({{ row.packedOnUtc | date: 'dd.MM HH:mm' }})</span
-            >
+            <span class="subtle">Spakował: {{ row.packedBy }} ({{ row.packedOnUtc | date: 'dd.MM HH:mm' }})</span>
           }
           @if (row.shippedBy) {
-            <span class="subtle"
-              >Wysłał: {{ row.shippedBy }} ({{ row.shippedOnUtc | date: 'dd.MM HH:mm' }})</span
-            >
+            <span class="subtle">Wysłał: {{ row.shippedBy }} ({{ row.shippedOnUtc | date: 'dd.MM HH:mm' }})</span>
           }
           @if (!row.acceptedBy && !row.packedBy && !row.shippedBy) {
             <span class="subtle">—</span>

@@ -1,6 +1,6 @@
 namespace MagazineAPIApplication.Modules.Roles;
 
-public sealed record PermissionResult(
+public record PermissionResult(
     string Code,
     string Name,
     string? Description);

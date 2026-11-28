@@ -3,7 +3,7 @@ using Mediator;
 
 namespace MagazineAPIEvent.Request;
 
-public sealed record StockMovementRecordedEvent(
+public record StockMovementRecordedEvent(
     Guid WarehouseId,
     Guid LocationId,
     Guid ProductId,

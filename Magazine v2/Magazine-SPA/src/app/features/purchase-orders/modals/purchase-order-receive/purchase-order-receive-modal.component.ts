@@ -16,19 +16,9 @@ interface PurchaseOrderReceiveModalData {
 
 @Component({
   selector: 'app-purchase-order-receive-modal',
-  imports: [
-    FormsModule,
-    MatButtonModule,
-    MatCheckboxModule,
-    MatDialogModule,
-    DialogHeaderComponent,
-    FormTextareaComponent,
-  ],
+  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatDialogModule, DialogHeaderComponent, FormTextareaComponent],
   templateUrl: './purchase-order-receive-modal.component.html',
-  styleUrls: [
-    '../../../../shared/styles/management-modal.scss',
-    './purchase-order-receive-modal.component.scss',
-  ],
+  styleUrls: ['../../../../shared/styles/management-modal.scss', './purchase-order-receive-modal.component.scss'],
 })
 export class PurchaseOrderReceiveModalComponent extends NotifyingError {
   readonly data = inject<PurchaseOrderReceiveModalData>(MAT_DIALOG_DATA);
@@ -40,10 +30,7 @@ export class PurchaseOrderReceiveModalComponent extends NotifyingError {
   saving = signal(false);
 
   get allChecked(): boolean {
-    return (
-      this.data.order.items.length > 0 &&
-      this.data.order.items.every((item) => this.checkedItemIds.has(item.id))
-    );
+    return this.data.order.items.length > 0 && this.data.order.items.every((item) => this.checkedItemIds.has(item.id));
   }
 
   toggleItem(itemId: string, checked: boolean): void {
