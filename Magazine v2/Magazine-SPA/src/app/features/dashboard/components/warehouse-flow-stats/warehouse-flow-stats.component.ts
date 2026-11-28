@@ -16,12 +16,12 @@ import {
   ApexYAxis,
   ChartComponent,
 } from 'ng-apexcharts';
-import { finalize } from 'rxjs';
 import { integerTickAmount } from '../../chart-axis';
 import { AccountService } from '../../../../core/auth/services/account.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
-import { WarehouseFlowStats } from '../../models/dashboard.models';
+import { WarehouseFlowStats } from '../../../../shared/models/responses/warehouse-flow-stats.response';
 import { WarehouseDashboardService } from '../../services/warehouse-dashboard.service';
+import { ViewState } from '../../../../shared/models/state/view-state.model';
 
 @Component({
   selector: 'app-warehouse-flow-stats',
@@ -37,8 +37,7 @@ export class WarehouseFlowStatsComponent {
   readonly periods = [7, 30, 90];
   readonly days = signal(30);
   readonly stats = signal<WarehouseFlowStats | null>(null);
-  readonly loading = signal(false);
-  readonly error = signal('');
+  readonly state = signal<ViewState>({ status: 'idle', message: '' });
   readonly showTable = signal(false);
 
   readonly hasMovements = computed(() => (this.stats()?.movementCount ?? 0) > 0);
@@ -201,18 +200,16 @@ export class WarehouseFlowStatsComponent {
   }
 
   private load(days: number): void {
-    this.loading.set(true);
-    this.error.set('');
-    this.service
-      .getFlow(days)
-      .pipe(finalize(() => this.loading.set(false)))
-      .subscribe({
-        next: (stats) => this.stats.set(stats),
-        error: (error: HttpErrorResponse) => {
-          const message = error.error?.message ?? 'Nie udało się pobrać statystyk przepływu.';
-          this.error.set(message);
-          this.notification.error(message);
-        },
-      });
+    this.state.set({ status: 'loading', message: '' });
+    this.service.getFlow(days).subscribe({
+      next: (stats) => {
+        this.stats.set(stats);
+        this.state.set({ status: 'idle', message: '' });
+      },
+      error: (error: HttpErrorResponse) => {
+        this.state.set({ status: 'error', message: error.error?.message ?? 'Nie udało się pobrać statystyk przepływu.' });
+        this.notification.error(this.state().message);
+      },
+    });
   }
 }

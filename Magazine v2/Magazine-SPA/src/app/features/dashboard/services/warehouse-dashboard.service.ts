@@ -3,7 +3,9 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { warehouseScoped } from '../../../core/http/warehouse-scoped';
-import { ProductSalesStats, WarehouseDashboard, WarehouseFlowStats } from '../models/dashboard.models';
+import { ProductSalesStats } from '../../../shared/models/responses/product-sales-stats.response';
+import { WarehouseDashboard } from '../../../shared/models/responses/warehouse-dashboard.response';
+import { WarehouseFlowStats } from '../../../shared/models/responses/warehouse-flow-stats.response';
 
 @Injectable({ providedIn: 'root' })
 export class WarehouseDashboardService {

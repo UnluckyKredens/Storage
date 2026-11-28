@@ -1,7 +1,7 @@
 <section class="management-page">
   <app-table-navigation-component title="Pulpit" backLink="/main/management" [showAddButton]="false" [showSearch]="false" />
 
-  @if (loading()) {
+  @if (state().status === 'loading') {
     <mat-progress-bar mode="indeterminate" />
   }
 
