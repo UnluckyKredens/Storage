@@ -6,17 +6,18 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
-import { forkJoin } from 'rxjs';
+import { switchMap } from 'rxjs';
 import { AccountService } from '../../../../core/auth/services/account.service';
 import { TableNavigationComponent } from '../../../../shared/components/table-navigation-component/table-navigation-component.component';
 import { NotificationService } from '../../../../shared/services/notification.service';
-import { StorefrontOrderHistory } from '../../models/storefront.models';
+import { StorefrontOrderHistory } from '../../../../shared/models/entities/storefront-order-history.model';
 import { StorefrontPackingService } from '../../services/storefront-packing.service';
-import { StorefrontOrderDetailsModalComponent } from './storefront-order-details-modal.component';
-import { StorefrontOrderShipModalComponent } from './storefront-order-ship-modal.component';
+import { StorefrontOrderDetailsModalComponent } from '../../modals/storefront-order-details/storefront-order-details-modal.component';
+import { StorefrontOrderShipModalComponent } from '../../modals/storefront-order-ship/storefront-order-ship-modal.component';
 import { salesDocument } from './print-sales-document';
 import { PrintService } from '../../../../shared/services/print.service';
 import { onWarehouseChange } from '../../../../core/auth/on-warehouse-change';
+import { ViewState } from '../../../../shared/models/state/view-state.model';
 
 @Component({
   selector: 'app-storefront-orders-page',
@@ -43,7 +44,7 @@ export class StorefrontOrdersPageComponent implements OnInit {
   readonly periods = [30, 90, 365];
 
   readonly orders = signal<StorefrontOrderHistory[]>([]);
-  readonly loading = signal(false);
+  readonly state = signal<ViewState>({ status: 'idle', message: '' });
   status: number | null = null;
   days = 90;
   private initialized = false;
@@ -55,18 +56,21 @@ export class StorefrontOrdersPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loading.set(true);
-    forkJoin([this.account.load(), this.account.loadPermissions()]).subscribe({
-      next: () => {
-        this.initialized = true;
-        this.load();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.initialized = true;
-        this.loading.set(false);
-        this.notification.error(error.error?.message ?? 'Nie udało się pobrać danych konta.');
-      },
-    });
+    this.state.set({ status: 'loading', message: '' });
+    this.account
+      .load()
+      .pipe(switchMap(() => this.account.loadPermissions()))
+      .subscribe({
+        next: () => {
+          this.initialized = true;
+          this.load();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.initialized = true;
+          this.state.set({ status: 'error', message: error.error?.message ?? 'Nie udało się pobrać danych konta.' });
+          this.notification.error(this.state().message);
+        },
+      });
   }
 
   get canShip(): boolean {
@@ -74,15 +78,15 @@ export class StorefrontOrdersPageComponent implements OnInit {
   }
 
   load(): void {
-    this.loading.set(true);
+    this.state.set({ status: 'loading', message: '' });
     this.service.getHistory(this.status, this.days).subscribe({
       next: (orders) => {
         this.orders.set(orders);
-        this.loading.set(false);
+        this.state.set({ status: 'idle', message: '' });
       },
       error: (error: HttpErrorResponse) => {
-        this.loading.set(false);
-        this.notification.error(error.error?.message ?? 'Nie udało się pobrać zamówień sklepu.');
+        this.state.set({ status: 'error', message: error.error?.message ?? 'Nie udało się pobrać zamówień sklepu.' });
+        this.notification.error(this.state().message);
       },
     });
   }

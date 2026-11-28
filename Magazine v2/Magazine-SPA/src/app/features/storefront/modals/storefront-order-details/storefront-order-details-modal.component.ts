@@ -3,8 +3,8 @@ import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { DialogHeaderComponent } from '../../../../shared/components/dialog-header/dialog-header.component';
-import { StorefrontOrderHistory } from '../../models/storefront.models';
-import { salesDocument } from './print-sales-document';
+import { StorefrontOrderModalData } from '../../../../shared/models/ui/storefront-order-modal-data.model';
+import { salesDocument } from '../../pages/storefront-orders/print-sales-document';
 import { PrintService } from '../../../../shared/services/print.service';
 
 @Component({
@@ -14,7 +14,7 @@ import { PrintService } from '../../../../shared/services/print.service';
   styleUrl: './storefront-order-details-modal.component.scss',
 })
 export class StorefrontOrderDetailsModalComponent {
-  readonly data = inject<{ order: StorefrontOrderHistory }>(MAT_DIALOG_DATA);
+  readonly data = inject<StorefrontOrderModalData>(MAT_DIALOG_DATA);
   private readonly printService = inject(PrintService);
 
   print(): void {

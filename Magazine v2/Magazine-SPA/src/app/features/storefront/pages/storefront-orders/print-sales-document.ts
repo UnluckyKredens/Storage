@@ -1,6 +1,6 @@
 import { formatPrintDate, formatPrintDateTime, formatPrintMoney, taxLine } from '../../../../shared/utils/print-format';
 import { PrintDocument } from '../../../../shared/models/print/print-document.model';
-import { StorefrontOrderHistory } from '../../models/storefront.models';
+import { StorefrontOrderHistory } from '../../../../shared/models/entities/storefront-order-history.model';
 
 export function salesDocument(order: StorefrontOrderHistory): PrintDocument {
   return {
