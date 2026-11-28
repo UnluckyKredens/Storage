@@ -20,7 +20,14 @@ export const routes: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        redirectTo: 'account',
+        redirectTo: 'dashboard',
+      },
+      {
+        path: 'dashboard',
+        canActivate: [permissionGuard],
+        data: { permission: 'inventory.read' },
+        loadChildren: () =>
+          import('./features/dashboard/dashboard.routes').then((m) => m.dashboardRoutes),
       },
       {
         path: 'magazine',
@@ -64,17 +71,17 @@ export const routes: Routes = [
       },
       {
         path: '**',
-        redirectTo: 'account',
+        redirectTo: 'dashboard',
       },
     ],
   },
   {
     path: '',
-    redirectTo: 'main/account',
+    redirectTo: 'main/dashboard',
     pathMatch: 'full',
   },
   {
     path: '**',
-    redirectTo: 'main/account',
+    redirectTo: 'main/dashboard',
   },
 ];
