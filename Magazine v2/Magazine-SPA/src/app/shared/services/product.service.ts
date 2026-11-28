@@ -6,22 +6,8 @@ import { ProductFormOptions } from '../models/responses/product-form-options.res
 import { Category } from '../models/entities/category.model';
 import { Product } from '../models/entities/product.model';
 import { ProductPage } from '../models/responses/product-page.response';
+import { ProductForm } from '../models/requests/product-form.request';
 import { UnitOfMeasure } from '../models/entities/unit-of-measure.model';
-
-export interface ProductForm {
-  name: string;
-  sku: string;
-  barcode: string;
-  categoryId: string;
-  unitOfMeasureId: string;
-  purchasePrice: number;
-  salePrice: number;
-  minimumQuantity: number;
-  optimumQuantity: number | null;
-  description: string;
-  imageUrl: string;
-  isActive: boolean;
-}
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
