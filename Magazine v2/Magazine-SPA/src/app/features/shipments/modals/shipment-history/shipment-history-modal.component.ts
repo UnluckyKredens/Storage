@@ -3,12 +3,7 @@ import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { DialogHeaderComponent } from '../../../../shared/components/dialog-header/dialog-header.component';
-import { Shipment, ShipmentHistory } from '../../models/shipments.models';
-
-interface ShipmentHistoryModalData {
-  shipment: Shipment;
-  history: ShipmentHistory[];
-}
+import { ShipmentHistoryModalData } from '../../../../shared/models/ui/shipment-history-modal-data.model';
 
 @Component({
   selector: 'app-shipment-history-modal',

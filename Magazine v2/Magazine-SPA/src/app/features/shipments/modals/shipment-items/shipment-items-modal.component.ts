@@ -2,11 +2,7 @@ import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { DialogHeaderComponent } from '../../../../shared/components/dialog-header/dialog-header.component';
-import { Shipment } from '../../models/shipments.models';
-
-interface ShipmentItemsModalData {
-  shipment: Shipment;
-}
+import { ShipmentItemsModalData } from '../../../../shared/models/ui/shipment-items-modal-data.model';
 
 @Component({
   selector: 'app-shipment-items-modal',

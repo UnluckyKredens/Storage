@@ -6,7 +6,7 @@ import { RouterLink } from '@angular/router';
 import { AccountService } from '../../../../core/auth/services/account.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
 import { SelectOption } from '../../../../shared/models/ui/select-option.model';
-import { ShipmentPageData } from '../../models/shipments.models';
+import { ShipmentPageData } from '../../../../shared/models/responses/shipment-page-data.response';
 import { ShipmentModalComponent } from '../../modals/shipment/shipment-modal.component';
 import { ShipmentService } from '../../services/shipment.service';
 import { onWarehouseChange } from '../../../../core/auth/on-warehouse-change';

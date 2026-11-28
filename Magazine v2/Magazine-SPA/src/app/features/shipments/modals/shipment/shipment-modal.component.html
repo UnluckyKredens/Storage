@@ -2,7 +2,7 @@
 
 <form #shipmentForm="ngForm" (ngSubmit)="save()">
   <mat-dialog-content>
-    @if (loadingOptions()) {
+    @if (state().status === 'loading') {
       <mat-progress-bar mode="indeterminate" />
       <p class="loading-note">Ładowanie produktów...</p>
     }
@@ -38,7 +38,7 @@
           name="selectedProductId"
           [(ngModel)]="selectedProductId"
           [options]="productOptions"
-          [disabled]="hasBarcode || loadingOptions()"
+          [disabled]="hasBarcode || state().status === 'loading'"
           (ngModelChange)="productChanged($event)"
         />
       </div>
@@ -52,15 +52,20 @@
           [step]="quantityStep"
           required
         />
-        <button mat-flat-button type="button" [disabled]="loadingProduct() || loadingOptions() || saving()" (click)="addItem()">
+        <button
+          mat-flat-button
+          type="button"
+          [disabled]="loadingProduct() || state().status === 'loading' || state().status === 'saving'"
+          (click)="addItem()"
+        >
           <mat-icon>add</mat-icon>
           {{ loadingProduct() ? 'Sprawdzam...' : 'Dodaj pozycję' }}
         </button>
       </div>
     </section>
 
-    @if (error) {
-      <p class="modal-error">{{ error }}</p>
+    @if (state().status === 'error') {
+      <p class="modal-error">{{ state().message }}</p>
     }
 
     <section class="shipment-items" aria-label="Pozycje wysyłki">
@@ -91,8 +96,8 @@
   </mat-dialog-content>
 
   <mat-dialog-actions align="end">
-    <button mat-button type="button" [disabled]="saving()" mat-dialog-close>Anuluj</button>
-    <button mat-flat-button type="submit" [disabled]="saving() || loadingProduct() || loadingOptions()">
+    <button mat-button type="button" [disabled]="state().status === 'saving'" mat-dialog-close>Anuluj</button>
+    <button mat-flat-button type="submit" [disabled]="state().status === 'saving' || loadingProduct() || state().status === 'loading'">
       {{ submitLabel }}
     </button>
   </mat-dialog-actions>
