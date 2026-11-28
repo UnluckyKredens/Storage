@@ -23,6 +23,15 @@ export const routes: Routes = [
         redirectTo: 'account',
       },
       {
+        path: 'magazine',
+        redirectTo: 'inventory',
+      },
+      {
+        path: 'inventory',
+        loadChildren: () =>
+          import('./features/inventory/inventory.routes').then((m) => m.inventoryRoutes),
+      },
+      {
         path: 'management',
         loadChildren: () =>
           import('./features/management/management.routes').then((m) => m.managementRoutes),
