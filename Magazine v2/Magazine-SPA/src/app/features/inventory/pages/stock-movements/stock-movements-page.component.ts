@@ -7,9 +7,10 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { TableNavigationComponent } from '../../../../shared/components/table-navigation-component/table-navigation-component.component';
 import { AccountService } from '../../../../core/auth/services/account.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
-import { StockMovement } from '../../models/inventory.models';
+import { StockMovement } from '../../../../shared/models/entities/stock-movement.model';
 import { StockMovementService } from '../../services/stock-movement.service';
 import { onWarehouseChange } from '../../../../core/auth/on-warehouse-change';
+import { ViewState } from '../../../../shared/models/state/view-state.model';
 
 @Component({
   selector: 'app-stock-movements-page',
@@ -46,7 +47,7 @@ export class StockMovementsPageComponent implements OnInit, AfterViewInit {
     'notes',
   ];
   readonly dataSource = new MatTableDataSource<StockMovement>([]);
-  loading = false;
+  state: ViewState = { status: 'idle', message: '' };
   searchValue = '';
 
   ngOnInit(): void {
@@ -60,11 +61,11 @@ export class StockMovementsPageComponent implements OnInit, AfterViewInit {
   }
 
   load(): void {
-    this.loading = true;
+    this.state = { status: 'loading', message: '' };
     this.service.getAll({ limit: 1000 }).subscribe({
       next: (rows) => {
         this.dataSource.data = rows;
-        this.loading = false;
+        this.state = { status: 'idle', message: '' };
       },
       error: (error: HttpErrorResponse) => this.showError(error),
     });
@@ -96,7 +97,7 @@ export class StockMovementsPageComponent implements OnInit, AfterViewInit {
   }
 
   private showError(error: HttpErrorResponse): void {
-    this.notification.error(error.error?.message ?? 'Nie udało się pobrać ruchów magazynowych.');
-    this.loading = false;
+    this.state = { status: 'error', message: error.error?.message ?? 'Nie udało się pobrać ruchów magazynowych.' };
+    this.notification.error(this.state.message);
   }
 }
