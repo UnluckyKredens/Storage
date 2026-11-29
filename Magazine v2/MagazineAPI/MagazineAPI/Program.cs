@@ -182,6 +182,7 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
     var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
     context.Response.StatusCode = exception switch
     {
+        UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
         ResourceNotFoundException => StatusCodes.Status404NotFound,
         ResourceConflictException => StatusCodes.Status409Conflict,
         CommandValidationException => StatusCodes.Status400BadRequest,
