@@ -1,0 +1,81 @@
+using System.Reflection;
+using MagazineAPIApplication.Common.Interfaces;
+using MagazineAPIApplication.Modules.Authentication;
+using MagazineAPIApplication.Modules.Permissions;
+using MagazineAPIApplication.Modules.Users;
+using Mediator;
+
+namespace MagazineAPI.Services;
+
+public class AuditBehavior<TMessage, TResponse>(IAuditLogWriter auditLogWriter)
+    : IPipelineBehavior<TMessage, TResponse> where TMessage : IMessage
+{
+    private record Rule(
+        string Entity, string? FixedAction, string Description, string IdProperty = "Id", bool ActorIsEntity = false);
+
+    private static readonly Dictionary<string, Rule> Rules = new()
+    {
+        [typeof(CreateUserCommand).Name] = new("User", "Create", "użytkownika"),
+        [typeof(UpdateUserCommand).Name] = new("User", "Update", "użytkownika", "UserId"),
+        [typeof(DeleteUserCommand).Name] = new("User", "Delete", "użytkownika", "UserId"),
+        [typeof(UpdateOwnAccountCommand).Name] = new("User", "Update", "własne konto", "UserId", ActorIsEntity: true),
+        [typeof(SavePermissionCommand).Name] = new("Permission", null, "uprawnienie"),
+        [typeof(DeletePermissionCommand).Name] = new("Permission", "Delete", "uprawnienie"),
+        [typeof(LoginUserCommand).Name] = new("Auth", "Login", "logowanie", ActorIsEntity: true)
+    };
+
+    public static IReadOnlyCollection<string> AuditedCommandNames => Rules.Keys;
+
+    private static readonly string[] ResponseIdProperties = ["Id", "ProductId", "UserId"];
+    private static readonly string[] LabelProperties = ["Name", "Login", "Code", "LocationCode", "Symbol", "Sku"];
+
+    public async ValueTask<TResponse> Handle(
+        TMessage message, MessageHandlerDelegate<TMessage, TResponse> next, CancellationToken cancellationToken)
+    {
+        var response = await next(message, cancellationToken);
+        if (!Rules.TryGetValue(message.GetType().Name, out var rule)) return response;
+
+        var commandId = ReadId(message, rule.IdProperty);
+        var action = rule.FixedAction ?? (commandId is null ? "Create" : "Update");
+        var entityId = commandId ?? ReadId(response);
+        var label = ReadLabel(message);
+        var summary = rule.Entity == "Auth"
+            ? $"Zalogowano użytkownika {label}."
+            : $"{ActionVerb(action)} {rule.Description}{(label is null ? string.Empty : $" „{label}”")}.";
+
+        var actorId = rule.ActorIsEntity ? entityId : null;
+        await auditLogWriter.RecordAsync(
+            new AuditLogRecord(action, rule.Entity, entityId?.ToString(), summary, UserId: actorId), cancellationToken);
+        return response;
+    }
+
+    private static string ActionVerb(string action) => action switch
+    {
+        "Create" => "Utworzono",
+        "Delete" => "Usunięto",
+        "UpdatePermissions" => "Zmieniono",
+        _ => "Zaktualizowano"
+    };
+
+    private static Guid? ReadId(object? source, string? property = null)
+    {
+        if (source is Guid direct) return direct == Guid.Empty ? null : direct;
+        if (source is null) return null;
+        foreach (var name in property is null ? ResponseIdProperties : [property])
+        {
+            var value = source.GetType().GetProperty(name, BindingFlags.Instance | BindingFlags.Public)?.GetValue(source);
+            if (value is Guid id && id != Guid.Empty) return id;
+        }
+        return null;
+    }
+
+    private static string? ReadLabel(object source)
+    {
+        foreach (var name in LabelProperties)
+        {
+            var value = source.GetType().GetProperty(name, BindingFlags.Instance | BindingFlags.Public)?.GetValue(source) as string;
+            if (!string.IsNullOrWhiteSpace(value)) return value.Trim();
+        }
+        return null;
+    }
+}

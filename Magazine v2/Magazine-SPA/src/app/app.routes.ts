@@ -1,0 +1,44 @@
+import { Routes } from '@angular/router';
+import { authGuard } from './core/auth/guards/auth.guard';
+import { permissionGuard } from './core/auth/guards/permission.guard';
+
+export const routes: Routes = [
+  {
+    path: 'auth',
+    loadComponent: () =>
+      import('./core/auth/containers/login-container-component/login-container-component.component').then(
+        (m) => m.LoginContainerComponentComponent,
+      ),
+  },
+  {
+    path: 'main',
+    canActivate: [authGuard],
+    canActivateChild: [authGuard],
+    loadComponent: () => import('./core/layouts/main-layout/main-layout.component').then((m) => m.MainLayoutComponent),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'account',
+      },
+      {
+        path: 'account',
+        loadComponent: () =>
+          import('./core/auth/containers/account-settings/account-settings.component').then((m) => m.AccountSettingsComponent),
+      },
+      {
+        path: '**',
+        redirectTo: 'account',
+      },
+    ],
+  },
+  {
+    path: '',
+    redirectTo: 'main/account',
+    pathMatch: 'full',
+  },
+  {
+    path: '**',
+    redirectTo: 'main/account',
+  },
+];

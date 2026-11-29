@@ -1,0 +1,14 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace MagazineAPI.Contracts.Authentication;
+
+public class LoginRequest
+{
+    [Required]
+    [MaxLength(255)]
+    public string Login { get; init; } = string.Empty;
+
+    [Required]
+    [MaxLength(128)]
+    public string Password { get; init; } = string.Empty;
+}
