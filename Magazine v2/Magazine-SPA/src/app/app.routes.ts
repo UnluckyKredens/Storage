@@ -22,6 +22,10 @@ export const routes: Routes = [
         redirectTo: 'account',
       },
       {
+        path: 'management',
+        loadChildren: () => import('./features/management/management.routes').then((m) => m.managementRoutes),
+      },
+      {
         path: 'account',
         loadComponent: () =>
           import('./core/auth/containers/account-settings/account-settings.component').then((m) => m.AccountSettingsComponent),
