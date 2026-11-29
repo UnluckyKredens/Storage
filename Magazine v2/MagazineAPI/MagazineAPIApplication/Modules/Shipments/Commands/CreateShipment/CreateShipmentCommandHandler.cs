@@ -48,14 +48,14 @@ public class CreateShipmentCommandHandler(
         if (!warehouseContext.CanAccess(sourceWarehouse.Id))
             throw new ForbiddenOperationException("Brak dostępu do magazynu źródłowego.");
 
-        var requestedItems = new List<ResolvedShipmentItem>();
+        var requestedItems = new List<RequestedShipmentItem>();
         foreach (var item in command.Items)
         {
-            var product = await ResolveProductAsync(item, cancellationToken);
+            var product = await ShipmentHelper.ResolveProductAsync(productRepository, item, cancellationToken);
             QuantityRules.Ensure(item.Quantity, (await unitRepository.FirstOrDefaultAsync(unit => unit.Id == product.UnitOfMeasureId, cancellationToken))?.AllowsFraction ?? false);
-            requestedItems.Add(new ResolvedShipmentItem(
+            requestedItems.Add(new RequestedShipmentItem(
                 product,
-                ResolveShipmentBarcode(product, item.Barcode),
+                ShipmentHelper.ResolveShipmentBarcode(product, item.Barcode),
                 item.Quantity));
         }
 
@@ -116,42 +116,4 @@ public class CreateShipmentCommandHandler(
 
         return shipment.Id;
     }
-
-    private async Task<Product> ResolveProductAsync(
-        CreateShipmentItem item,
-        CancellationToken cancellationToken)
-    {
-        if (!string.IsNullOrWhiteSpace(item.Barcode) &&
-            item.ProductId is { } selectedProductId &&
-            selectedProductId != Guid.Empty)
-            throw new CommandValidationException("Podaj kod kreskowy albo wybierz produkt, nie oba naraz.");
-
-        if (item.ProductId is { } productId && productId != Guid.Empty)
-        {
-            return await productRepository.FirstOrDefaultAsync(
-                candidate => candidate.Id == productId && candidate.IsActive,
-                cancellationToken)
-                ?? throw new CommandValidationException("Nie znaleziono aktywnego produktu.");
-        }
-
-        var barcode = NormalizeBarcode(item.Barcode);
-        if (string.IsNullOrWhiteSpace(barcode))
-            throw new CommandValidationException("Podaj kod kreskowy albo wybierz produkt.");
-
-        return await productRepository.FirstOrDefaultAsync(
-            candidate => candidate.Barcode == barcode && candidate.IsActive,
-            cancellationToken)
-            ?? throw new CommandValidationException($"Nie znaleziono aktywnego produktu dla kodu {barcode}.");
-    }
-
-    private static string ResolveShipmentBarcode(Product product, string? barcode)
-    {
-        if (!string.IsNullOrWhiteSpace(product.Barcode)) return product.Barcode;
-        if (!string.IsNullOrWhiteSpace(barcode)) return barcode.Trim();
-        return product.Sku;
-    }
-
-    private static string NormalizeBarcode(string? barcode) => barcode?.Trim() ?? string.Empty;
-
-    private record ResolvedShipmentItem(Product Product, string Barcode, decimal Quantity);
 }
