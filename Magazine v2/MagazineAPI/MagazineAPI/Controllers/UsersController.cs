@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using MagazineAPI.Authorization;
 using MagazineAPI.Contracts.Users;
-using MagazineAPIApplication.Common.Exceptions;
 using MagazineAPIApplication.Modules.Users;
 using MagazineAPIApplication.Modules.Warehouses;
 using MagazineAPIApplication.Modules.Roles;
@@ -55,64 +54,30 @@ public class UsersController(ISender sender) : ControllerBase
         [FromBody] UpdateUserRequest request,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            var result = await sender.Send(
-                new UpdateUserCommand(
-                    id,
-                    request.Login,
-                    request.FirstName,
-                    request.LastName,
-                    request.Email,
-                    request.Password,
-                    request.RoleId,
-                    request.WarehouseId,
-                    GetCurrentUserId()),
-                cancellationToken);
+        var result = await sender.Send(
+            new UpdateUserCommand(
+                id,
+                request.Login,
+                request.FirstName,
+                request.LastName,
+                request.Email,
+                request.Password,
+                request.RoleId,
+                request.WarehouseId,
+                GetCurrentUserId()),
+            cancellationToken);
 
-            return Ok(result);
-        }
-        catch (ResourceNotFoundException exception)
-        {
-            return NotFound(new { message = exception.Message });
-        }
-        catch (ResourceConflictException exception)
-        {
-            return Conflict(new { message = exception.Message });
-        }
-        catch (CommandValidationException exception)
-        {
-            return BadRequest(new { message = exception.Message });
-        }
-        catch (ForbiddenOperationException exception)
-        {
-            return StatusCode(StatusCodes.Status403Forbidden, new { message = exception.Message });
-        }
+        return Ok(result);
     }
 
     [HttpDelete("{id:guid}")]
     [HasPermission(PermissionCodes.UsersManage)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
-        try
-        {
-            await sender.Send(
-                new DeleteUserCommand(id, GetCurrentUserId()),
-                cancellationToken);
-            return NoContent();
-        }
-        catch (ResourceNotFoundException exception)
-        {
-            return NotFound(new { message = exception.Message });
-        }
-        catch (CommandValidationException exception)
-        {
-            return BadRequest(new { message = exception.Message });
-        }
-        catch (ForbiddenOperationException exception)
-        {
-            return StatusCode(StatusCodes.Status403Forbidden, new { message = exception.Message });
-        }
+        await sender.Send(
+            new DeleteUserCommand(id, GetCurrentUserId()),
+            cancellationToken);
+        return NoContent();
     }
 
     private Guid GetCurrentUserId()
