@@ -1,6 +1,5 @@
 using MagazineAPI.Authorization;
 using MagazineAPI.Contracts.Roles;
-using MagazineAPIApplication.Common.Exceptions;
 using MagazineAPIApplication.Modules.Roles;
 using MagazineAPIDomain.Authorization;
 using Mediator;
@@ -66,22 +65,11 @@ public class RolesController(ISender sender) : ControllerBase
         [FromBody] UpdateRolePermissionsRequest request,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            var role = await sender.Send(
-                new UpdateRolePermissionsCommand(roleId, request.PermissionCodes),
-                cancellationToken);
+        var role = await sender.Send(
+            new UpdateRolePermissionsCommand(roleId, request.PermissionCodes),
+            cancellationToken);
 
-            return Ok(ToResponse(role));
-        }
-        catch (ResourceNotFoundException exception)
-        {
-            return NotFound(new { message = exception.Message });
-        }
-        catch (CommandValidationException exception)
-        {
-            return BadRequest(new { message = exception.Message });
-        }
+        return Ok(ToResponse(role));
     }
 
     private static RoleResponse ToResponse(RolePermissionsResult role)
