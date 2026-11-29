@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using MagazineAPI.Contracts.Authentication;
-using MagazineAPIApplication.Common.Exceptions;
 using MagazineAPIApplication.Modules.Authentication;
 using MagazineAPIApplication.Modules.Permissions;
 using MagazineAPIApplication.Modules.Users;
@@ -22,24 +21,11 @@ public class AuthController(ISender sender) : ControllerBase
         [FromBody] LoginRequest request,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            var result = await sender.Send(
-                new LoginUserCommand(request.Login, request.Password),
-                cancellationToken);
+        var result = await sender.Send(
+            new LoginUserCommand(request.Login, request.Password),
+            cancellationToken);
 
-            return Ok(new AuthResponse(result.Token));
-        }
-        catch (UnauthorizedAccessException exception)
-        {
-            return Unauthorized(new { message = exception.Message });
-        }
-        catch (ResourceNotFoundException exception)
-        {
-            return Problem(
-                statusCode: StatusCodes.Status500InternalServerError,
-                title: exception.Message);
-        }
+        return Ok(new AuthResponse(result.Token));
     }
 
     [Authorize]
