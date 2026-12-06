@@ -1,0 +1,31 @@
+dl {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 8px 16px;
+  margin: 0 0 16px;
+}
+
+dt {
+  color: var(--app-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+dd {
+  margin: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 8px 6px;
+  border-top: 1px solid var(--app-border);
+  text-align: left;
+}
+
+.total {
+  text-align: right;
+}

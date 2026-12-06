@@ -72,6 +72,8 @@ builder.Services.AddMediator(opt =>
 builder.Services.AddScoped(typeof(IPipelineBehavior<,>), typeof(CommandTransactionBehavior<,>));
 builder.Services.AddScoped(typeof(IPipelineBehavior<,>), typeof(AuditBehavior<,>));
 builder.Services.AddHostedService<HistoryOutboxProcessor>();
+builder.Services.AddHostedService<StorefrontReservationExpiryWorker>();
+builder.Services.AddScoped<StorefrontOrderService>();
 
 builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy => policy.AllowAnyOrigin().AllowAnyHeader().WithMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")));
