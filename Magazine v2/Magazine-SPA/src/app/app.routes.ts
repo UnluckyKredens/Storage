@@ -30,6 +30,12 @@ export const routes: Routes = [
         loadChildren: () => import('./features/inventory/inventory.routes').then((m) => m.inventoryRoutes),
       },
       {
+        path: 'shipments',
+        canActivate: [permissionGuard],
+        data: { permission: 'shipments.read' },
+        loadChildren: () => import('./features/shipments/shipments.routes').then((m) => m.shipmentRoutes),
+      },
+      {
         path: 'purchase-orders',
         loadChildren: () => import('./features/purchase-orders/purchase-orders.routes').then((m) => m.purchaseOrderRoutes),
       },

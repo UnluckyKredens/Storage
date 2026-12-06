@@ -165,6 +165,7 @@ builder.Services.AddScoped<IWarehouseContext, HttpWarehouseContext>();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddScoped<IAuditLogWriter, AuditLogWriter>();
 builder.Services.AddScoped<IDocumentNumberGenerator, DocumentNumberGenerator>();
+builder.Services.AddScoped<IShipmentReservationService, ShipmentReservationService>();
 
 var app = builder.Build();
 
