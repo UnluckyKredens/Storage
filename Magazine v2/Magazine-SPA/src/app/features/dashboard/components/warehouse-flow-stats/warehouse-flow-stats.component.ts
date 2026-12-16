@@ -198,7 +198,6 @@ export class WarehouseFlowStatsComponent {
   };
 
   constructor() {
-    // Ładuje dane przy starcie oraz przy zmianie okresu lub magazynu (efekt śledzi oba sygnały).
     effect(() => {
       const days = this.days();
       this.account.activeWarehouseId();

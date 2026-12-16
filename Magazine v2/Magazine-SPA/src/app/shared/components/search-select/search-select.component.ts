@@ -97,7 +97,6 @@ export class SearchSelectComponent implements ControlValueAccessor, Validator, O
     this.onValidatorChange = fn;
   }
 
-  /** Ponownie waliduje pole, gdy po ustawieniu wartości zmienią się np. `required`, `min` lub `disabled`. */
   ngOnChanges(): void {
     this.onValidatorChange();
   }

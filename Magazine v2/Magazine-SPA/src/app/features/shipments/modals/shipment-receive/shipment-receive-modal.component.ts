@@ -106,7 +106,7 @@ export class ShipmentReceiveModalComponent extends NotifyingError implements OnI
       return;
     }
     if (!this.allChecked) {
-      this.error = 'Potwierdź wszystkie pozycje z checklisty.';
+      this.error = 'Potwierdź wszystkie pozycje z listy kontrolnej.';
       return;
     }
 

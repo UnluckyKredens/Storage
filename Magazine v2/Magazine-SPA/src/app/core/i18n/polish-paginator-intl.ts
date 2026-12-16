@@ -13,6 +13,6 @@ export class PolishPaginatorIntl extends MatPaginatorIntl {
     if (length === 0 || pageSize === 0) return `0 z ${length}`;
     const start = page * pageSize;
     const end = Math.min(start + pageSize, length);
-    return `${start + 1} – ${end} z ${length}`;
+    return `${start + 1} - ${end} z ${length}`;
   };
 }

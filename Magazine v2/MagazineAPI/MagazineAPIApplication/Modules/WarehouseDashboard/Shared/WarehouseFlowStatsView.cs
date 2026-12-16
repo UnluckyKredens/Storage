@@ -1,6 +1,6 @@
 namespace MagazineAPIApplication.Modules.WarehouseDashboard;
 
-public sealed record WarehouseFlowStatsView(
+public record WarehouseFlowStatsView(
     int Days,
     DateTime FromUtc,
     DateTime ToUtc,
@@ -12,11 +12,11 @@ public sealed record WarehouseFlowStatsView(
     IReadOnlyList<WarehouseFlowProductView> TopProducts,
     WarehouseShipmentFlowView Shipments);
 
-public sealed record WarehouseFlowDayView(DateOnly Date, decimal Inbound, decimal Outbound);
+public record WarehouseFlowDayView(DateOnly Date, decimal Inbound, decimal Outbound);
 
-public sealed record WarehouseFlowProductView(Guid ProductId, string ProductName, decimal Inbound, decimal Outbound);
+public record WarehouseFlowProductView(Guid ProductId, string ProductName, decimal Inbound, decimal Outbound);
 
-public sealed record WarehouseShipmentFlowView(
+public record WarehouseShipmentFlowView(
     int Created,
     int Requested,
     int Approved,

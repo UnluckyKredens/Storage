@@ -21,15 +21,15 @@ public class StorefrontOrderConfiguration : IEntityTypeConfiguration<StorefrontO
             .HasMaxLength(100)
             .IsRequired();
 
-        builder.Property(order => order.CustomerName)
+        builder.Property(order => order.Name)
             .HasMaxLength(200)
             .IsRequired();
 
-        builder.Property(order => order.CustomerEmail)
+        builder.Property(order => order.Email)
             .HasMaxLength(255)
             .IsRequired();
 
-        builder.Property(order => order.CustomerPhone)
+        builder.Property(order => order.Phone)
             .HasMaxLength(50);
 
         builder.Property(order => order.DeliveryAddress)
@@ -59,10 +59,6 @@ public class StorefrontOrderConfiguration : IEntityTypeConfiguration<StorefrontO
 
         builder.Property(order => order.TrackingToken).HasMaxLength(64).IsRequired();
         builder.HasIndex(order => order.TrackingToken).IsUnique();
-        builder.Property(order => order.IdempotencyKey).HasMaxLength(64);
-        builder.HasIndex(order => order.IdempotencyKey).IsUnique().HasFilter("[IdempotencyKey] IS NOT NULL");
-        builder.Property(order => order.RequestFingerprint).HasMaxLength(64);
-        builder.HasIndex(order => new { order.Status, order.ExpiresOnUtc });
         builder.HasIndex(order => order.CreatedOnUtc);
 
         builder.HasIndex(order => new { order.AssignedWarehouseId, order.Status });

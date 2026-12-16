@@ -143,18 +143,18 @@
       throw new MagazineStoreError('Koszyk jest pusty.', 0);
     }
 
-    if (!order.customerName || !String(order.customerName).trim()) {
+    if (!order.name || !String(order.name).trim()) {
       throw new MagazineStoreError('Podaj imię i nazwisko.', 0);
     }
 
-    if (!order.customerEmail || !String(order.customerEmail).includes('@')) {
+    if (!order.email || !String(order.email).includes('@')) {
       throw new MagazineStoreError('Podaj poprawny adres e-mail.', 0);
     }
 
     return {
-      customerName: String(order.customerName).trim(),
-      customerEmail: String(order.customerEmail).trim(),
-      customerPhone: cleanOptional(order.customerPhone),
+      name: String(order.name).trim(),
+      email: String(order.email).trim(),
+      phone: cleanOptional(order.phone),
       deliveryAddress: cleanOptional(order.deliveryAddress),
       notes: cleanOptional(order.notes),
       items

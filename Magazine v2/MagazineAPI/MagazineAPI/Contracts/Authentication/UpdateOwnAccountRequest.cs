@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MagazineAPI.Contracts.Authentication;
 
-public sealed class UpdateOwnAccountRequest
+public class UpdateOwnAccountRequest
 {
     [Required]
     [MaxLength(100)]

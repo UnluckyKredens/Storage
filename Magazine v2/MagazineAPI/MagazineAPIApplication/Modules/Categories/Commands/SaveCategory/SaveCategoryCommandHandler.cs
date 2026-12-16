@@ -5,13 +5,12 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Categories;
 
-public sealed class SaveCategoryCommandHandler(IRepository<Category> repository)
+public class SaveCategoryCommandHandler(IRepository<Category> repository)
     : ICommandHandler<SaveCategoryCommand, CategoryView>
 {
     public async ValueTask<CategoryView> Handle(SaveCategoryCommand command, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(command.Name)) throw new CommandValidationException("Pole Name jest wymagane.");
-
 
         if (command.Id is null)
         {

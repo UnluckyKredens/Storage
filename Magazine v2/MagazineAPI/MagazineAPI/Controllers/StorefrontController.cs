@@ -13,8 +13,6 @@ using MagazineAPI.Services;
 using MagazineAPIDomain.Repositories;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Cryptography;
-using System.Text;
-using System.Text.Json;
 using Mediator;
 using MagazineAPIEvent.Request;
 
@@ -22,7 +20,7 @@ namespace MagazineAPI.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public sealed class StorefrontController(
+public class StorefrontController(
     AppDbContext dbContext,
     IWarehouseContext warehouseContext,
     IDocumentNumberGenerator numberGenerator,
@@ -31,7 +29,7 @@ public sealed class StorefrontController(
     IAuditLogWriter auditLogWriter,
     IPublisher publisher) : ControllerBase
 {
-    public sealed record StorefrontProductResponse(
+    public record StorefrontProductResponse(
         Guid Id,
         string Name,
         string Sku,
@@ -41,18 +39,17 @@ public sealed class StorefrontController(
         decimal Price,
         decimal AvailableQuantity);
 
-    public sealed record StorefrontOrderRequest(
-        string CustomerName,
-        string CustomerEmail,
-        string? CustomerPhone,
+    public record StorefrontOrderRequest(
+        string Name,
+        string Email,
+        string? Phone,
         string? DeliveryAddress,
         string? Notes,
-        IReadOnlyList<StorefrontOrderItemRequest> Items,
-        string? IdempotencyKey = null);
+        IReadOnlyList<StorefrontOrderItemRequest> Items);
 
-    public sealed record StorefrontOrderItemRequest(Guid ProductId, decimal Quantity);
+    public record StorefrontOrderItemRequest(Guid ProductId, decimal Quantity);
 
-    public sealed record StorefrontOrderResponse(
+    public record StorefrontOrderResponse(
         Guid Id,
         string Number,
         decimal TotalValue,
@@ -60,7 +57,7 @@ public sealed class StorefrontController(
         string AssignedWarehouseName,
         string TrackingToken);
 
-    public sealed record StorefrontTrackingResponse(
+    public record StorefrontTrackingResponse(
         Guid Id,
         string Number,
         string Status,
@@ -72,14 +69,14 @@ public sealed class StorefrontController(
         string? CarrierName = null,
         string? CarrierTrackingNumber = null);
 
-    public sealed record StorefrontTrackingItemResponse(
+    public record StorefrontTrackingItemResponse(
         string ProductName,
         string Sku,
         decimal Quantity,
         decimal UnitPrice,
         decimal TotalPrice);
 
-    public sealed record StorefrontPoolItemResponse(
+    public record StorefrontPoolItemResponse(
         string ProductName,
         string Sku,
         decimal Quantity,
@@ -87,26 +84,25 @@ public sealed class StorefrontController(
         decimal TotalPrice,
         decimal AvailableHere);
 
-    public sealed record StorefrontPoolOrderResponse(
+    public record StorefrontPoolOrderResponse(
         Guid Id,
         string Number,
-        string CustomerName,
+        string Name,
         string? DeliveryAddress,
         string? Notes,
         DateTime CreatedOnUtc,
-        DateTime ExpiresOnUtc,
         decimal TotalValue,
         bool CanFulfil,
         IReadOnlyList<StorefrontPoolItemResponse> Items);
 
-    public sealed record ShipOrderRequest(string CarrierName, string? TrackingNumber);
+    public record ShipOrderRequest(string CarrierName, string? TrackingNumber);
 
-    public sealed record StorefrontOrderHistoryResponse(
+    public record StorefrontOrderHistoryResponse(
         Guid Id,
         string Number,
-        string CustomerName,
-        string CustomerEmail,
-        string? CustomerPhone,
+        string Name,
+        string Email,
+        string? Phone,
         string? DeliveryAddress,
         string? Notes,
         string AssignedWarehouseName,
@@ -125,12 +121,12 @@ public sealed class StorefrontController(
         decimal TotalValue,
         IReadOnlyList<StorefrontTrackingItemResponse> Items);
 
-    public sealed record StorefrontPackingOrderResponse(
+    public record StorefrontPackingOrderResponse(
         Guid Id,
         string Number,
-        string CustomerName,
-        string CustomerEmail,
-        string? CustomerPhone,
+        string Name,
+        string Email,
+        string? Phone,
         string? DeliveryAddress,
         Guid? AssignedWarehouseId,
         string AssignedWarehouseName,
@@ -142,7 +138,7 @@ public sealed class StorefrontController(
         decimal TotalValue,
         IReadOnlyList<StorefrontPackingOrderItemResponse> Items);
 
-    public sealed record StorefrontPackingOrderItemResponse(
+    public record StorefrontPackingOrderItemResponse(
         Guid Id,
         Guid ProductId,
         string ProductName,
@@ -153,7 +149,7 @@ public sealed class StorefrontController(
         decimal StockQuantity,
         IReadOnlyList<StorefrontPackingAllocationResponse> Allocations);
 
-    public sealed record StorefrontPackingAllocationResponse(
+    public record StorefrontPackingAllocationResponse(
         string LocationCode,
         decimal Quantity,
         decimal ConsumedQuantity);
@@ -167,7 +163,12 @@ public sealed class StorefrontController(
             .GroupBy(item => new { item.ProductId, item.Location.WarehouseId })
             .Select(group => new { group.Key.ProductId, Quantity = group.Sum(item => item.AvailableQuantity) })
             .ToArrayAsync(ct);
-        var available = quantities.GroupBy(item => item.ProductId).ToDictionary(group => group.Key, group => group.Max(item => item.Quantity));
+        var available = new Dictionary<Guid, decimal>();
+        foreach (var item in quantities)
+        {
+            if (!available.ContainsKey(item.ProductId) || item.Quantity > available[item.ProductId])
+                available[item.ProductId] = item.Quantity;
+        }
         return Ok(products.Select(product => new StorefrontProductResponse(product.Id, product.Name,
             product.Sku, product.Barcode, product.Description, product.ImageUrl, product.SalePrice,
             available.GetValueOrDefault(product.Id))).ToArray());
@@ -178,7 +179,7 @@ public sealed class StorefrontController(
     public Task<ActionResult<StorefrontOrderResponse>> CreateOrder([FromBody] StorefrontOrderRequest request, CancellationToken ct)
         => InTransactionAsync<StorefrontOrderResponse>(async () =>
     {
-        if (string.IsNullOrWhiteSpace(request.CustomerName) || string.IsNullOrWhiteSpace(request.CustomerEmail))
+        if (string.IsNullOrWhiteSpace(request.Name) || string.IsNullOrWhiteSpace(request.Email))
             throw new CommandValidationException("Podaj dane klienta.");
         if (request.Items.Count == 0) throw new CommandValidationException("Koszyk jest pusty.");
         if (request.Items.Any(item => item.Quantity <= 0))
@@ -194,26 +195,6 @@ public sealed class StorefrontController(
             .ToDictionaryAsync(product => product.ProductId, product => product.Symbol, ct);
         foreach (var item in requestedItems)
             QuantityRules.Ensure(item.Quantity, unitSymbols.GetValueOrDefault(item.ProductId));
-        var fingerprint = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new {
-            Name = request.CustomerName.Trim(), Email = request.CustomerEmail.Trim().ToLowerInvariant(),
-            Phone = request.CustomerPhone?.Trim(), Address = request.DeliveryAddress?.Trim(),
-            Notes = request.Notes?.Trim(), Items = requestedItems
-        }))));
-        var key = request.IdempotencyKey?.Trim();
-        if (key is not null)
-        {
-            if (!Guid.TryParse(key, out var parsedKey) || parsedKey == Guid.Empty)
-                throw new CommandValidationException("IdempotencyKey musi być losowym UUID.");
-            key = parsedKey.ToString("N");
-            var existing = await dbContext.StorefrontOrders.Include(order => order.Items)
-                .Include(order => order.AssignedWarehouse).SingleOrDefaultAsync(order => order.IdempotencyKey == key, ct);
-            if (existing is not null)
-            {
-                if (existing.RequestFingerprint != fingerprint)
-                    throw new ResourceConflictException("Ten klucz żądania był już użyty z innymi danymi.");
-                return Ok(OrderResponse(existing, existing.AssignedWarehouse?.Name ?? string.Empty));
-            }
-        }
         var productIds = requestedItems.Select(item => item.ProductId).ToArray();
         var products = await dbContext.Products.Where(product => product.IsActive && productIds.Contains(product.Id))
             .ToDictionaryAsync(product => product.Id, ct);
@@ -222,16 +203,17 @@ public sealed class StorefrontController(
         var warehouse = await SelectWarehouseAsync(requestedItems, ct)
             ?? throw new CommandValidationException("Brak jednego magazynu, który może spakować całe zamówienie.");
         var now = DateTime.UtcNow;
+        var hubId = await dbContext.Warehouses.AsNoTracking().Where(item => item.IsHub)
+            .Select(item => (Guid?)item.Id).FirstOrDefaultAsync(ct);
+        var numberingWarehouseId = hubId ?? warehouse.WarehouseId;
+        var orderNumber = await numberGenerator.GenerateAsync(numberingWarehouseId, "SW", now, ct);
         var order = new StorefrontOrder {
             Id = Guid.NewGuid(),
-            Number = await numberGenerator.GenerateAsync(
-                (await dbContext.Warehouses.AsNoTracking().Where(item => item.IsHub).Select(item => (Guid?)item.Id).FirstOrDefaultAsync(ct))
-                    ?? warehouse.WarehouseId, "SW", now, ct),
+            Number = orderNumber,
             TrackingToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant(),
-            IdempotencyKey = key, RequestFingerprint = fingerprint,
-            CustomerName = request.CustomerName.Trim(), CustomerEmail = request.CustomerEmail.Trim().ToLowerInvariant(),
-            CustomerPhone = request.CustomerPhone?.Trim(), DeliveryAddress = request.DeliveryAddress?.Trim(), Notes = request.Notes?.Trim(),
-            CreatedOnUtc = now, ExpiresOnUtc = now.AddHours(24), AssignedWarehouseId = null,
+            Name = request.Name.Trim(), Email = request.Email.Trim().ToLowerInvariant(),
+            Phone = request.Phone?.Trim(), DeliveryAddress = request.DeliveryAddress?.Trim(), Notes = request.Notes?.Trim(),
+            CreatedOnUtc = now, AssignedWarehouseId = null,
             Status = StorefrontOrderStatus.New,
             Items = requestedItems.Select(item => new StorefrontOrderItem {
                 Id = Guid.NewGuid(), ProductId = item.ProductId,
@@ -272,10 +254,9 @@ public sealed class StorefrontController(
     [HasPermission(PermissionCodes.ShipmentsApprove)]
     public async Task<ActionResult<IReadOnlyList<StorefrontPoolOrderResponse>>> Pool(CancellationToken ct)
     {
-        var now = DateTime.UtcNow;
         var orders = await dbContext.StorefrontOrders.AsNoTracking()
             .Include(order => order.Items).ThenInclude(item => item.Product)
-            .Where(order => order.Status == StorefrontOrderStatus.New && order.AssignedWarehouseId == null && order.ExpiresOnUtc > now)
+            .Where(order => order.Status == StorefrontOrderStatus.New && order.AssignedWarehouseId == null)
             .OrderBy(order => order.CreatedOnUtc).Take(200).ToArrayAsync(ct);
 
         var here = warehouseContext.WarehouseId;
@@ -293,8 +274,8 @@ public sealed class StorefrontController(
             var items = order.Items.OrderBy(item => item.Product.Name).Select(item => new StorefrontPoolItemResponse(
                 item.Product.Name, item.Product.Sku, item.Quantity, item.UnitPrice, item.Quantity * item.UnitPrice,
                 available.GetValueOrDefault(item.ProductId))).ToArray();
-            return new StorefrontPoolOrderResponse(order.Id, order.Number, order.CustomerName, order.DeliveryAddress,
-                order.Notes, order.CreatedOnUtc, order.ExpiresOnUtc, items.Sum(item => item.TotalPrice),
+            return new StorefrontPoolOrderResponse(order.Id, order.Number, order.Name, order.DeliveryAddress,
+                order.Notes, order.CreatedOnUtc, items.Sum(item => item.TotalPrice),
                 here is not null && items.All(item => item.AvailableHere >= item.Quantity), items);
         }).ToArray());
     }
@@ -311,22 +292,15 @@ public sealed class StorefrontController(
             ?? throw new ResourceNotFoundException("Nie znaleziono zamówienia.");
         if (order.AssignedWarehouseId == warehouseId && order.Status != StorefrontOrderStatus.New) return NoContent();
         if (order.AssignedWarehouseId is not null || order.Status != StorefrontOrderStatus.New)
-            throw new ResourceConflictException("Zamówienie zostało już przyjęte przez inny magazyn albo nie jest już dostępne.");
-        if (order.ExpiresOnUtc <= DateTime.UtcNow)
-        {
-            await orderService.ReleaseAsync(order, "Upłynął termin przyjęcia zamówienia.", ct);
-            return BadRequest(new { message = "Zamówienie wygasło." });
-        }
-
+            throw new ResourceConflictException("Zamówienie zostało już przejęte przez inny magazyn albo nie jest już dostępne.");
         var selection = new WarehouseSelection(warehouse.Id, warehouse.Name, new Dictionary<Guid, decimal>(), 0);
         foreach (var item in order.Items) await ReserveItemAsync(order, item, selection, ct);
         order.AssignedWarehouseId = warehouse.Id;
         order.Status = StorefrontOrderStatus.Accepted;
         order.AcceptedOnUtc = DateTime.UtcNow;
         order.AcceptedByUserId = warehouseContext.UserId;
-        order.ExpiresOnUtc = DateTime.UtcNow.AddHours(24);
         await auditLogWriter.RecordAsync(new AuditLogRecord("Claim", nameof(StorefrontOrder), id.ToString(),
-            $"Zamówienie przyjął magazyn „{warehouse.Name}”."), ct);
+            $"Zamówienie przejął magazyn „{warehouse.Name}”."), ct);
         await dbContext.SaveChangesAsync(ct);
         return NoContent();
     }, ct);
@@ -339,15 +313,9 @@ public sealed class StorefrontController(
         var order = await PackingOrderAsync(id, ct);
         if (order.Status == StorefrontOrderStatus.Accepted) return NoContent();
         if (order.Status != StorefrontOrderStatus.New) throw new CommandValidationException("Zamówienie nie jest nowe.");
-        if (order.ExpiresOnUtc <= DateTime.UtcNow)
-        {
-            await orderService.ReleaseAsync(order, "Upłynął termin rezerwacji.", ct);
-            return BadRequest(new { message = "Rezerwacja zamówienia wygasła." });
-        }
         order.Status = StorefrontOrderStatus.Accepted;
         order.AcceptedOnUtc = DateTime.UtcNow;
         order.AcceptedByUserId = warehouseContext.UserId;
-        order.ExpiresOnUtc = DateTime.UtcNow.AddHours(24);
         await auditLogWriter.RecordAsync(new AuditLogRecord("Accept", nameof(StorefrontOrder), id.ToString(), "Przyjęto do kompletacji."), ct);
         await dbContext.SaveChangesAsync(ct);
         return NoContent();
@@ -361,11 +329,6 @@ public sealed class StorefrontController(
         var order = await PackingOrderAsync(id, ct);
         if (order.Status is StorefrontOrderStatus.Completed or StorefrontOrderStatus.Shipped) return NoContent();
         if (order.Status != StorefrontOrderStatus.Accepted) throw new CommandValidationException("Najpierw przyjmij zamówienie do kompletacji.");
-        if (order.ExpiresOnUtc <= DateTime.UtcNow)
-        {
-            await orderService.ReleaseAsync(order, "Upłynął termin kompletacji.", ct);
-            return BadRequest(new { message = "Rezerwacja zamówienia wygasła." });
-        }
         if (order.Items.Any(item => item.Allocations.Sum(allocation => allocation.Quantity) != item.Quantity))
             throw new ResourceConflictException("Alokacje nie pokrywają całego zamówienia.");
         foreach (var allocation in order.Items.SelectMany(item => item.Allocations))
@@ -445,7 +408,7 @@ public sealed class StorefrontController(
             var items = order.Items.OrderBy(item => item.Product.Name).Select(item => new StorefrontTrackingItemResponse(
                 item.Product.Name, item.Product.Sku, item.Quantity, item.UnitPrice, item.Quantity * item.UnitPrice)).ToArray();
             return new StorefrontOrderHistoryResponse(
-                order.Id, order.Number, order.CustomerName, order.CustomerEmail, order.CustomerPhone, order.DeliveryAddress,
+                order.Id, order.Number, order.Name, order.Email, order.Phone, order.DeliveryAddress,
                 order.Notes, order.AssignedWarehouse?.Name ?? "Nieprzypisany", order.AssignedWarehouse?.Address,
                 order.AssignedWarehouse?.TaxNumber, DisplayStatus(order.Status), order.CreatedOnUtc,
                 order.AcceptedOnUtc, Name(order.AcceptedByUserId), order.CompletedOnUtc, Name(order.PackedByUserId),
@@ -561,9 +524,9 @@ public sealed class StorefrontController(
         return new StorefrontPackingOrderResponse(
             order.Id,
             order.Number,
-            order.CustomerName,
-            order.CustomerEmail,
-            order.CustomerPhone,
+            order.Name,
+            order.Email,
+            order.Phone,
             order.DeliveryAddress,
             order.AssignedWarehouseId,
             order.AssignedWarehouse?.Name ?? "Nieprzypisany",
@@ -633,13 +596,16 @@ public sealed class StorefrontController(
                 availableByProduct,
                 surplus);
 
-            if (bestWarehouse is null
-                || candidate.Surplus < bestWarehouse.Surplus
-                || (candidate.Surplus == bestWarehouse.Surplus
-                    && string.Compare(candidate.WarehouseName, bestWarehouse.WarehouseName, StringComparison.Ordinal) < 0))
-            {
+            var isBetter = false;
+            if (bestWarehouse is null)
+                isBetter = true;
+            else if (candidate.Surplus < bestWarehouse.Surplus)
+                isBetter = true;
+            else if (candidate.Surplus == bestWarehouse.Surplus)
+                isBetter = string.Compare(candidate.WarehouseName, bestWarehouse.WarehouseName, StringComparison.Ordinal) < 0;
+
+            if (isBetter)
                 bestWarehouse = candidate;
-            }
         }
 
         return bestWarehouse;
@@ -732,7 +698,7 @@ public sealed class StorefrontController(
             ? location
             : $"{location} - {warehouseName}";
 
-    private sealed record WarehouseSelection(
+    private record WarehouseSelection(
         Guid WarehouseId,
         string WarehouseName,
         IReadOnlyDictionary<Guid, decimal> AvailableByProduct,

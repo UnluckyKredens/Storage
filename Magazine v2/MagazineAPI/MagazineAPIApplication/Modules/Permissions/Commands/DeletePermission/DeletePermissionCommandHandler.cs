@@ -5,7 +5,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Permissions;
 
-public sealed class DeletePermissionCommandHandler(IRepository<Permission> repository)
+public class DeletePermissionCommandHandler(IRepository<Permission> repository)
     : ICommandHandler<DeletePermissionCommand, bool>
 {
     public async ValueTask<bool> Handle(DeletePermissionCommand command, CancellationToken cancellationToken)

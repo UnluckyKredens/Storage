@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPIApplication.Modules.PurchaseOrders;
 
-public sealed class GetPurchaseOrdersQueryHandler(
+public class GetPurchaseOrdersQueryHandler(
     IRepository<PurchaseOrder> orderRepository,
     IRepository<PurchaseOrderItem> orderItemRepository,
     IRepository<Product> productRepository,

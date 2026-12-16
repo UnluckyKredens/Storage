@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPIApplication.Modules.Shipments;
 
-public sealed class GetShipmentPageDataQueryHandler(
+public class GetShipmentPageDataQueryHandler(
     IRepository<Warehouse> warehouseRepository,
     IRepository<Product> productRepository,
     IRepository<Location> locationRepository,

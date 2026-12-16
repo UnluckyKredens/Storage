@@ -16,16 +16,14 @@ public static class DatabaseInitializer
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var historyDbContext = scope.ServiceProvider.GetRequiredService<HistoryDbContext>();
 
-        var adminOptions = configuration.GetSection(InitialAdminOptions.SectionName).Get<InitialAdminOptions>();
-        if (adminOptions?.Enabled == true) Validate(adminOptions);
+        var options = configuration.GetSection(InitialAdminOptions.SectionName).Get<InitialAdminOptions>();
+        var createAdmin = options is not null && options.Enabled;
+        if (createAdmin) Validate(options!);
+
         await dbContext.Database.MigrateAsync();
         await historyDbContext.Database.MigrateAsync();
 
-        var options = configuration
-            .GetSection(InitialAdminOptions.SectionName)
-            .Get<InitialAdminOptions>();
-
-        if (options is null || !options.Enabled)
+        if (!createAdmin)
         {
             return;
         }
@@ -38,15 +36,13 @@ public static class DatabaseInitializer
             return;
         }
 
-        Validate(options);
-
         var passwordHashingService = scope.ServiceProvider
             .GetRequiredService<IPasswordHashingService>();
 
         dbContext.Users.Add(new User
         {
             Id = Guid.NewGuid(),
-            Login = options.Login.Trim(),
+            Login = options!.Login.Trim(),
             FirstName = options.FirstName.Trim(),
             LastName = options.LastName.Trim(),
             Email = options.Email.Trim().ToLowerInvariant(),

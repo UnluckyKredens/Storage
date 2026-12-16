@@ -11,7 +11,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Inventories;
 
-public sealed class SaveInventoryCommandHandler(
+public class SaveInventoryCommandHandler(
     IRepository<Inventory> inventoryRepository,
     IRepository<Product> productRepository,
     IRepository<UnitOfMeasure> unitRepository,

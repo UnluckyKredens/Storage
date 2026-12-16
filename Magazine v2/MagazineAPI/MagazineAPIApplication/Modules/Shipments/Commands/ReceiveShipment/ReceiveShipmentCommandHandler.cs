@@ -9,7 +9,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Shipments;
 
-public sealed class ReceiveShipmentCommandHandler(
+public class ReceiveShipmentCommandHandler(
     IRepository<Shipment> shipmentRepository,
     IRepository<ShipmentItem> shipmentItemRepository,
     IRepository<Inventory> inventoryRepository,
@@ -44,7 +44,7 @@ public sealed class ReceiveShipmentCommandHandler(
             .Where(item => !checkedItemIds.Contains(item.Id))
             .ToArray();
         if (missingItems.Length > 0)
-            throw new CommandValidationException("Potwierdź wszystkie pozycje z checklisty przed przyjęciem wysyłki.");
+            throw new CommandValidationException("Potwierdź wszystkie pozycje z listy kontrolnej przed przyjęciem wysyłki.");
 
         var inventoryChanges = new List<InventoryChangedEvent>();
         await unitOfWork.ExecuteInTransactionAsync(async ct =>

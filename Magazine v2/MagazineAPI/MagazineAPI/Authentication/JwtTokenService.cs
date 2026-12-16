@@ -8,7 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace MagazineAPI.Authentication;
 
-public sealed class JwtTokenService(IOptions<JwtOptions> jwtOptions) : IJwtTokenService
+public class JwtTokenService(IOptions<JwtOptions> jwtOptions) : IJwtTokenService
 {
     private readonly JwtOptions _jwtOptions = jwtOptions.Value;
 

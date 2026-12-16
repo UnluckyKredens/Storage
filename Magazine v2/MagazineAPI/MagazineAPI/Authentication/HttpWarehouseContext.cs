@@ -1,10 +1,11 @@
 using System.Security.Claims;
+using MagazineAPIApplication.Common.Exceptions;
 using MagazineAPIApplication.Common.Security;
 using MagazineAPIDomain.Authorization;
 
 namespace MagazineAPI.Authentication;
 
-public sealed class HttpWarehouseContext(IHttpContextAccessor httpContextAccessor)
+public class HttpWarehouseContext(IHttpContextAccessor httpContextAccessor)
     : IWarehouseContext
 {
     private AuthenticatedAccount? Account => httpContextAccessor.HttpContext?.Items[AuthenticatedAccount.ContextKey] as AuthenticatedAccount;
@@ -31,17 +32,19 @@ public sealed class HttpWarehouseContext(IHttpContextAccessor httpContextAccesso
             var header = httpContextAccessor.HttpContext?.Request.Headers["X-Warehouse-Id"]
                 .FirstOrDefault();
             if (string.IsNullOrWhiteSpace(header)) return null;
-            return Guid.TryParse(header, out var warehouseId) && warehouseId != Guid.Empty
-                ? warehouseId
-                : throw new MagazineAPIApplication.Common.Exceptions.CommandValidationException("Niepoprawny nagłówek magazynu.");
+
+            if (!Guid.TryParse(header, out var warehouseId) || warehouseId == Guid.Empty)
+                throw new CommandValidationException("Niepoprawny nagłówek magazynu.");
+
+            return warehouseId;
         }
     }
 
     public bool CanAccess(Guid warehouseId)
     {
-        return IsAdministrator
-            ? WarehouseId is null || WarehouseId == warehouseId
-            : WarehouseId == warehouseId;
-    }
+        if (IsAdministrator && WarehouseId is null)
+            return true;
 
+        return WarehouseId == warehouseId;
+    }
 }

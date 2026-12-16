@@ -2,7 +2,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Locations;
 
-public sealed record SaveLocationCommand(
+public record SaveLocationCommand(
     Guid? Id,
     Guid WarehouseId,
     string LocationCode,

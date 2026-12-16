@@ -9,7 +9,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Shipments;
 
-public sealed class CancelShipmentCommandHandler(IRepository<Shipment> shipments,
+public class CancelShipmentCommandHandler(IRepository<Shipment> shipments,
     IRepository<StockReservation> reservations, IRepository<Inventory> inventories,
     IWarehouseContext warehouse, IUnitOfWork unitOfWork, IAuditLogWriter audit, IPublisher publisher)
     : ICommandHandler<CancelShipmentCommand, bool>

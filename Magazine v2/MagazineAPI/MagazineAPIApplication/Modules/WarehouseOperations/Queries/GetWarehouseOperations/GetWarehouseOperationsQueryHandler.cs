@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPIApplication.Modules.WarehouseOperations;
 
-public sealed class GetWarehouseOperationsQueryHandler(
+public class GetWarehouseOperationsQueryHandler(
     IRepository<WarehouseOperation> operationRepository,
     IRepository<WarehouseOperationItem> operationItemRepository,
     IRepository<Product> productRepository,

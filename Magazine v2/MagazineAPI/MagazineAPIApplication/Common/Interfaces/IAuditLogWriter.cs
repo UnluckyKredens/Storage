@@ -1,6 +1,6 @@
 namespace MagazineAPIApplication.Common.Interfaces;
 
-public sealed record AuditLogRecord(
+public record AuditLogRecord(
     string Action,
     string EntityName,
     string? EntityId,

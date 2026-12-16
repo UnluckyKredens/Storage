@@ -6,7 +6,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Roles;
 
-public sealed class DeleteRoleCommandHandler(IRepository<Role> roleRepository, IRolePermissionRepository rolePermissionRepository)
+public class DeleteRoleCommandHandler(IRepository<Role> roleRepository, IRolePermissionRepository rolePermissionRepository)
     : ICommandHandler<DeleteRoleCommand, bool>
 {
     public async ValueTask<bool> Handle(DeleteRoleCommand command, CancellationToken cancellationToken)

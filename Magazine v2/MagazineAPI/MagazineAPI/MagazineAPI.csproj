@@ -23,6 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Update="appsettings.Local.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
     <ProjectReference Include="..\MagazineAPIInfrastructure\MagazineAPInfrastructure.csproj" />
     <ProjectReference Include="..\MagazineAPIApplication\MagazineAPIApplication.csproj" />
   </ItemGroup>

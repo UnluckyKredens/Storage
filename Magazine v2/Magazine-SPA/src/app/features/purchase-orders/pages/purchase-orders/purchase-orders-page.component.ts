@@ -140,7 +140,6 @@ export class PurchaseOrdersPageComponent implements OnInit {
     });
   }
 
-  /** Zamówienia zewnętrzne przyjmuje tylko magazyn przeładunkowy – nie otwieramy okna, które i tak skończy się błędem. */
   private rejectIfNotHub(data: PurchaseOrderPageData): boolean {
     if (!data.hubWarehouseName || data.warehouse.isHub) return false;
     this.notification.error(

@@ -4,7 +4,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Roles;
 
-public sealed class GetPermissionsQueryHandler(IRolePermissionRepository rolePermissionRepository)
+public class GetPermissionsQueryHandler(IRolePermissionRepository rolePermissionRepository)
     : IQueryHandler<GetPermissionsQuery, IReadOnlyList<PermissionResult>>
 {
     public async ValueTask<IReadOnlyList<PermissionResult>> Handle(

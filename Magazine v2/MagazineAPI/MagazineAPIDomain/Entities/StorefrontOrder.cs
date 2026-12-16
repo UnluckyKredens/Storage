@@ -8,12 +8,9 @@ public class StorefrontOrder
     public Guid Id { get; set; }
     public string Number { get; set; } = string.Empty;
     public string TrackingToken { get; set; } = string.Empty;
-    public string? IdempotencyKey { get; set; }
-    public string? RequestFingerprint { get; set; }
-    public DateTime ExpiresOnUtc { get; set; }
-    public string CustomerName { get; set; } = string.Empty;
-    public string CustomerEmail { get; set; } = string.Empty;
-    public string? CustomerPhone { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string? Phone { get; set; }
     public string? DeliveryAddress { get; set; }
     public string? Notes { get; set; }
     public Guid? AssignedWarehouseId { get; set; }

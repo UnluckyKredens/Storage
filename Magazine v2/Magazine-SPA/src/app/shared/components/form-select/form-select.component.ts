@@ -78,7 +78,6 @@ export class FormSelectComponent implements ControlValueAccessor, Validator, OnC
     this.onValidatorChange = fn;
   }
 
-  /** Ponownie waliduje pole, gdy po ustawieniu wartości zmienią się np. `required`, `min` lub `disabled`. */
   ngOnChanges(): void {
     this.onValidatorChange();
   }

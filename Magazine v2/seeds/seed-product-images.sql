@@ -1,0 +1,106 @@
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+GO
+
+BEGIN TRANSACTION;
+
+    UPDATE product
+    SET ImageUrl = seed.ImageUrl
+    FROM dbo.Products AS product
+    INNER JOIN (VALUES
+        (N'CZ-ACC-ESD', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Antistatic_wrist_strap_2.JPG/960px-Antistatic_wrist_strap_2.JPG'),
+        (N'CZ-ACC-M2-SCREW', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/M.2_screw.JPG/960px-M.2_screw.JPG'),
+        (N'CZ-ACC-VELCRO-M', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/2023_Opaski_rzepowe.jpg/960px-2023_Opaski_rzepowe.jpg'),
+        (N'CZ-CASE-ATX', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Dllu_skylake_computer.jpg/960px-Dllu_skylake_computer.jpg'),
+        (N'CZ-CASE-ATXW', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/PC-Geh%C3%A4use_%22Lian_Li_O11_Dynamic_Evo_XL%22_%28der8auer-Edition%29_20240407_HOF2022_RAW-Export_000176.png/960px-PC-Geh%C3%A4use_%22Lian_Li_O11_Dynamic_Evo_XL%22_%28der8auer-Edition%29_20240407_HOF2022_RAW-Export_000176.png'),
+        (N'CZ-CASE-FULL', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Computer_case_-_Full_Tower.jpg/960px-Computer_case_-_Full_Tower.jpg'),
+        (N'CZ-CASE-ITX', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Cooler_Master_Elite_Midnight_Black_Mini-ITX_Case_1_2019-02-16.jpg/960px-Cooler_Master_Elite_Midnight_Black_Mini-ITX_Case_1_2019-02-16.jpg'),
+        (N'CZ-CASE-MATX', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/PC-Geh%C3%A4use_Kolink_Observatory_RGB_Midi-Tower_20201120_DSC6134.jpg/960px-PC-Geh%C3%A4use_Kolink_Observatory_RGB_Midi-Tower_20201120_DSC6134.jpg'),
+        (N'CZ-COOL-AIO240', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Cooler_Master_ML240P_series_20190601.jpg/960px-Cooler_Master_ML240P_series_20190601.jpg'),
+        (N'CZ-COOL-AIO360', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Enermax_Liqtech_TR4_II_360_without_fans.jpg/960px-Enermax_Liqtech_TR4_II_360_without_fans.jpg'),
+        (N'CZ-COOL-D120', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/NH-D15_with_classic_fans.jpg/960px-NH-D15_with_classic_fans.jpg'),
+        (N'CZ-COOL-T120', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Alpenf%C3%B6hn_Nordwand_%E2%80%93_CPU_tower_cooler-front_oblique_PNr%C2%B00303.jpg/960px-Alpenf%C3%B6hn_Nordwand_%E2%80%93_CPU_tower_cooler-front_oblique_PNr%C2%B00303.jpg'),
+        (N'CZ-CPU-I5-14400F', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Intel_i9-14900KF_CPU.jpg/960px-Intel_i9-14900KF_CPU.jpg'),
+        (N'CZ-CPU-I5-14600K', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Intel_i9-14900KF_CPU.jpg/960px-Intel_i9-14900KF_CPU.jpg'),
+        (N'CZ-CPU-I7-12700K', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Intel_Core_i7_12700K.jpg/960px-Intel_Core_i7_12700K.jpg'),
+        (N'CZ-CPU-I7-14700K', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Intel_i9-14900KF_CPU.jpg/960px-Intel_i9-14900KF_CPU.jpg'),
+        (N'CZ-CPU-I9-14900K', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Intel_i9-14900KF_CPU.jpg/960px-Intel_i9-14900KF_CPU.jpg'),
+        (N'CZ-CPU-R5-5600', N'https://upload.wikimedia.org/wikipedia/commons/a/ae/AMD_Ryzen_9_5900X_by_BugWarp_02.jpg'),
+        (N'CZ-CPU-R5-7600', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/AMD_Ryzen_5_7600_top_IMGP6773_smial_wp.jpg/960px-AMD_Ryzen_5_7600_top_IMGP6773_smial_wp.jpg'),
+        (N'CZ-CPU-R7-7800X3D', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/AMD_Ryzen_5_7600_top_IMGP6773_smial_wp.jpg/960px-AMD_Ryzen_5_7600_top_IMGP6773_smial_wp.jpg'),
+        (N'CZ-CPU-R9-7950X', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/AMD_Ryzen_5_7600_top_IMGP6773_smial_wp.jpg/960px-AMD_Ryzen_5_7600_top_IMGP6773_smial_wp.jpg'),
+        (N'CZ-FAN-120-3', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Arctic_P12_Pro_A-RGB.jpg/960px-Arctic_P12_Pro_A-RGB.jpg'),
+        (N'CZ-GPU-GTX1660S', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/ASUS_TUF_Gaming_X3_Geforce_GTX_1660_%28cropped%2C_edited%29.jpg/960px-ASUS_TUF_Gaming_X3_Geforce_GTX_1660_%28cropped%2C_edited%29.jpg'),
+        (N'CZ-GPU-RTX4060', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/2023_Gigabyte_GeForce_RTX_4070_Aero_OC_12GB_%281%29.jpg/960px-2023_Gigabyte_GeForce_RTX_4070_Aero_OC_12GB_%281%29.jpg'),
+        (N'CZ-GPU-RTX4060TI', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/2023_Gigabyte_GeForce_RTX_4070_Aero_OC_12GB_%281%29.jpg/960px-2023_Gigabyte_GeForce_RTX_4070_Aero_OC_12GB_%281%29.jpg'),
+        (N'CZ-GPU-RTX4070S', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/2023_Gigabyte_GeForce_RTX_4070_Aero_OC_12GB_%281%29.jpg/960px-2023_Gigabyte_GeForce_RTX_4070_Aero_OC_12GB_%281%29.jpg'),
+        (N'CZ-GPU-RTX4080S', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Asus_Strix_RTX_4090_operational.jpg/960px-Asus_Strix_RTX_4090_operational.jpg'),
+        (N'CZ-GPU-RTX4090', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Asus_Strix_RTX_4090_operational.jpg/960px-Asus_Strix_RTX_4090_operational.jpg'),
+        (N'CZ-GPU-RX7600', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/XFX_Radeon_RX_6750_XT.jpg/960px-XFX_Radeon_RX_6750_XT.jpg'),
+        (N'CZ-GPU-RX7800XT', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Sapphire_AMD_Radeon_RX_7900_XTX.jpg/960px-Sapphire_AMD_Radeon_RX_7900_XTX.jpg'),
+        (N'CZ-GPU-RX7900XTX', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Sapphire_AMD_Radeon_RX_7900_XTX.jpg/960px-Sapphire_AMD_Radeon_RX_7900_XTX.jpg'),
+        (N'CZ-HDD-2T', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Seagate_500gb_Barracuda_7200rpm_3.5_SATA_Hard_Disk.jpg/960px-Seagate_500gb_Barracuda_7200rpm_3.5_SATA_Hard_Disk.jpg'),
+        (N'CZ-HDD-4T', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Seagate_Barracuda_IMG_7901.jpg/960px-Seagate_Barracuda_IMG_7901.jpg'),
+        (N'CZ-HDD-8T-NAS', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Western_Digital_%22Red%22_4_TB_SATA_NAS-optimized_3.5-inch_HDD.jpg/960px-Western_Digital_%22Red%22_4_TB_SATA_NAS-optimized_3.5-inch_HDD.jpg'),
+        (N'CZ-KAB-ATX-EXT', N'https://upload.wikimedia.org/wikipedia/commons/8/8e/24-pin_ATX_power_plug_from_a_Seasonic_PSU_20131105.jpg'),
+        (N'CZ-KAB-DP-2M', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Displayport-cable.jpg/960px-Displayport-cable.jpg'),
+        (N'CZ-KAB-HDMI-2M', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/HDMI_Cable.JPG/960px-HDMI_Cable.JPG'),
+        (N'CZ-KAB-PWR-IEC', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/U.S._power_cord_IEC_320.agr.jpg/960px-U.S._power_cord_IEC_320.agr.jpg'),
+        (N'CZ-KAB-SATA-4', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/SATA_cables_%282026%29.jpg/960px-SATA_cables_%282026%29.jpg'),
+        (N'CZ-KAB-USBC-1M', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/USB-C_cable_2017_A.jpg/960px-USB-C_cable_2017_A.jpg'),
+        (N'CZ-KBD-FULL', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Mechanical_Keyboard.jpg/960px-Mechanical_Keyboard.jpg'),
+        (N'CZ-KBD-MEMB', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Logitech_K120_Keyboard.jpg/960px-Logitech_K120_Keyboard.jpg'),
+        (N'CZ-KBD-MSE-WL', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Wireless_computer_keyboard_with_mouse_an_USB_receiver.jpg/960px-Wireless_computer_keyboard_with_mouse_an_USB_receiver.jpg'),
+        (N'CZ-KBD-TKL', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Lingbao_JIGUANSHI_Mechanical_Gaming_Keyboard.jpg/960px-Lingbao_JIGUANSHI_Mechanical_Gaming_Keyboard.jpg'),
+        (N'CZ-MB-A620M', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/2023_P%C5%82yta_g%C5%82%C3%B3wna_ASRock_A320M-DVS.jpg/960px-2023_P%C5%82yta_g%C5%82%C3%B3wna_ASRock_A320M-DVS.jpg'),
+        (N'CZ-MB-B550', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Asus_ROG_Strix_B450-F_with_AMD_Ryzen_3.jpg/960px-Asus_ROG_Strix_B450-F_with_AMD_Ryzen_3.jpg'),
+        (N'CZ-MB-B650', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Asus_ROG_Strix_B450-F_with_AMD_Ryzen_3.jpg/960px-Asus_ROG_Strix_B450-F_with_AMD_Ryzen_3.jpg'),
+        (N'CZ-MB-B760', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/2023_P%C5%82yta_g%C5%82%C3%B3wna_Asus_ROG_STRIX_Z690-A_GAMING_WIFI.jpg/960px-2023_P%C5%82yta_g%C5%82%C3%B3wna_Asus_ROG_STRIX_Z690-A_GAMING_WIFI.jpg'),
+        (N'CZ-MB-H610M', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Gigabyte_GA-H87M-D3H_motherboard_%C2%B5ATX_with_Intel_Socket_1150.jpg/960px-Gigabyte_GA-H87M-D3H_motherboard_%C2%B5ATX_with_Intel_Socket_1150.jpg'),
+        (N'CZ-MB-X670E', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Asus_ROG_Strix_B450-F_with_AMD_Ryzen_3.jpg/960px-Asus_ROG_Strix_B450-F_with_AMD_Ryzen_3.jpg'),
+        (N'CZ-MB-Z790', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/2023_P%C5%82yta_g%C5%82%C3%B3wna_Asus_ROG_STRIX_Z690-A_GAMING_WIFI.jpg/960px-2023_P%C5%82yta_g%C5%82%C3%B3wna_Asus_ROG_STRIX_Z690-A_GAMING_WIFI.jpg'),
+        (N'CZ-MON24-FHD', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Gaming-Monitor_ausgestellt_20190202_185511_Kopie.jpg/960px-Gaming-Monitor_ausgestellt_20190202_185511_Kopie.jpg'),
+        (N'CZ-MON27-4K', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/BenQ_FP93GX-9246.jpg/960px-BenQ_FP93GX-9246.jpg'),
+        (N'CZ-MON27-QHD', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Gaming-Monitor_ausgestellt_20190202_185511_Kopie.jpg/960px-Gaming-Monitor_ausgestellt_20190202_185511_Kopie.jpg'),
+        (N'CZ-MON32-4K', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/BENQ_MONITOR_%28%D0%96%D0%B8%D0%B4%D0%BA%D0%BE%D0%BA%D1%80%D0%B8%D1%81%D1%82%D0%B0%D0%BB%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9%29.jpg/960px-BENQ_MONITOR_%28%D0%96%D0%B8%D0%B4%D0%BA%D0%BE%D0%BA%D1%80%D0%B8%D1%81%D1%82%D0%B0%D0%BB%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9%29.jpg'),
+        (N'CZ-MON34-UW', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Monitor_ultrawide_21_9.jpg/960px-Monitor_ultrawide_21_9.jpg'),
+        (N'CZ-MSE-GAME', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/2023_Mysz_komputerowa_Logitech_G903_Lightspeed.jpg/960px-2023_Mysz_komputerowa_Logitech_G903_Lightspeed.jpg'),
+        (N'CZ-MSE-OPT', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Wired_Mouse_with_white_background.jpg/960px-Wired_Mouse_with_white_background.jpg'),
+        (N'CZ-NB-14-BIZ', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Lenovo_ThinkPad_T14_Gen_2_AMD.jpg/960px-Lenovo_ThinkPad_T14_Gen_2_AMD.jpg'),
+        (N'CZ-NB-15-R7', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Laptop_computer.jpeg/960px-Laptop_computer.jpeg'),
+        (N'CZ-NIC-10G', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Emulex_OCe14102-NX_10gbe_nic.jpg/960px-Emulex_OCe14102-NX_10gbe_nic.jpg'),
+        (N'CZ-NIC-25G', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/An_Intel_82574L_Gigabit_Ethernet_NIC%2C_PCI_Express_x1_card.jpg/960px-An_Intel_82574L_Gigabit_Ethernet_NIC%2C_PCI_Express_x1_card.jpg'),
+        (N'CZ-PASTE-4G', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/2023_Thermal_Grizzly_Kryonaut.jpg/960px-2023_Thermal_Grizzly_Kryonaut.jpg'),
+        (N'CZ-PC-GAME-R5', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Informatique_gaming_pc.jpg/960px-Informatique_gaming_pc.jpg'),
+        (N'CZ-PC-MINI', N'https://upload.wikimedia.org/wikipedia/commons/2/26/Intel_NUC_Mini_PC.jpg'),
+        (N'CZ-PC-OFFICE-I5', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Dell_OptiPlex_990_Small_Form_Factor_desktop_computer.jpg/960px-Dell_OptiPlex_990_Small_Form_Factor_desktop_computer.jpg'),
+        (N'CZ-PSU-1000P', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Kolink-Continuum-1200W-Netzteil_R%C3%BCckseite_20201120_DSC6104.jpg/960px-Kolink-Continuum-1200W-Netzteil_R%C3%BCckseite_20201120_DSC6104.jpg'),
+        (N'CZ-PSU-550B', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/ATX_Computer_power_supply_unit.jpg/960px-ATX_Computer_power_supply_unit.jpg'),
+        (N'CZ-PSU-650G', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Full_modular_ATX_power_supply_unit.jpg/960px-Full_modular_ATX_power_supply_unit.jpg'),
+        (N'CZ-PSU-750G', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Full_modular_ATX_power_supply_unit.jpg/960px-Full_modular_ATX_power_supply_unit.jpg'),
+        (N'CZ-PSU-850G3', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Kolink-Continuum-1200W-Netzteil_R%C3%BCckseite_20201120_DSC6104.jpg/960px-Kolink-Continuum-1200W-Netzteil_R%C3%BCckseite_20201120_DSC6104.jpg'),
+        (N'CZ-RAM-D4-16', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/RAM_Module_%28SDRAM-DDR4%29.jpg/960px-RAM_Module_%28SDRAM-DDR4%29.jpg'),
+        (N'CZ-RAM-D4-8', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/RAM_Module_%28SDRAM-DDR4%29.jpg/960px-RAM_Module_%28SDRAM-DDR4%29.jpg'),
+        (N'CZ-RAM-D5-16', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Micron_MTC40F204681RC48BA1R_20240407_076.jpg/960px-Micron_MTC40F204681RC48BA1R_20240407_076.jpg'),
+        (N'CZ-RAM-D5-32', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Micron_MTC40F204681RC48BA1R_20240407_076.jpg/960px-Micron_MTC40F204681RC48BA1R_20240407_076.jpg'),
+        (N'CZ-RAM-D5-32K', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/2%2A8Go_DDR4_Corsair_-_2018-05-08.jpg/960px-2%2A8Go_DDR4_Corsair_-_2018-05-08.jpg'),
+        (N'CZ-RAM-D5-64K', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/2%2A8Go_DDR4_Corsair_-_2018-05-08.jpg/960px-2%2A8Go_DDR4_Corsair_-_2018-05-08.jpg'),
+        (N'CZ-RAM-SO-D5-16', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Micron_32_GB_DDR5-5600_SO-DIMM_-_front_view.jpg/960px-Micron_32_GB_DDR5-5600_SO-DIMM_-_front_view.jpg'),
+        (N'CZ-RTR-W6', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/TP-Link_AX1500_Wi-Fi_6_Router_Front.jpg/960px-TP-Link_AX1500_Wi-Fi_6_Router_Front.jpg'),
+        (N'CZ-SSD-1T', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Samsung_980_PRO_PCIe_4.0_NVMe_SSD_1TB-top_PNr%C2%B00915.jpg/960px-Samsung_980_PRO_PCIe_4.0_NVMe_SSD_1TB-top_PNr%C2%B00915.jpg'),
+        (N'CZ-SSD-2T', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Western_Digital_SN850X_NVME_solid_state_drive_8TB_front_side.jpg/960px-Western_Digital_SN850X_NVME_solid_state_drive_8TB_front_side.jpg'),
+        (N'CZ-SSD-4T', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Western_Digital_SN850X_NVME_solid_state_drive_8TB_front_side.jpg/960px-Western_Digital_SN850X_NVME_solid_state_drive_8TB_front_side.jpg'),
+        (N'CZ-SSD-500', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/NVMe_SSd.jpg/960px-NVMe_SSd.jpg'),
+        (N'CZ-SSD-SATA-1T', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/SAMSUNG_SATA_SSD_870_QVO_1TB_FRONT.jpg/960px-SAMSUNG_SATA_SSD_870_QVO_1TB_FRONT.jpg'),
+        (N'CZ-SW8-25G', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Netgear_ProSafe_8_Port_Gigabit_Switch_GS108_front.jpeg/960px-Netgear_ProSafe_8_Port_Gigabit_Switch_GS108_front.jpeg'),
+        (N'CZ-USB-CTRL', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Rosewill_RC-505_-_2-Port_USB_3.0_PCI_Express_Card_1_2019-05-15.jpg/960px-Rosewill_RC-505_-_2-Port_USB_3.0_PCI_Express_Card_1_2019-05-15.jpg'),
+        (N'CZ-WIFI6E', N'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/AsusPCE-N15.jpg/960px-AsusPCE-N15.jpg')
+    ) AS seed (Sku, ImageUrl) ON seed.Sku = product.Sku;
+
+COMMIT TRANSACTION;
+GO
+
+SELECT COUNT(*) AS ProductsWithImage
+FROM dbo.Products
+WHERE ImageUrl IS NOT NULL;
+GO

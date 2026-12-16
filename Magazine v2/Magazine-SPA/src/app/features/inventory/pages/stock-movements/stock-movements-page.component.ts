@@ -76,21 +76,24 @@ export class StockMovementsPageComponent implements OnInit, AfterViewInit {
     this.paginator.firstPage();
   }
 
-  movementType(type: number): string {
+  movementType(type: number, sourceType: string | null): string {
+    if (type === 2 && sourceType === 'StorefrontOrder') {
+      return 'Wydanie zewnętrzne (WZ)';
+    }
     return (
       {
         1: 'Korekta ręczna',
-        2: 'Wydanie (WZ / sprzedaż)',
-        3: 'Odbiór wysyłki',
+        2: 'Wydanie międzymagazynowe (MM)',
+        3: 'Przyjęcie międzymagazynowe (MM)',
         4: 'Rezerwacja',
         5: 'Zwolnienie rezerwacji',
         6: 'Korekta',
         7: 'Inwentaryzacja',
-        8: 'Przyjęcie wewnętrzne',
-        9: 'Rozchód wewnętrzny',
-        10: 'Przesunięcie — wydanie',
-        11: 'Przesunięcie — przyjęcie',
-        12: 'Przyjęcie od dostawcy',
+        8: 'Przyjęcie wewnętrzne (PZ)',
+        9: 'Rozchód wewnętrzny (RW)',
+        10: 'Zmiana lokalizacji (ZL): wydanie',
+        11: 'Zmiana lokalizacji (ZL): przyjęcie',
+        12: 'Przyjęcie zewnętrzne (PZ)',
       }[type] ?? `Typ ${type}`
     );
   }

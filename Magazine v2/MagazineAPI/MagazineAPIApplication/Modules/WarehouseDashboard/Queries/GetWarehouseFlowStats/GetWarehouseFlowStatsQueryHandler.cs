@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPIApplication.Modules.WarehouseDashboard;
 
-public sealed class GetWarehouseFlowStatsQueryHandler(
+public class GetWarehouseFlowStatsQueryHandler(
     IRepository<InventoryHistory> inventoryHistoryRepository,
     IRepository<ShipmentHistory> shipmentHistoryRepository,
     IRepository<Location> locationRepository,

@@ -9,8 +9,8 @@ import { StorefrontOrderHistory } from '../../models/storefront.models';
 
 export function printSalesDocument(order: StorefrontOrderHistory): void {
   printPrintDocument({
-    title: order.number,
-    heading: `Wydanie do klienta ${order.number}`,
+    title: `WZ ${order.number}`,
+    heading: `WZ ${order.number}`,
     meta: [
       ['Miejsce wystawienia', order.assignedWarehouseName],
       ['Data zamówienia', formatPrintDate(order.createdOnUtc)],
@@ -29,10 +29,10 @@ export function printSalesDocument(order: StorefrontOrderHistory): void {
       {
         title: 'Nabywca',
         lines: [
-          order.customerName,
+          order.name,
           order.deliveryAddress,
-          order.customerEmail,
-          order.customerPhone,
+          order.email,
+          order.phone,
         ],
       },
     ],

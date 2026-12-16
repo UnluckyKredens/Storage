@@ -8,8 +8,9 @@
 
 <mat-dialog-content>
   <p class="hint">
-    Pozycje poniżej minimum lub optimum w magazynie „{{ data.pageData.warehouse.name }}”. Ilości
-    uzupełniają stan do optimum – możesz je zmienić lub usunąć pozycję.
+    Pozycje wymagające sprawdzenia w magazynie „{{ data.pageData.warehouse.name }}”. Podpowiedź
+    uzupełnia stan do optimum lub do dwukrotności minimum, gdy optimum nie jest ustawione. Jeśli
+    podpowiedź wynosi zero, wpisz potrzebną ilość. Możesz zmienić ilość lub usunąć pozycję.
     @if (data.mode === 'purchase' && data.backorders.length > 0) {
       Kolumna „Dla wysyłek” to ilości, których brakuje do prośb o wysyłkę złożonych do tego
       magazynu.

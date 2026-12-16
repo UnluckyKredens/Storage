@@ -2,7 +2,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Users;
 
-public sealed record UpdateUserCommand(
+public record UpdateUserCommand(
     Guid UserId,
     string Login,
     string FirstName,

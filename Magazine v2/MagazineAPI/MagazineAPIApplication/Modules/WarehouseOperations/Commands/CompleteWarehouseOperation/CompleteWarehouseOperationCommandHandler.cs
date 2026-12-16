@@ -10,7 +10,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.WarehouseOperations;
 
-public sealed class CompleteWarehouseOperationCommandHandler(
+public class CompleteWarehouseOperationCommandHandler(
     IRepository<WarehouseOperation> operationRepository,
     IRepository<Product> productRepository,
     IRepository<UnitOfMeasure> unitRepository,
@@ -165,7 +165,7 @@ public sealed class CompleteWarehouseOperationCommandHandler(
         var reservedBefore = inventory.ReservedQuantity;
         inventory.Quantity += item.Quantity;
         await inventoryRepository.UpdateAsync(inventory, cancellationToken);
-        await RecordMovementAsync(operation, inventory, destinationLocation, StockMovementType.InternalReceipt, quantityBefore, item.Quantity, reservedBefore, 0, "Przyjęcie wewnętrzne PW.", cancellationToken);
+        await RecordMovementAsync(operation, inventory, destinationLocation, StockMovementType.InternalReceipt, quantityBefore, item.Quantity, reservedBefore, 0, "Przyjęcie wewnętrzne PZ.", cancellationToken);
         inventoryChanges.Add(ToInventoryChangedEvent(inventory, item.Quantity));
     }
 
@@ -197,13 +197,13 @@ public sealed class CompleteWarehouseOperationCommandHandler(
     {
         var sourceInventory = await GetExistingInventoryAsync(item.ProductId, sourceLocation.Id, cancellationToken);
         if (sourceInventory.FreeQuantity < item.Quantity)
-            throw new CommandValidationException("Brak wystarczającej dostępnej ilości dla MM.");
+            throw new CommandValidationException("Brak wystarczającej dostępnej ilości dla ZL.");
 
         var sourceQuantityBefore = sourceInventory.Quantity;
         var sourceReservedBefore = sourceInventory.ReservedQuantity;
         sourceInventory.Quantity -= item.Quantity;
         await inventoryRepository.UpdateAsync(sourceInventory, cancellationToken);
-        await RecordMovementAsync(operation, sourceInventory, sourceLocation, StockMovementType.InternalTransferOut, sourceQuantityBefore, -item.Quantity, sourceReservedBefore, 0, "Wydanie MM z lokalizacji źródłowej.", cancellationToken);
+        await RecordMovementAsync(operation, sourceInventory, sourceLocation, StockMovementType.InternalTransferOut, sourceQuantityBefore, -item.Quantity, sourceReservedBefore, 0, "Wydanie ZL z lokalizacji źródłowej.", cancellationToken);
         inventoryChanges.Add(ToInventoryChangedEvent(sourceInventory, -item.Quantity));
 
         var destinationInventory = await GetOrCreateInventoryAsync(item.ProductId, destinationLocation.Id, cancellationToken);
@@ -211,7 +211,7 @@ public sealed class CompleteWarehouseOperationCommandHandler(
         var destinationReservedBefore = destinationInventory.ReservedQuantity;
         destinationInventory.Quantity += item.Quantity;
         await inventoryRepository.UpdateAsync(destinationInventory, cancellationToken);
-        await RecordMovementAsync(operation, destinationInventory, destinationLocation, StockMovementType.InternalTransferIn, destinationQuantityBefore, item.Quantity, destinationReservedBefore, 0, "Przyjęcie MM do lokalizacji docelowej.", cancellationToken);
+        await RecordMovementAsync(operation, destinationInventory, destinationLocation, StockMovementType.InternalTransferIn, destinationQuantityBefore, item.Quantity, destinationReservedBefore, 0, "Przyjęcie ZL do lokalizacji docelowej.", cancellationToken);
         inventoryChanges.Add(ToInventoryChangedEvent(destinationInventory, item.Quantity));
     }
 
@@ -354,7 +354,7 @@ public sealed class CompleteWarehouseOperationCommandHandler(
         {
             case WarehouseOperationType.InternalReceipt:
                 if (item.DestinationLocationId is null || item.Quantity <= 0)
-                    throw new CommandValidationException("PW wymaga lokalizacji docelowej i ilości większej od zera.");
+                    throw new CommandValidationException("PZ wymaga lokalizacji docelowej i ilości większej od zera.");
                 break;
             case WarehouseOperationType.InternalIssue:
                 if (item.SourceLocationId is null || item.Quantity <= 0)
@@ -362,9 +362,9 @@ public sealed class CompleteWarehouseOperationCommandHandler(
                 break;
             case WarehouseOperationType.InternalTransfer:
                 if (item.SourceLocationId is null || item.DestinationLocationId is null || item.Quantity <= 0)
-                    throw new CommandValidationException("MM wymaga obu lokalizacji i ilości większej od zera.");
+                    throw new CommandValidationException("ZL wymaga obu lokalizacji i ilości większej od zera.");
                 if (item.SourceLocationId == item.DestinationLocationId)
-                    throw new CommandValidationException("Lokalizacja źródłowa i docelowa MM muszą być różne.");
+                    throw new CommandValidationException("Lokalizacja źródłowa i docelowa ZL muszą być różne.");
                 break;
             case WarehouseOperationType.Correction:
             case WarehouseOperationType.InventoryCount:
@@ -378,9 +378,9 @@ public sealed class CompleteWarehouseOperationCommandHandler(
 
     private static string DocumentType(WarehouseOperationType type) => type switch
     {
-        WarehouseOperationType.InternalReceipt => "PW",
+        WarehouseOperationType.InternalReceipt => "PZ",
         WarehouseOperationType.InternalIssue => "RW",
-        WarehouseOperationType.InternalTransfer => "MM",
+        WarehouseOperationType.InternalTransfer => "ZL",
         WarehouseOperationType.Correction => "KOR",
         WarehouseOperationType.InventoryCount => "INV",
         _ => "MAG"

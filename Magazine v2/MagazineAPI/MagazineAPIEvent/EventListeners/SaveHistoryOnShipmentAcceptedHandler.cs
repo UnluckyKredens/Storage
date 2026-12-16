@@ -5,7 +5,7 @@ using Mediator;
 
 namespace MagazineAPIEvent.EventListeners;
 
-public sealed class SaveHistoryOnShipmentAcceptedHandler(
+public class SaveHistoryOnShipmentAcceptedHandler(
     IRepository<ShipmentHistory> shipmentHistoryRepository)
     : INotificationHandler<ShipmentAcceptedEvent>
 {

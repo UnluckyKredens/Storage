@@ -8,14 +8,14 @@ namespace MagazineAPI.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public sealed class PurchaseOrdersController(ISender sender) : ControllerBase
+public class PurchaseOrdersController(ISender sender) : ControllerBase
 {
-    public sealed record ApprovePurchaseOrderRequest(
+    public record ApprovePurchaseOrderRequest(
         string InvoiceNumber,
         string PaperDocumentNumber,
         string? Notes);
 
-    public sealed record ReceivePurchaseOrderRequest(
+    public record ReceivePurchaseOrderRequest(
         IReadOnlyCollection<Guid> CheckedItemIds,
         string? Notes);
 

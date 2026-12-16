@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPIApplication.Modules.Inventories;
 
-public sealed class GetInventoriesQueryHandler(
+public class GetInventoriesQueryHandler(
     IRepository<Inventory> inventoryRepository,
     IRepository<Product> productRepository,
     IRepository<Location> locationRepository,

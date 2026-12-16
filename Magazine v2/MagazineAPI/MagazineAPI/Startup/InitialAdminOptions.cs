@@ -1,6 +1,6 @@
 namespace MagazineAPI.Startup;
 
-public sealed class InitialAdminOptions
+public class InitialAdminOptions
 {
     public const string SectionName = "InitialAdmin";
 

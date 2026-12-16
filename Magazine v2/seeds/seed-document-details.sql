@@ -1,5 +1,5 @@
 /*
-  Uzupełnia dane widoczne na wydrukach dokumentów (WZ, zamówienia zewnętrzne, wydania do klienta):
+  Uzupełnia dane widoczne na wydrukach dokumentów (MM, zamówienia zewnętrzne, wydania do klienta):
   pełne adresy i NIP magazynów oraz adresy dostawców, którzy ich nie mają.
 
   Wymaga migracji DocumentDetails (kolumna Warehouses.TaxNumber). Skrypt można uruchamiać wielokrotnie

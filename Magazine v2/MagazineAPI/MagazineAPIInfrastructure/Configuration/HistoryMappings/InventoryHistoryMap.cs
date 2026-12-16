@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace MagazineAPInfrastructure.Persistence.HistoryMappings;
 
-public sealed class InventoryHistoryMap
+public class InventoryHistoryMap
     : IEntityTypeConfiguration<InventoryHistory>
 {
     public void Configure(EntityTypeBuilder<InventoryHistory> builder)

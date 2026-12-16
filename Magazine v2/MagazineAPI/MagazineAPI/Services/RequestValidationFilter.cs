@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace MagazineAPI.Services;
 
-public sealed class RequestValidationFilter : IActionFilter
+public class RequestValidationFilter : IActionFilter
 {
     public void OnActionExecuting(ActionExecutingContext context)
     {
@@ -30,16 +30,15 @@ public sealed class RequestValidationFilter : IActionFilter
                 {
                     "Login" or "FirstName" or "LastName" or "Sku" or "Barcode" or "Code" or "InvoiceNumber" or "PaperDocumentNumber" => 100,
                     "Password" or "CurrentPassword" or "NewPassword" => 128,
-                    "CustomerName" or "Name" => 200,
-                    "Email" or "CustomerEmail" => 255,
-                    "Phone" or "CustomerPhone" or "LocationCode" => 50,
+                    "Name" => 200,
+                    "Email" => 255,
+                    "Phone" or "LocationCode" => 50,
                     "Address" or "DeliveryAddress" => 500,
                     "Description" when value.GetType().Name.Contains("Location", StringComparison.Ordinal) => 500,
-                    "IdempotencyKey" => 64,
                     _ => 1000
                 };
                 if (text.Length > max) throw new CommandValidationException($"Pole {name} może mieć najwyżej {max} znaków.");
-                if (name is "Email" or "CustomerEmail" && text.Length > 0 &&
+                if (name is "Email" && text.Length > 0 &&
                     (!MailAddress.TryCreate(text.Trim(), out var address) || address.Address != text.Trim()))
                     throw new CommandValidationException($"Pole {name} nie zawiera poprawnego adresu e-mail.");
             }

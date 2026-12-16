@@ -1,6 +1,6 @@
 namespace MagazineAPIApplication.Modules.Warehouses;
 
-public sealed record WarehouseView(
+public record WarehouseView(
     Guid Id,
     string Name,
     string? Address,

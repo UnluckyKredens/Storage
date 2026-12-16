@@ -6,7 +6,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Shipments;
 
-public sealed class GetProductByBarcodeQueryHandler(
+public class GetProductByBarcodeQueryHandler(
     IRepository<Product> productRepository,
     IRepository<UnitOfMeasure> unitRepository,
     IRepository<Inventory> inventoryRepository,

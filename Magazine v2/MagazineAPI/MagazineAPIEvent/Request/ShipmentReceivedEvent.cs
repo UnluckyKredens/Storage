@@ -2,7 +2,7 @@ using Mediator;
 
 namespace MagazineAPIEvent.Request;
 
-public sealed record ShipmentReceivedEvent(
+public record ShipmentReceivedEvent(
     Guid ShipmentId,
     Guid SourceWarehouseId,
     Guid DestinationWarehouseId,

@@ -1,3 +1,3 @@
 namespace MagazineAPI.Contracts.Authentication;
 
-public sealed record AuthResponse(string Token);
+public record AuthResponse(string Token);

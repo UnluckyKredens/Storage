@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPIApplication.Modules.Shipments;
 
-public sealed class GetShipmentsQueryHandler(
+public class GetShipmentsQueryHandler(
     IRepository<Shipment> shipmentRepository,
     IRepository<ShipmentItem> shipmentItemRepository,
     IRepository<Product> productRepository,

@@ -2,7 +2,7 @@ using MagazineAPIDomain.Enums;
 
 namespace MagazineAPIApplication.Modules.Contractors;
 
-public sealed record ContractorView(
+public record ContractorView(
     Guid Id,
     string Name,
     string TaxNumber,

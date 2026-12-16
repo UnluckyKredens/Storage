@@ -71,7 +71,8 @@ function renderCart() {
   $('cartLines').innerHTML = lines.map(({ product, quantity }) => `
     <div class="line">
       <span>${esc(product.name)}<br><small>${money(product.price)}</small></span>
-      <input type="number" min="1" max="${product.availableQuantity}" value="${quantity}" data-qty="${product.id}">
+      <input type="number" min="1" max="${product.availableQuantity}" value="${quantity}" aria-label="Ilość: ${esc(product.name)}" data-qty="${product.id}">
+      <button type="button" class="link" data-remove="${product.id}">Usuń</button>
     </div>`).join('') || '<p class="info">Koszyk jest pusty.</p>';
 }
 
@@ -82,6 +83,14 @@ $('products').addEventListener('click', (event) => {
   saveCart();
   event.target.textContent = 'Dodano ✓';
   setTimeout(() => (event.target.textContent = 'Do koszyka'), 1000);
+});
+
+$('cartLines').addEventListener('click', (event) => {
+  const id = event.target.dataset.remove;
+  if (id) {
+    delete cart[id];
+    saveCart();
+  }
 });
 
 $('cartLines').addEventListener('change', (event) => {
@@ -103,13 +112,13 @@ $('checkout').addEventListener('submit', async (event) => {
   try {
     const order = await api('/orders', {
       method: 'POST',
-      body: JSON.stringify({ ...form, items, idempotencyKey: crypto.randomUUID() }),
+      body: JSON.stringify({ ...form, items }),
     });
     cart = {};
     saveCart();
     event.target.reset();
     $('cartLines').innerHTML = `
-      <p class="success">Dziękujemy! Zamówienie <b>${esc(order.number)}</b> zostało przyjęte.</p>
+      <p class="success">Dziękujemy! Zamówienie <b>${esc(order.number)}</b> zostało zapisane. Towar zostanie zarezerwowany, gdy magazyn przejmie zamówienie do realizacji.</p>
       <p>Token do śledzenia zamówienia:</p>
       <p class="token">${esc(order.trackingToken)}</p>`;
     $('token').value = order.trackingToken;
@@ -128,7 +137,7 @@ async function track(token) {
       <p>Zamówienie <b>${esc(order.number)}</b>: <b>${esc(order.status)}</b></p>
       <p>${esc(order.description)}</p>
       ${order.carrierName ? `<p>Przewoźnik: ${esc(order.carrierName)} ${esc(order.carrierTrackingNumber)}</p>` : ''}
-      <ul>${order.items.map((i) => `<li>${esc(i.productName)} × ${i.quantity} – ${money(i.totalPrice)}</li>`).join('')}</ul>
+      <ul>${order.items.map((i) => `<li>${esc(i.productName)} × ${i.quantity} - ${money(i.totalPrice)}</li>`).join('')}</ul>
       <p>Razem: <b>${money(order.totalValue)}</b></p>
       ${order.status === 'Nowe' ? '<button class="link" id="cancel">Anuluj zamówienie</button>' : ''}`;
   } catch (error) {

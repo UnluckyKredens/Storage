@@ -9,7 +9,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.PurchaseOrders;
 
-public sealed class ReceivePurchaseOrderCommandHandler(
+public class ReceivePurchaseOrderCommandHandler(
     IRepository<PurchaseOrder> orderRepository,
     IRepository<PurchaseOrderItem> orderItemRepository,
     IRepository<Inventory> inventoryRepository,
@@ -42,7 +42,7 @@ public sealed class ReceivePurchaseOrderCommandHandler(
         var checkedItemIds = command.CheckedItemIds.ToHashSet();
         var missingItems = items.Where(item => !checkedItemIds.Contains(item.Id)).ToArray();
         if (missingItems.Length > 0)
-            throw new CommandValidationException("Potwierdź wszystkie pozycje z checklisty przed przyjęciem zamówienia.");
+            throw new CommandValidationException("Potwierdź wszystkie pozycje z listy kontrolnej przed przyjęciem zamówienia.");
 
         var inventoryChanges = new List<InventoryChangedEvent>();
         await unitOfWork.ExecuteInTransactionAsync(async ct =>

@@ -140,7 +140,7 @@ export class ReplenishmentOrderModalComponent extends NotifyingError {
       if (product && !lines.has(productId))
         lines.set(productId, this.line(product, 0, 0, backorders));
     }
-    return [...lines.values()].filter((line) => line.quantity > 0);
+    return [...lines.values()];
   }
 
   private line(
@@ -156,7 +156,7 @@ export class ReplenishmentOrderModalComponent extends NotifyingError {
       sku: product.sku,
       available,
       backorder,
-      quantity: Math.ceil((gap + backorder) * 1000) / 1000,
+      quantity: Math.round((gap + backorder) * 1000) / 1000,
       unitPrice: product.purchasePrice,
     };
   }

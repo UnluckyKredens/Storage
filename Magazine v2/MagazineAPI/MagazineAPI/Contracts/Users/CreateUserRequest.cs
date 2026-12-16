@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MagazineAPI.Contracts.Users;
 
-public sealed class CreateUserRequest
+public class CreateUserRequest
 {
     [Required, MaxLength(100)] public string Login { get; init; } = string.Empty;
     [Required, MaxLength(100)] public string FirstName { get; init; } = string.Empty;

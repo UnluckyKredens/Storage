@@ -6,7 +6,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Users;
 
-public sealed class GetUserQueryHandler(IRepository<User> userRepository, IRepository<Role> roleRepository,
+public class GetUserQueryHandler(IRepository<User> userRepository, IRepository<Role> roleRepository,
     IRepository<Warehouse> warehouseRepository, IWarehouseContext warehouseContext)
     : IQueryHandler<GetUserQuery, UserView>
 {

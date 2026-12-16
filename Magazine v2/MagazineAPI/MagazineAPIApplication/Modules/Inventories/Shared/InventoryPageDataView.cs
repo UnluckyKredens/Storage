@@ -1,4 +1,4 @@
 namespace MagazineAPIApplication.Modules.Inventories;
 
-public sealed record InventoryPageDataView(
+public record InventoryPageDataView(
     IReadOnlyList<ProductOption> Products, IReadOnlyList<LocationOption> Locations);

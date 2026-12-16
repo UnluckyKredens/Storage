@@ -2,4 +2,4 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.WarehouseDashboard;
 
-public sealed record GetWarehouseDashboardQuery : IQuery<WarehouseDashboardView>;
+public record GetWarehouseDashboardQuery : IQuery<WarehouseDashboardView>;

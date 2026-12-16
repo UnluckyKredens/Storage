@@ -6,7 +6,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.StockMovements;
 
-public sealed class SaveStockMovementOnStockMovementRecordedHandler(
+public class SaveStockMovementOnStockMovementRecordedHandler(
     IRepository<StockMovement> movementRepository,
     IWarehouseContext currentUser) : INotificationHandler<StockMovementRecordedEvent>
 {

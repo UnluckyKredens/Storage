@@ -7,7 +7,7 @@ using MagazineAPIApplication.Common.Interfaces;
 
 namespace MagazineAPIApplication.Modules.Inventories;
 
-public sealed class DeleteInventoryCommandHandler(
+public class DeleteInventoryCommandHandler(
     IRepository<Inventory> repository,
     IRepository<Location> locationRepository,
     IWarehouseContext warehouseContext,

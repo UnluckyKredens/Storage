@@ -1,6 +1,5 @@
 using MagazineAPI.Authorization;
 using MagazineAPI.Contracts.Roles;
-using MagazineAPIApplication.Common.Exceptions;
 using MagazineAPIApplication.Modules.Roles;
 using MagazineAPIDomain.Authorization;
 using Mediator;
@@ -11,10 +10,9 @@ namespace MagazineAPI.Controllers;
 [ApiController]
 [HasPermission(PermissionCodes.RolesManage)]
 [Route("api/[controller]")]
-public sealed class RolesController(ISender sender) : ControllerBase
+public class RolesController(ISender sender) : ControllerBase
 {
     [HttpGet]
-    [ProducesResponseType<IReadOnlyList<RoleResponse>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<RoleResponse>>> GetRoles(
         CancellationToken cancellationToken)
     {
@@ -51,7 +49,6 @@ public sealed class RolesController(ISender sender) : ControllerBase
     }
 
     [HttpGet("permissions")]
-    [ProducesResponseType<IReadOnlyList<PermissionResponse>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<PermissionResponse>>> GetPermissions(
         CancellationToken cancellationToken)
     {
@@ -63,30 +60,16 @@ public sealed class RolesController(ISender sender) : ControllerBase
     }
 
     [HttpPut("{roleId:guid}/permissions")]
-    [ProducesResponseType<RoleResponse>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<RoleResponse>> UpdatePermissions(
         Guid roleId,
         [FromBody] UpdateRolePermissionsRequest request,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            var role = await sender.Send(
-                new UpdateRolePermissionsCommand(roleId, request.PermissionCodes),
-                cancellationToken);
+        var role = await sender.Send(
+            new UpdateRolePermissionsCommand(roleId, request.PermissionCodes),
+            cancellationToken);
 
-            return Ok(ToResponse(role));
-        }
-        catch (ResourceNotFoundException exception)
-        {
-            return NotFound(new { message = exception.Message });
-        }
-        catch (CommandValidationException exception)
-        {
-            return BadRequest(new { message = exception.Message });
-        }
+        return Ok(ToResponse(role));
     }
 
     private static RoleResponse ToResponse(RolePermissionsResult role)

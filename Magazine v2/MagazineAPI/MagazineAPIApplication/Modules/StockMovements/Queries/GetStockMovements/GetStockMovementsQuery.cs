@@ -2,7 +2,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.StockMovements;
 
-public sealed record GetStockMovementsQuery(
+public record GetStockMovementsQuery(
     Guid? ProductId = null,
     Guid? WarehouseId = null,
     Guid? SourceId = null,

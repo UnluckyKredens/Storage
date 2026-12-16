@@ -95,7 +95,6 @@ export class StorefrontPackingPageComponent implements OnInit {
 
   load(): void {
     this.loading.set(true);
-    // Pula zawiera dane klientów z całej sieci, więc API udostępnia ją tylko osobom, które mogą przejmować zamówienia.
     if (this.canPack) {
       this.service.getPool().subscribe({
         next: (pool) => this.pool.set(pool),
@@ -127,9 +126,7 @@ export class StorefrontPackingPageComponent implements OnInit {
     this.service.claim(row.id).subscribe({
       next: () => {
         this.processing.set(null);
-        this.notification.success(
-          'Zamówienie przyjęte przez Twój magazyn. Towar został zarezerwowany.',
-        );
+        this.notification.success('Twój magazyn przejął zamówienie. Towar został zarezerwowany.');
         this.load();
       },
       error: (error: HttpErrorResponse) => {
@@ -211,7 +208,7 @@ export class StorefrontPackingPageComponent implements OnInit {
       ],
       parties: [
         { title: 'Magazyn', lines: [row.assignedWarehouseName] },
-        { title: 'Klient', lines: [row.customerName, row.deliveryAddress, row.customerEmail] },
+        { title: 'Klient', lines: [row.name, row.deliveryAddress, row.email] },
       ],
       columns: [
         { label: 'Lp.', width: '36px', align: 'center' },

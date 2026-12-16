@@ -7,7 +7,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Authentication;
 
-public sealed class LoginUserCommandHandler(
+public class LoginUserCommandHandler(
     IRepository<User> userRepository,
     IRepository<Role> roleRepository,
     IPasswordHashingService passwordHashingService,
@@ -24,7 +24,6 @@ public sealed class LoginUserCommandHandler(
         var user = await userRepository.FirstOrDefaultAsync(
             candidate => candidate.Login == loginOrEmail || candidate.Email == normalizedEmail,
             cancellationToken);
-        // Zawsze wykonujemy kosztowną weryfikację hasła, by czas odpowiedzi nie zdradzał, czy login istnieje.
         var passwordValid = passwordHashingService.VerifyPassword(
             command.Password, user?.PasswordHash ?? DummyPasswordHash);
         if (user is null || !passwordValid)

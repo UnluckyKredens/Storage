@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPI.Services;
 
-public sealed class DocumentNumberGenerator(AppDbContext dbContext, MagazineAPIDomain.Repositories.IUnitOfWork unitOfWork) : IDocumentNumberGenerator
+public class DocumentNumberGenerator(AppDbContext dbContext, MagazineAPIDomain.Repositories.IUnitOfWork unitOfWork) : IDocumentNumberGenerator
 {
     public async Task<string> GenerateAsync(
         Guid warehouseId,
@@ -28,12 +28,12 @@ public sealed class DocumentNumberGenerator(AppDbContext dbContext, MagazineAPID
         {
             var warehouse = await dbContext.Warehouses
                 .AsNoTracking()
-                .SingleOrDefaultAsync(item => item.Id == warehouseId, cancellationToken)
+                .SingleOrDefaultAsync(item => item.Id == warehouseId, ct)
                 ?? throw new InvalidOperationException("Magazyn do numeracji dokumentu nie istnieje.");
 
             var sequence = await dbContext.DocumentNumberSequences
                 .FromSqlInterpolated($"SELECT * FROM [DocumentNumberSequences] WITH (UPDLOCK, ROWLOCK) WHERE [WarehouseId] = {warehouseId} AND [DocumentType] = {normalizedType} AND [Year] = {year}")
-                .SingleOrDefaultAsync(cancellationToken);
+                .SingleOrDefaultAsync(ct);
 
             if (sequence is null)
             {
@@ -46,13 +46,13 @@ public sealed class DocumentNumberGenerator(AppDbContext dbContext, MagazineAPID
                     LastNumber = 0,
                     UpdatedOnUtc = utcNow
                 };
-                await dbContext.DocumentNumberSequences.AddAsync(sequence, cancellationToken);
+                await dbContext.DocumentNumberSequences.AddAsync(sequence, ct);
             }
 
             sequence.LastNumber += 1;
             sequence.UpdatedOnUtc = utcNow;
 
-            await dbContext.SaveChangesAsync(cancellationToken);
+            await dbContext.SaveChangesAsync(ct);
             var otherWarehouses = await dbContext.Warehouses
                 .AsNoTracking()
                 .Where(item => item.Id != warehouseId)
@@ -67,20 +67,35 @@ public sealed class DocumentNumberGenerator(AppDbContext dbContext, MagazineAPID
         var prefix = Slug(warehouse.Name);
         if (prefix.Length == 0)
             prefix = "MAG";
-        return others.Any(other => Slug(other.Name) == prefix)
-            ? $"{prefix}-{warehouse.Id.ToString("N")[..4].ToUpperInvariant()}"
-            : prefix;
+
+        var prefixIsShared = others.Any(other => Slug(other.Name) == prefix);
+        if (!prefixIsShared)
+            return prefix;
+
+        var idStart = warehouse.Id.ToString("N").Substring(0, 4).ToUpperInvariant();
+        return $"{prefix}-{idStart}";
     }
 
     private static string Slug(string name)
     {
         var head = name.Split(new[] { " – ", " - ", " — " }, StringSplitOptions.None)[0];
-        var letters = head.Normalize(NormalizationForm.FormD)
-            .Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
-            .Select(c => c == 'ł' ? 'l' : c == 'Ł' ? 'L' : c)
-            .Where(char.IsLetterOrDigit)
-            .Take(16);
-        return new string(letters.ToArray()).ToUpperInvariant();
+        var result = new StringBuilder();
+        foreach (var character in head.Normalize(NormalizationForm.FormD))
+        {
+            if (result.Length == 16)
+                break;
+            if (CharUnicodeInfo.GetUnicodeCategory(character) == UnicodeCategory.NonSpacingMark)
+                continue;
+
+            var letter = character;
+            if (letter == 'ł') letter = 'l';
+            if (letter == 'Ł') letter = 'L';
+
+            if (char.IsLetterOrDigit(letter))
+                result.Append(letter);
+        }
+
+        return result.ToString().ToUpperInvariant();
     }
 
     private static string NormalizeDocumentType(string value)
@@ -92,9 +107,9 @@ public sealed class DocumentNumberGenerator(AppDbContext dbContext, MagazineAPID
             .Take(20)
             .ToArray());
 
-        return normalized.Length == 0
-            ? throw new InvalidOperationException("Typ dokumentu nie zawiera znaków do numeracji.")
-            : normalized;
-    }
+        if (normalized.Length == 0)
+            throw new InvalidOperationException("Typ dokumentu nie zawiera znaków do numeracji.");
 
+        return normalized;
+    }
 }

@@ -16,7 +16,7 @@
       </ng-container>
       <ng-container matColumnDef="type">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Typ</th>
-        <td mat-cell *matCellDef="let row">{{ movementType(row.type) }}</td>
+        <td mat-cell *matCellDef="let row">{{ movementType(row.type, row.sourceType) }}</td>
       </ng-container>
       <ng-container matColumnDef="productName">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Produkt</th>

@@ -6,7 +6,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.PurchaseOrders;
 
-public sealed class GetPurchaseOrderQueryHandler(
+public class GetPurchaseOrderQueryHandler(
     IRepository<PurchaseOrder> orderRepository,
     IRepository<PurchaseOrderItem> orderItemRepository,
     IRepository<Product> productRepository,

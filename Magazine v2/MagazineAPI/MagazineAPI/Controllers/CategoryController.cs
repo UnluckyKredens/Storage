@@ -9,7 +9,7 @@ namespace MagazineAPI.Controllers;
 [ApiController]
 [HasPermission(PermissionCodes.DictionariesManage)]
 [Route("api/[controller]")]
-public sealed class CategoryController(ISender sender) : ControllerBase
+public class CategoryController(ISender sender) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<CategoryView>>> GetAll(CancellationToken cancellationToken)

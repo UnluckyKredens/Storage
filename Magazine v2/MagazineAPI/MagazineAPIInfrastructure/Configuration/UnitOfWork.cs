@@ -4,10 +4,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPInfrastructure.Persistence;
 
-public sealed class UnitOfWork(AppDbContext dbContext) : IUnitOfWork
+public class UnitOfWork(AppDbContext dbContext) : IUnitOfWork
 {
-    // Limit czekania musi być krótszy niż domyślny CommandTimeout (30 s) – inaczej klient zerwie polecenie wcześniej
-    // i zamiast czytelnego błędu 51001 pojawi się timeout SQL. Krótkie czekanie ogranicza też liczbę zajętych połączeń z puli.
     public async Task LockAsync(string resource, CancellationToken cancellationToken = default)
     {
         if (dbContext.Database.CurrentTransaction is null)

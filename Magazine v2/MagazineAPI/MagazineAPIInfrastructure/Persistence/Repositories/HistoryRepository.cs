@@ -7,7 +7,7 @@ using System.Text.Json;
 
 namespace MagazineAPInfrastructure.Persistence.Repositories;
 
-public sealed class HistoryRepository<TEntity>(HistoryDbContext dbContext, AppDbContext operationalContext) : IRepository<TEntity>
+public class HistoryRepository<TEntity>(HistoryDbContext dbContext, AppDbContext operationalContext) : IRepository<TEntity>
     where TEntity : class
 {
     private readonly DbSet<TEntity> _dbSet = dbContext.Set<TEntity>();

@@ -10,7 +10,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Shipments;
 
-public sealed class CreateShipmentCommandHandler(
+public class CreateShipmentCommandHandler(
     IRepository<Shipment> shipmentRepository,
     IRepository<Product> productRepository,
     IRepository<Warehouse> warehouseRepository,
@@ -65,7 +65,7 @@ public sealed class CreateShipmentCommandHandler(
             {
                 var first = group.First();
                 if (group.Sum(item => item.Quantity) > QuantityRules.MaxQuantity)
-                    throw new CommandValidationException($"Ilość nie może przekraczać {QuantityRules.MaxQuantity:N0}.");
+                    throw new CommandValidationException($"Ilość nie może przekraczać {QuantityRules.MaxQuantityText}.");
                 return new ShipmentItem
                 {
                     Id = Guid.NewGuid(),
@@ -80,7 +80,7 @@ public sealed class CreateShipmentCommandHandler(
         var shipment = new Shipment
         {
             Id = Guid.NewGuid(),
-            Number = await numberGenerator.GenerateAsync(sourceWarehouse.Id, "WZ", now, cancellationToken),
+            Number = await numberGenerator.GenerateAsync(sourceWarehouse.Id, "MM", now, cancellationToken),
             SourceWarehouseId = sourceWarehouse.Id,
             DestinationWarehouseId = destinationWarehouse.Id,
             CreatedByUserId = currentUser.UserId,
@@ -153,5 +153,5 @@ public sealed class CreateShipmentCommandHandler(
 
     private static string NormalizeBarcode(string? barcode) => barcode?.Trim() ?? string.Empty;
 
-    private sealed record ResolvedShipmentItem(Product Product, string Barcode, decimal Quantity);
+    private record ResolvedShipmentItem(Product Product, string Barcode, decimal Quantity);
 }

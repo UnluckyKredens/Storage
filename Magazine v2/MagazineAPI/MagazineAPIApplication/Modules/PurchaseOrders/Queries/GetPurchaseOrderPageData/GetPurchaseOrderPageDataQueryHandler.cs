@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPIApplication.Modules.PurchaseOrders;
 
-public sealed class GetPurchaseOrderPageDataQueryHandler(
+public class GetPurchaseOrderPageDataQueryHandler(
     IRepository<Warehouse> warehouseRepository,
     IRepository<Contractor> contractorRepository,
     IRepository<Product> productRepository,

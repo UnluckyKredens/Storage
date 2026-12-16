@@ -69,7 +69,6 @@ export class AccountService {
     return this.userRequest;
   }
 
-  /** Loads the user and permissions for a page; shows a snackbar if either request fails. */
   ensureLoaded(): void {
     forkJoin([this.load(), this.loadPermissions()]).subscribe({
       error: () => this.notification.error('Nie udało się pobrać danych konta i uprawnień.'),
@@ -77,7 +76,6 @@ export class AccountService {
   }
 
   loadWarehouses(): Observable<WarehouseOption[]> {
-    // Równoległe wywołania (pasek nawigacji i strona) współdzielą jedno żądanie.
     if (this.warehousesRequest) return this.warehousesRequest;
     this.warehousesRequest = this.http
       .get<WarehouseOption[]>(`${environment.apiUrl}/Warehouses`)
@@ -112,15 +110,13 @@ export class AccountService {
       }>(`${environment.apiUrl}/Auth/me/permissions`)
       .pipe(
         tap((response) => {
-          this.permissionNames.set(
-            Object.fromEntries((response.permissions ?? []).map((item) => [item.code, item.name])),
-          );
-        }),
-        map((response) => response.permissionCodes),
-        tap((codes) => {
-          this.permissionCodes.set(codes);
+          const names: Record<string, string> = {};
+          for (const item of response.permissions ?? []) names[item.code] = item.name;
+          this.permissionNames.set(names);
+          this.permissionCodes.set(response.permissionCodes);
           this.permissionsLoaded = true;
         }),
+        map((response) => response.permissionCodes),
         finalize(() => (this.permissionsRequest = null)),
         shareReplay(1),
       );

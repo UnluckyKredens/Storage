@@ -7,7 +7,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Users;
 
-public sealed class UpdateUserCommandHandler(
+public class UpdateUserCommandHandler(
     IRepository<User> userRepository,
     IRepository<Role> roleRepository,
     IRepository<Warehouse> warehouseRepository,

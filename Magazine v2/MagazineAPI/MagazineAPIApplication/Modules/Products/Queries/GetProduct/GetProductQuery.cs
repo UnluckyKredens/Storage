@@ -3,4 +3,4 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Products;
 
-public sealed record GetProductQuery(Guid Id) : IQuery<ProductReadModel>;
+public record GetProductQuery(Guid Id) : IQuery<ProductReadModel>;

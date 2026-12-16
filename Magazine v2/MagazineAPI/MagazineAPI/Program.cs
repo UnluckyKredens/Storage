@@ -72,7 +72,6 @@ builder.Services.AddMediator(opt =>
 builder.Services.AddScoped(typeof(IPipelineBehavior<,>), typeof(CommandTransactionBehavior<,>));
 builder.Services.AddScoped(typeof(IPipelineBehavior<,>), typeof(AuditBehavior<,>));
 builder.Services.AddHostedService<HistoryOutboxProcessor>();
-builder.Services.AddHostedService<StorefrontReservationExpiryWorker>();
 builder.Services.AddScoped<StorefrontOrderService>();
 
 builder.Services.AddCors(options =>
@@ -80,22 +79,28 @@ builder.Services.AddCors(options =>
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    foreach (var (name, limit) in new[] { ("login", 10), ("checkout", 20), ("tracking", 120) })
-        options.AddPolicy(name, context => RateLimitPartition.GetFixedWindowLimiter(
-            context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
-            { PermitLimit = limit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true }));
+    options.AddPolicy("login", context => LimitPerMinute(context, 10));
+    options.AddPolicy("checkout", context => LimitPerMinute(context, 20));
+    options.AddPolicy("tracking", context => LimitPerMinute(context, 120));
 });
+
+RateLimitPartition<string> LimitPerMinute(HttpContext context, int limit)
+{
+    var clientAddress = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+    return RateLimitPartition.GetFixedWindowLimiter(clientAddress, _ => new FixedWindowRateLimiterOptions
+    {
+        PermitLimit = limit,
+        Window = TimeSpan.FromMinutes(1),
+        QueueLimit = 0,
+        AutoReplenishment = true
+    });
+}
 
 var jwtSection = builder.Configuration.GetSection(JwtOptions.SectionName);
 builder.Services.Configure<JwtOptions>(jwtSection);
 
 var jwtOptions = jwtSection.Get<JwtOptions>()
     ?? throw new InvalidOperationException("Brak konfiguracji sekcji JWT.");
-
-if (string.IsNullOrWhiteSpace(jwtOptions.SecretKey))
-{
-    throw new InvalidOperationException("Klucz JWT nie może być pusty.");
-}
 
 var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SecretKey));
 
@@ -182,6 +187,7 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
     var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
     context.Response.StatusCode = exception switch
     {
+        UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
         ResourceNotFoundException => StatusCodes.Status404NotFound,
         ResourceConflictException => StatusCodes.Status409Conflict,
         CommandValidationException => StatusCodes.Status400BadRequest,
@@ -197,13 +203,13 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
         context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("ErrorHandler")
             .LogError(exception, "Nieobsłużony błąd w {Method} {Path}", context.Request.Method, context.Request.Path);
 
-    var message = context.Response.StatusCode == StatusCodes.Status500InternalServerError
-        ? "Wystąpił błąd serwera."
-        : context.Response.StatusCode == StatusCodes.Status503ServiceUnavailable
-            ? "Serwer jest chwilowo przeciążony. Spróbuj ponownie za chwilę."
-        : exception is DbUpdateException
-            ? "Dane są powiązane z innymi rekordami lub naruszają ograniczenia bazy."
-            : exception?.Message;
+    var message = exception?.Message;
+    if (context.Response.StatusCode == StatusCodes.Status500InternalServerError)
+        message = "Wystąpił błąd serwera.";
+    else if (context.Response.StatusCode == StatusCodes.Status503ServiceUnavailable)
+        message = "Serwer jest chwilowo przeciążony. Spróbuj ponownie za chwilę.";
+    else if (exception is DbUpdateException)
+        message = "Dane są powiązane z innymi rekordami lub naruszają ograniczenia bazy.";
 
     await context.Response.WriteAsJsonAsync(new { message });
 }));

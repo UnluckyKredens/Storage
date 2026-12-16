@@ -6,7 +6,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Locations;
 
-public sealed class DeleteLocationCommandHandler(
+public class DeleteLocationCommandHandler(
     IRepository<Location> repository,
     IRepository<Inventory> dependentRepository,
     IWarehouseContext warehouseContext)

@@ -6,14 +6,13 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.UnitsOfMeasure;
 
-public sealed class SaveUnitOfMeasureCommandHandler(IRepository<UnitOfMeasure> repository, IRepository<Product> productRepository)
+public class SaveUnitOfMeasureCommandHandler(IRepository<UnitOfMeasure> repository, IRepository<Product> productRepository)
     : ICommandHandler<SaveUnitOfMeasureCommand, UnitOfMeasureView>
 {
     public async ValueTask<UnitOfMeasureView> Handle(SaveUnitOfMeasureCommand command, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(command.Name)) throw new CommandValidationException("Pole Name jest wymagane.");
         if (string.IsNullOrWhiteSpace(command.Symbol)) throw new CommandValidationException("Pole Symbol jest wymagane.");
-
 
         var name = command.Name.Trim();
         var symbol = command.Symbol.Trim();

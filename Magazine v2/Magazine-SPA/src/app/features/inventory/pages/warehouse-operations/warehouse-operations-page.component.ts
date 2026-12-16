@@ -57,9 +57,9 @@ export class WarehouseOperationsPageComponent implements OnInit {
 
   readonly displayedColumns = ['number', 'type', 'warehouseName', 'completedOnUtc', 'items'];
   readonly operationTypes: OperationTypeOption[] = [
-    { value: 1, label: 'PW' },
+    { value: 1, label: 'PZ' },
     { value: 2, label: 'RW' },
-    { value: 3, label: 'MM' },
+    { value: 3, label: 'ZL' },
     { value: 4, label: 'Korekta' },
     { value: 5, label: 'Inwentaryzacja' },
   ];
@@ -223,9 +223,9 @@ export class WarehouseOperationsPageComponent implements OnInit {
   operationTypeLabel(type: string): string {
     return (
       {
-        InternalReceipt: 'PW',
+        InternalReceipt: 'PZ',
         InternalIssue: 'RW',
-        InternalTransfer: 'MM',
+        InternalTransfer: 'ZL',
         Correction: 'Korekta',
         InventoryCount: 'Inwentaryzacja',
       }[type] ?? type

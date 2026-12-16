@@ -1,6 +1,6 @@
 namespace MagazineAPIApplication.Modules.WarehouseDashboard;
 
-public sealed record ProductSalesView(
+public record ProductSalesView(
     Guid ProductId,
     string ProductName,
     string Sku,
@@ -9,7 +9,7 @@ public sealed record ProductSalesView(
     int OrderCount,
     decimal StockQuantity);
 
-public sealed record ProductSalesStatsView(
+public record ProductSalesStatsView(
     int Days,
     DateTime FromUtc,
     DateTime ToUtc,

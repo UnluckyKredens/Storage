@@ -14,18 +14,12 @@ using Mediator;
 
 namespace MagazineAPI.Services;
 
-/// <summary>
-/// Zapisuje wpis audytu dla komend administracyjnych (użytkownicy, role, uprawnienia, katalog, magazyny, logowanie).
-/// Operacje magazynowe (stany, dokumenty, wysyłki, zamówienia) same zapisują bardziej szczegółowe wpisy.
-/// W podsumowaniu nigdy nie trafiają hasła ani inne pola poza nazwą/kodem obiektu.
-/// </summary>
-public sealed class AuditBehavior<TMessage, TResponse>(IAuditLogWriter auditLogWriter)
+public class AuditBehavior<TMessage, TResponse>(IAuditLogWriter auditLogWriter)
     : IPipelineBehavior<TMessage, TResponse> where TMessage : IMessage
 {
-    private sealed record Rule(
+    private record Rule(
         string Entity, string? FixedAction, string Description, string IdProperty = "Id", bool ActorIsEntity = false);
 
-    // Klucze oparte na typach: zmiana nazwy komendy daje błąd kompilacji zamiast cichego wyłączenia audytu.
     private static readonly Dictionary<string, Rule> Rules = new()
     {
         [typeof(SaveProductCommand).Name] = new("Product", null, "produkt", "ProductId"),
@@ -52,7 +46,6 @@ public sealed class AuditBehavior<TMessage, TResponse>(IAuditLogWriter auditLogW
         [typeof(LoginUserCommand).Name] = new("Auth", "Login", "logowanie", ActorIsEntity: true)
     };
 
-    /// <summary>Nazwy komend objętych audytem (do testu, że każda reguła wskazuje istniejącą komendę).</summary>
     public static IReadOnlyCollection<string> AuditedCommandNames => Rules.Keys;
 
     private static readonly string[] ResponseIdProperties = ["Id", "ProductId", "UserId"];
@@ -68,11 +61,11 @@ public sealed class AuditBehavior<TMessage, TResponse>(IAuditLogWriter auditLogW
         var action = rule.FixedAction ?? (commandId is null ? "Create" : "Update");
         var entityId = commandId ?? ReadId(response);
         var label = ReadLabel(message);
+        var labelPart = label is null ? string.Empty : $" „{label}”";
         var summary = rule.Entity == "Auth"
             ? $"Zalogowano użytkownika {label}."
-            : $"{ActionVerb(action)} {rule.Description}{(label is null ? string.Empty : $" „{label}”")}.";
+            : $"{ActionVerb(action)} {rule.Description}{labelPart}.";
 
-        // Przy logowaniu nikt nie jest jeszcze uwierzytelniony, więc sprawcą jest użytkownik, którego dotyczy wpis.
         var actorId = rule.ActorIsEntity ? entityId : null;
         await auditLogWriter.RecordAsync(
             new AuditLogRecord(action, rule.Entity, entityId?.ToString(), summary, UserId: actorId), cancellationToken);

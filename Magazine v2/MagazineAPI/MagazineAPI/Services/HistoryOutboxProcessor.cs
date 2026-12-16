@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPI.Services;
 
-public sealed class HistoryOutboxProcessor(IServiceScopeFactory scopes, ILogger<HistoryOutboxProcessor> logger)
+public class HistoryOutboxProcessor(IServiceScopeFactory scopes, ILogger<HistoryOutboxProcessor> logger)
     : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -51,7 +51,6 @@ public sealed class HistoryOutboxProcessor(IServiceScopeFactory scopes, ILogger<
             }
             catch (JsonException ex)
             {
-                // Wiadomość nieodwracalnie uszkodzona nie może blokować całej kolejki historii.
                 logger.LogError(ex, "Pominięto uszkodzoną wiadomość outboxa {MessageId}.", message.Id);
             }
             try
@@ -60,7 +59,6 @@ public sealed class HistoryOutboxProcessor(IServiceScopeFactory scopes, ILogger<
             }
             catch (DbUpdateException ex) when (IsPermanentConstraintError(ex))
             {
-                // Błąd ograniczeń bazy historii dla jednej wiadomości (po wyczerpaniu ponowień) nie może blokować kolejki.
                 logger.LogError(ex, "Pominięto wiadomość outboxa {MessageId}, której nie da się zapisać w historii.", message.Id);
             }
             message.ProcessedOnUtc = DateTime.UtcNow;
@@ -70,8 +68,21 @@ public sealed class HistoryOutboxProcessor(IServiceScopeFactory scopes, ILogger<
         return messages.Length;
     }
 
-    // Tylko trwałe błędy danych (klucz, ograniczenie, obcięcie) kwalifikują wiadomość do pominięcia.
-    // Błędy środowiskowe (brak miejsca, utrata połączenia) zostawiają ją w kolejce do ponowienia.
-    private static bool IsPermanentConstraintError(DbUpdateException exception) =>
-        exception.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 or 547 or 515 or 8152 };
+    private const int DuplicateIndexKey = 2601;
+    private const int DuplicatePrimaryKey = 2627;
+    private const int ConstraintConflict = 547;
+    private const int NullNotAllowed = 515;
+    private const int TextTooLong = 8152;
+    private const int TextTooLongWithColumnName = 2628;
+
+    private static bool IsPermanentConstraintError(DbUpdateException exception)
+    {
+        if (exception.InnerException is OverflowException)
+            return true;
+        if (exception.InnerException is not Microsoft.Data.SqlClient.SqlException sqlException)
+            return false;
+
+        return sqlException.Number is DuplicateIndexKey or DuplicatePrimaryKey or ConstraintConflict or NullNotAllowed
+            or TextTooLong or TextTooLongWithColumnName;
+    }
 }

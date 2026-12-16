@@ -5,7 +5,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Categories;
 
-public sealed class DeleteCategoryCommandHandler(IRepository<Category> repository, IRepository<Product> productRepository)
+public class DeleteCategoryCommandHandler(IRepository<Category> repository, IRepository<Product> productRepository)
     : ICommandHandler<DeleteCategoryCommand, bool>
 {
     public async ValueTask<bool> Handle(DeleteCategoryCommand command, CancellationToken cancellationToken)

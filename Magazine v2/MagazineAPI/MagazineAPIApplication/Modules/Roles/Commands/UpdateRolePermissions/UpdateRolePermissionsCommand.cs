@@ -3,6 +3,6 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Roles;
 
-public sealed record UpdateRolePermissionsCommand(
+public record UpdateRolePermissionsCommand(
     Guid RoleId,
     IReadOnlyCollection<string> PermissionCodes) : ICommand<RolePermissionsResult>;

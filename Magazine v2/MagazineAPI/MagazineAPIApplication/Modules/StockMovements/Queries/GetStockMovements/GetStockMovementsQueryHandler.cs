@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPIApplication.Modules.StockMovements;
 
-public sealed class GetStockMovementsQueryHandler(
+public class GetStockMovementsQueryHandler(
     IRepository<StockMovement> movementRepository,
     IRepository<Product> productRepository,
     IRepository<Location> locationRepository,

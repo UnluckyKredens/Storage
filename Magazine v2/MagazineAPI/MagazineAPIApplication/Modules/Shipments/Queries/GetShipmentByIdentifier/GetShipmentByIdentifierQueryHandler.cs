@@ -6,7 +6,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Shipments;
 
-public sealed class GetShipmentByIdentifierQueryHandler(
+public class GetShipmentByIdentifierQueryHandler(
     IRepository<Shipment> shipmentRepository,
     IRepository<ShipmentItem> shipmentItemRepository,
     IRepository<Product> productRepository,

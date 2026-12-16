@@ -7,7 +7,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Authentication;
 
-public sealed class UpdateOwnAccountCommandHandler(
+public class UpdateOwnAccountCommandHandler(
     IRepository<User> userRepository,
     IRepository<Role> roleRepository,
     IRepository<Warehouse> warehouseRepository,

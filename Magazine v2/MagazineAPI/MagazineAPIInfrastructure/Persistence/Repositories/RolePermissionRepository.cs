@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPInfrastructure.Persistence.Repositories;
 
-public sealed class RolePermissionRepository(AppDbContext dbContext) : IRolePermissionRepository
+public class RolePermissionRepository(AppDbContext dbContext) : IRolePermissionRepository
 {
     public async Task<IReadOnlyList<Role>> GetRolesWithPermissionsAsync(
         CancellationToken cancellationToken = default)

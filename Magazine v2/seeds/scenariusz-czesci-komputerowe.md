@@ -109,7 +109,7 @@ Sklep (`StorefrontDemo` albo `sw.js`) składa zamówienia bez logowania:
 
 **Reguła realizacji** (warto ją pokazać, bo jest nieoczywista): zamówienie musi być spakowane w całości z jednego magazynu. Nowe zamówienie
 nie jest przypisane i nie rezerwuje towaru, tylko trafia do **puli**; magazyn, który może je spakować w całości, **przejmuje** je przyciskiem
-(dopiero wtedy powstaje rezerwacja). Nieprzejęte zamówienie wygasa po 24 godzinach.
+(dopiero wtedy powstaje rezerwacja). Nieprzejęte zamówienie czeka w puli bez terminu.
 
 Pakowanie: aktywny magazyn Gdańsk → Pakowanie → pula → **Przyjmij do realizacji** (przejęcie zamówienia i rezerwacja towaru) → **Spakuj** → (w *Zamówienia sklepu*) **Przekaż kurierowi** z podaniem przewoźnika. Po spakowaniu `CZ-GPU-RTX4060` w Gdańsku spada
 do 14, a `CZ-RAM-D5-16` do 59. Klient widzi status po tokenie śledzenia (64 znaki, który dostaje po zakupie).
@@ -130,7 +130,7 @@ Gdańsk z alertami „poniżej minimum" to naturalny sygnał do zamówienia kole
 **Prośba o wysyłkę** (Wysyłki → Prośba o wysyłkę), aktywny magazyn **Poznań**: 8 × `CZ-GPU-RTX4070S` i 10 × `CZ-GPU-RTX4060`.
 Ponieważ Gdańsk jest **hubem**, prośba zawsze trafia do niego (a nie do Krakowa). Prośba pojawia się w Gdańsku jako wysyłka „Oczekuje na akceptację".
 Gdy hub ma za mało towaru (np. `CZ-GPU-RTX4070S` zostało 6 szt., a prośba dotyczy 8), rezerwacja jest **częściowa**, a brakująca część widnieje na dashboardzie
-jako zaległość („Towar czeka na dostawę"); akceptacja jest możliwa dopiero po uzupełnieniu stanu (zamówienie zewnętrzne lub PW). Po uzupełnieniu:
+jako zaległość („Towar czeka na dostawę"); akceptacja jest możliwa dopiero po uzupełnieniu stanu (zamówienie zewnętrzne lub PZ). Po uzupełnieniu:
 zaakceptuj, spakuj, wyślij w Gdańsku i przyjmij w Poznaniu. Wtedy `CZ-GPU-RTX4070S` w Poznaniu rośnie z 10 do 18, a `CZ-GPU-RTX4060` z 25 do 35.
 
 Prośba, której hub nie pokrywa, **nie kończy się błędem** (to różnica względem magazynów bez huba): powstaje częściowa rezerwacja i zaległość.
@@ -138,28 +138,28 @@ Komunikat „Nie znaleziono magazynu z pełnym zapotrzebowaniem dla tej prośby.
 
 ## 5. Operacje wewnętrzne w Krakowie
 
-Aktywny magazyn **Kraków**, Dokumenty PW/RW/MM:
+Aktywny magazyn **Kraków**, Dokumenty PZ/RW/ZL:
 
-1. **MM (przesunięcie)** `CZ-GPU-RTX4060` z `REC-01` do `A-01`, 60 szt. → błąd „Brak wystarczającej dostępnej ilości dla MM.".
+1. **ZL (zmiana lokalizacji)** `CZ-GPU-RTX4060` z `REC-01` do `A-01`, 60 szt. → błąd „Brak wystarczającej dostępnej ilości dla ZL.".
    W `REC-01` leży 70 szt., ale 40 jest zarezerwowane pod zamówienie ze sklepu, więc wolne jest tylko 30. **Zarezerwowanego towaru nie da się przesuwać.**
-2. **MM** 20 szt. z `REC-01` do `A-01`, potem **MM** 10 szt. z `REC-01` do `PICK-01`. Teraz: `REC-01` = 40 (zarezerwowane), `A-01` = 20, `PICK-01` = 10.
+2. **ZL** 20 szt. z `REC-01` do `A-01`, potem **ZL** 10 szt. z `REC-01` do `PICK-01`. Teraz: `REC-01` = 40 (zarezerwowane), `A-01` = 20, `PICK-01` = 10.
 3. **RW (rozchód)** 2 × `CZ-GPU-RTX4070S` z `REC-01` z notatką „Uszkodzone w transporcie". Stan w Krakowie 22 → 20.
 4. **Inwentaryzacja** `CZ-SSD-1T` w `REC-01`: system ma 220, w rzeczywistości 218, więc wpisz ilość docelową 218.
    Ruch typu „Inwentaryzacja" ma zmianę −2.
-5. **PW (przyjęcie)** w **Gdańsku**: zwrot od klienta, 1 × `CZ-GPU-RTX4060` do lokalizacji `RET-01`, notatka „Zwrot od klienta".
+5. **PZ (przyjęcie)** w **Gdańsku**: zwrot od klienta, 1 × `CZ-GPU-RTX4060` do lokalizacji `RET-01`, notatka „Zwrot od klienta".
 
 ## 6. Walidacje (każda ma zakończyć się komunikatem, bez zmiany stanu)
 
 | Działanie | Oczekiwany komunikat |
 |---|---|
 | RW 9999 × `CZ-RAM-D5-16` w Krakowie | Brak wystarczającej dostępnej ilości dla RW. |
-| PW 0,5 szt. `CZ-RAM-D5-16` | Ilość musi być liczbą całkowitą dla tej jednostki miary. |
-| PW wycofanego `CZ-GPU-GTX1660S` | Dokument zawiera nieaktywny albo nieistniejący produkt. |
+| PZ 0,5 szt. `CZ-RAM-D5-16` | Ilość musi być liczbą całkowitą dla tej jednostki miary. |
+| PZ wycofanego `CZ-GPU-GTX1660S` | Dokument zawiera nieaktywny albo nieistniejący produkt. |
 | Wysyłka Kraków → Kraków | Magazyn docelowy musi być inny niż źródłowy. |
 | Wysyłka 500 × `CZ-CPU-R5-7600` z Krakowa | Brak wystarczającej ilości dla kodu … |
 | Nowy produkt z istniejącym SKU `CZ-CPU-R5-7600` | Produkt z takim SKU już istnieje. |
 
-**Uprawnienia** (zaloguj się jako `prac.krk`): statystyki przepływu, lista użytkowników i księgowanie PW kończą się odmową (403).
+**Uprawnienia** (zaloguj się jako `prac.krk`): statystyki przepływu, lista użytkowników i księgowanie PZ kończą się odmową (403).
 Kierownik (`kier.krk`) widzi statystyki przepływu, ale nie widzi listy użytkowników.
 
 ## 7. Raport kierownika
@@ -174,7 +174,7 @@ Dashboard → sekcja „Przepływ magazynu" (7 dni) po wykonaniu kroków 1–5:
 | Poznań | 378 | 0 | 14 |
 
 Liczby wynikają z obiegu: Gdańsk przyjął 2360 szt. z kontenera i 1 zwrot, a wydał 2124 szt. wysyłkami i 2 szt. sprzedaży. Wysyłki między
-magazynami oraz przesunięcia MM liczą się zarówno jako wydanie, jak i jako przyjęcie (stąd 52 w Krakowie: 18 szt. do Poznania, 2 RW,
+magazynami oraz zmiany lokalizacji ZL liczą się zarówno jako wydanie, jak i jako przyjęcie (stąd 52 w Krakowie: 18 szt. do Poznania, 2 RW,
 2 z inwentaryzacji i 30 szt. przesunięć wewnętrznych).
 Panel „Wysyłki w okresie" w Gdańsku pokazuje 4 utworzone, 3 wysłane, 3 odebrane i 1 anulowaną. Dziennik audytu ma po całym scenariuszu 32 wpisy.
 

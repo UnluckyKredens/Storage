@@ -29,6 +29,7 @@
 @media (width <= 920px) {
   .app-shell {
     grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
 
     &__navigation {
       position: static;

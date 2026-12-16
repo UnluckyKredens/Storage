@@ -9,9 +9,9 @@ namespace MagazineAPI.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public sealed class ShipmentsController(ISender sender) : ControllerBase
+public class ShipmentsController(ISender sender) : ControllerBase
 {
-    public sealed record ReceiveShipmentRequest(IReadOnlyCollection<Guid> CheckedItemIds, string? Notes);
+    public record ReceiveShipmentRequest(IReadOnlyCollection<Guid> CheckedItemIds, string? Notes);
 
     [HttpGet]
     [HasPermission(PermissionCodes.ShipmentsRead)]

@@ -23,12 +23,8 @@ Tester powinien otrzymac:
 3. Login i haslo uzytkownika testowego.
 4. Informacje, czy po tescie trzeba usunac dane testowe.
 
-Przykladowe dane logowania, jezeli srodowisko korzysta z domyslnej konfiguracji:
-
-```text
-login: admin
-haslo: Test123!
-```
+Aplikacja nie ma domyslnego hasla. Konto administratora ma login `admin` i haslo ustawione w konfiguracji API
+(`InitialAdmin:Password`, opis w README.md, krok 2). Haslo przekazuje tester osoba, ktora uruchomila srodowisko.
 
 ## 2. Zasady testowania
 

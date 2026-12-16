@@ -2,7 +2,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Warehouses;
 
-public sealed record SaveWarehouseCommand(
+public record SaveWarehouseCommand(
     Guid? Id,
     string Name,
     string? Address,

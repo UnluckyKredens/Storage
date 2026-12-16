@@ -7,7 +7,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Roles;
 
-public sealed class GetRoleQueryHandler(IRolePermissionRepository rolePermissionRepository)
+public class GetRoleQueryHandler(IRolePermissionRepository rolePermissionRepository)
     : IQueryHandler<GetRoleQuery, RolePermissionsResult>
 {
     public async ValueTask<RolePermissionsResult> Handle(GetRoleQuery query, CancellationToken cancellationToken)

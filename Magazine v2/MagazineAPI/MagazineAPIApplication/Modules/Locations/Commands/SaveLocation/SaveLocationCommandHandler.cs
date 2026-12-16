@@ -6,7 +6,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Locations;
 
-public sealed class SaveLocationCommandHandler(
+public class SaveLocationCommandHandler(
     IRepository<Location> repository,
     IRepository<Warehouse> warehouseRepository,
     IRepository<Inventory> inventoryRepository,

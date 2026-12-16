@@ -4,15 +4,33 @@ import { takeUntil } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { AccountService } from '../services/account.service';
 
-export const authInterceptor: HttpInterceptorFn = (request, next) => {
+const warehouseResources = [
+  'Inventory',
+  'Locations',
+  'Shipments',
+  'PurchaseOrders',
+  'WarehouseDashboard',
+  'WarehouseOperations',
+  'StockMovements',
+];
+
+function isApiRequest(target: URL): boolean {
   const api = new URL(environment.apiUrl, window.location.origin);
+  if (target.origin !== api.origin) return false;
+  if (target.pathname === api.pathname) return true;
+  return target.pathname.startsWith(`${api.pathname}/`);
+}
+
+function isWarehouseRequest(pathname: string): boolean {
+  if (pathname.includes('/Storefront/orders')) return true;
+  const segments = pathname.split('/');
+  return warehouseResources.some((resource) => segments.includes(resource));
+}
+
+export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const target = new URL(request.url, window.location.origin);
-  if (
-    target.origin !== api.origin ||
-    !(target.pathname === api.pathname || target.pathname.startsWith(`${api.pathname}/`))
-  ) {
-    return next(request);
-  }
+  if (!isApiRequest(target)) return next(request);
+
   const account = inject(AccountService);
   const token = localStorage.getItem('token');
   const activeWarehouseId = localStorage.getItem('activeWarehouseId');
@@ -20,9 +38,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   if (token) headers['Authorization'] = `Bearer ${token}`;
   if (activeWarehouseId) headers['X-Warehouse-Id'] = activeWarehouseId;
   const result = next(request.clone({ setHeaders: headers }));
-  const scoped =
-    /\/(Inventory|Locations|Shipments|PurchaseOrders|WarehouseDashboard|WarehouseOperations|StockMovements)(\/|$)|\/Storefront\/orders/.test(
-      target.pathname,
-    );
-  return scoped ? result.pipe(takeUntil(account.warehouseChanges)) : result;
+
+  if (!isWarehouseRequest(target.pathname)) return result;
+  return result.pipe(takeUntil(account.warehouseChanges));
 };

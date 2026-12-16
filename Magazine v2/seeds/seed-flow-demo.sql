@@ -5,10 +5,10 @@
       1. Gdańsk przyjmuje zamówienie zewnętrzne (kontener z Azji) - 8 pozycji.
       2. Gdańsk rozsyła towar wysyłkami: Kraków 55%, Warszawa 20%, Poznań 15% (około 10% zostaje w Gdańsku).
       3. Kraków uzupełnia Warszawę (SSD) i Poznań (RAM) kolejnymi wysyłkami.
-      4. Kraków wydaje towar wewnętrznie (RW) i przenosi część RAM-u z REC-01 na regał A-01 (MM).
+      4. Kraków wydaje towar wewnętrznie (RW) i przenosi część RAM-u z REC-01 na regał A-01 (ZL).
 
-    Skrypt zapisuje spójnie: magazyny i lokalizacje (REC-01, A-01, PICK-01), kontrahenta, zamówienie ZZ, wysyłki WZ,
-    dokumenty RW/MM, stany, księgę ruchów i liczniki numeracji. Zdarzenia historii (strumień na dashboard kierownika)
+    Skrypt zapisuje spójnie: magazyny i lokalizacje (REC-01, A-01, PICK-01), kontrahenta, zamówienie ZZ, wysyłki MM,
+    dokumenty RW/ZL, stany, księgę ruchów i liczniki numeracji. Zdarzenia historii (strumień na dashboard kierownika)
     trafiają do tabeli outbox, a uruchomione API przenosi je do bazy historii w ciągu kilku sekund.
 
     Wymagania:
@@ -108,13 +108,13 @@ BEGIN TRY
         THROW 50002, N'Brak części produktów. Najpierw załaduj seeds/seed-computer-parts-items.sql.', 1;
 
     ---------------------------------------------------------------------------
-    -- Dokumenty: PO (ZZ), wysyłki (WZ), wydania wewnętrzne (RW), przesunięcia (MM)
+    -- Dokumenty: PO (ZZ), wysyłki (MM), wydania wewnętrzne (RW), zmiany lokalizacji (ZL)
     ---------------------------------------------------------------------------
     CREATE TABLE #Doc
     (
         DocId uniqueidentifier NOT NULL PRIMARY KEY,
         Kind varchar(10) NOT NULL,       -- PO | SHIP | ISSUE | MOVE
-        Code char(2) NOT NULL,           -- ZZ | WZ | RW | MM
+        Code char(2) NOT NULL,           -- ZZ | MM | RW | ZL
         OwnerWh uniqueidentifier NOT NULL,
         DstWh uniqueidentifier NULL,
         At datetime2 NOT NULL,
@@ -133,9 +133,9 @@ BEGIN TRY
     DECLARE @S1 uniqueidentifier = NEWID(), @S2 uniqueidentifier = NEWID(), @S3 uniqueidentifier = NEWID();
     DECLARE @ShipBase datetime2 = DATEADD(HOUR, 10, CAST(CAST(DATEADD(DAY, -12, @Now) AS date) AS datetime2));
     INSERT #Doc (DocId, Kind, Code, OwnerWh, DstWh, At, RecvAt) VALUES
-        (@S1, 'SHIP', 'WZ', @Gda, @Krk, @ShipBase,                      DATEADD(DAY, 1, @ShipBase)),
-        (@S2, 'SHIP', 'WZ', @Gda, @Waw, DATEADD(MINUTE, 20, @ShipBase), DATEADD(DAY, 2, @ShipBase)),
-        (@S3, 'SHIP', 'WZ', @Gda, @Poz, DATEADD(MINUTE, 40, @ShipBase), DATEADD(DAY, 3, @ShipBase));
+        (@S1, 'SHIP', 'MM', @Gda, @Krk, @ShipBase,                      DATEADD(DAY, 1, @ShipBase)),
+        (@S2, 'SHIP', 'MM', @Gda, @Waw, DATEADD(MINUTE, 20, @ShipBase), DATEADD(DAY, 2, @ShipBase)),
+        (@S3, 'SHIP', 'MM', @Gda, @Poz, DATEADD(MINUTE, 40, @ShipBase), DATEADD(DAY, 3, @ShipBase));
     INSERT #Line SELECT @S1, ProductId, FLOOR(Qty * 0.55) FROM #Po;
     INSERT #Line SELECT @S2, ProductId, FLOOR(Qty * 0.20) FROM #Po;
     INSERT #Line SELECT @S3, ProductId, FLOOR(Qty * 0.15) FROM #Po;
@@ -145,8 +145,8 @@ BEGIN TRY
     DECLARE @T4 datetime2 = DATEADD(HOUR, 11, CAST(CAST(DATEADD(DAY, -6, @Now) AS date) AS datetime2));
     DECLARE @T5 datetime2 = DATEADD(HOUR, 11, CAST(CAST(DATEADD(DAY, -5, @Now) AS date) AS datetime2));
     INSERT #Doc (DocId, Kind, Code, OwnerWh, DstWh, At, RecvAt) VALUES
-        (@S4, 'SHIP', 'WZ', @Krk, @Waw, @T4, DATEADD(DAY, 1, @T4)),
-        (@S5, 'SHIP', 'WZ', @Krk, @Poz, @T5, DATEADD(DAY, 1, @T5));
+        (@S4, 'SHIP', 'MM', @Krk, @Waw, @T4, DATEADD(DAY, 1, @T4)),
+        (@S5, 'SHIP', 'MM', @Krk, @Poz, @T5, DATEADD(DAY, 1, @T5));
     INSERT #Line SELECT @S4, Id, 50 FROM dbo.Products WHERE SKU = N'CZ-SSD-1T';
     INSERT #Line SELECT @S5, Id, 100 FROM dbo.Products WHERE SKU = N'CZ-RAM-D5-16';
 
@@ -154,7 +154,7 @@ BEGIN TRY
     DECLARE @I1 uniqueidentifier = NEWID(), @M1 uniqueidentifier = NEWID();
     DECLARE @T6 datetime2 = DATEADD(HOUR, 13, CAST(CAST(DATEADD(DAY, -3, @Now) AS date) AS datetime2));
     DECLARE @T7 datetime2 = DATEADD(HOUR, 9,  CAST(CAST(DATEADD(DAY, -2, @Now) AS date) AS datetime2));
-    INSERT #Doc (DocId, Kind, Code, OwnerWh, At) VALUES (@I1, 'ISSUE', 'RW', @Krk, @T6), (@M1, 'MOVE', 'MM', @Krk, @T7);
+    INSERT #Doc (DocId, Kind, Code, OwnerWh, At) VALUES (@I1, 'ISSUE', 'RW', @Krk, @T6), (@M1, 'MOVE', 'ZL', @Krk, @T7);
     INSERT #Line SELECT @I1, Id, 20 FROM dbo.Products WHERE SKU = N'CZ-RAM-D5-16';
     INSERT #Line SELECT @I1, Id, 10 FROM dbo.Products WHERE SKU = N'CZ-SSD-1T';
     INSERT #Line SELECT @M1, Id, 60 FROM dbo.Products WHERE SKU = N'CZ-RAM-D5-16';

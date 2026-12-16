@@ -6,7 +6,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Products;
 
-public sealed class SaveProductCommandHandler(
+public class SaveProductCommandHandler(
     IRepository<Product> productRepository,
     IRepository<Category> categoryRepository,
     IRepository<UnitOfMeasure> unitRepository) : ICommandHandler<SaveProductCommand, Guid>

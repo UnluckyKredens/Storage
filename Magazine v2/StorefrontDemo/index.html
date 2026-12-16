@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Magazine Store – części komputerowe</title>
+  <title>Magazine Store - części komputerowe</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -30,10 +30,10 @@
     <div id="cartLines"></div>
     <form id="checkout">
       <p class="total">Do zapłaty: <b id="cartTotal"></b></p>
-      <input name="customerName" placeholder="Imię i nazwisko *" required>
-      <input name="customerEmail" type="email" placeholder="E-mail *" required>
-      <input name="customerPhone" type="tel" placeholder="Telefon">
-      <input name="deliveryAddress" placeholder="Adres dostawy">
+      <label>Imię i nazwisko *<input name="name" placeholder="Imię i nazwisko *" required></label>
+      <label>E-mail *<input name="email" type="email" placeholder="E-mail *" required></label>
+      <label>Telefon<input name="phone" type="tel" placeholder="Telefon"></label>
+      <label>Adres dostawy<input name="deliveryAddress" placeholder="Adres dostawy"></label>
       <button class="buy">Zamawiam</button>
     </form>
   </dialog>
@@ -42,7 +42,7 @@
     <button class="close" aria-label="Zamknij">×</button>
     <h2>Status zamówienia</h2>
     <form id="trackForm">
-      <input id="token" placeholder="Token zamówienia" required>
+      <label>Token zamówienia<input id="token" placeholder="Token zamówienia" required></label>
       <button class="buy">Sprawdź</button>
     </form>
     <div id="trackResult"></div>

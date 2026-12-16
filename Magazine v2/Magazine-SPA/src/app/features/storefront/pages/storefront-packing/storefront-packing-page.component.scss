@@ -57,3 +57,31 @@
   color: #b91c1c;
   font-weight: 600;
 }
+
+@media (width <= 1440px) {
+  .mat-column-warehouse {
+    display: none;
+  }
+
+  .items-list {
+    min-width: 200px;
+  }
+
+  .status-pill {
+    white-space: normal;
+  }
+}
+
+@media (width <= 920px) {
+  .table-wrapper table {
+    min-width: 0;
+  }
+
+  .created-column {
+    display: none;
+  }
+
+  td.mat-column-number strong {
+    overflow-wrap: anywhere;
+  }
+}

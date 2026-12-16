@@ -108,6 +108,21 @@ th:nth-child(2) {
   font-weight: 850;
 }
 
+@media (width <= 920px) {
+  .table-wrapper table {
+    min-width: 0;
+  }
+
+  .created-column, .mat-column-items, .mat-column-documents {
+    display: none;
+  }
+
+  td.mat-column-number {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (width <= 760px) {
   .shipment-actions {
     justify-content: stretch;
@@ -118,7 +133,6 @@ th:nth-child(2) {
   }
 }
 
-/* Kolumna akcji przypięta do prawej krawędzi, by przyciski były dostępne bez przewijania poziomego. */
 td.mat-column-actions,
 th.mat-column-actions {
   background: var(--app-surface);
@@ -130,4 +144,10 @@ td.mat-column-actions .actions {
   gap: 0 4px;
   width: 190px;
   white-space: normal;
+}
+
+@media (width <= 920px) {
+  td.mat-column-actions .actions {
+    width: auto;
+  }
 }

@@ -10,7 +10,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Shipments;
 
-public sealed class CreateShipmentRequestCommandHandler(
+public class CreateShipmentRequestCommandHandler(
     IRepository<Shipment> shipmentRepository,
     IRepository<Product> productRepository,
     IRepository<Warehouse> warehouseRepository,
@@ -50,19 +50,27 @@ public sealed class CreateShipmentRequestCommandHandler(
                 item.Quantity));
         }
 
-        requestedItems = requestedItems
-            .GroupBy(item => item.Product.Id)
-            .Select(group =>
+        var mergedItems = new List<RequestedShipmentItem>();
+        foreach (var item in requestedItems)
+        {
+            var index = mergedItems.FindIndex(merged => merged.Product.Id == item.Product.Id);
+            if (index < 0)
             {
-                var first = group.First();
-                if (group.Sum(item => item.Quantity) > QuantityRules.MaxQuantity)
-                    throw new CommandValidationException($"Ilość nie może przekraczać {QuantityRules.MaxQuantity:N0}.");
-                return new RequestedShipmentItem(
-                    first.Product,
-                    first.Barcode,
-                    group.Sum(item => item.Quantity));
-            })
-            .ToList();
+                mergedItems.Add(item);
+                continue;
+            }
+
+            var existing = mergedItems[index];
+            mergedItems[index] = new RequestedShipmentItem(existing.Product, existing.Barcode, existing.Quantity + item.Quantity);
+        }
+
+        foreach (var item in mergedItems)
+        {
+            if (item.Quantity > QuantityRules.MaxQuantity)
+                throw new CommandValidationException($"Ilość nie może przekraczać {QuantityRules.MaxQuantityText}.");
+        }
+
+        requestedItems = mergedItems;
 
         var sourceWarehouse = await FindSourceWarehouseAsync(
             destinationWarehouse.Id,
@@ -127,60 +135,65 @@ public sealed class CreateShipmentRequestCommandHandler(
     {
         var allWarehouses = await warehouseRepository.AllAsync(cancellationToken);
         var hub = allWarehouses.FirstOrDefault(warehouse => warehouse.IsHub);
-        var warehouses = allWarehouses
+        if (hub is not null && hub.Id != destinationWarehouseId)
+            return hub;
+
+        var candidates = allWarehouses
             .Where(warehouse => warehouse.Id != destinationWarehouseId)
-            .Where(warehouse => hub is null || hub.Id == destinationWarehouseId || warehouse.Id == hub.Id)
             .OrderBy(warehouse => warehouse.Name)
             .ToArray();
-        var locations = await locationRepository.AllAsync(cancellationToken);
 
-        var productIds = requestedItems
-            .Select(item => item.Product.Id)
-            .ToHashSet();
-        var requestedProductIds = productIds.ToArray();
-        // Tylko stany żądanych produktów; pobieranie całej tabeli stanów nie skaluje się.
-        var inventories = await inventoryRepository.FilterByAsync(
-            inventory => requestedProductIds.Contains(inventory.ProductId),
-            cancellationToken);
+        var locations = await locationRepository.AllAsync(cancellationToken);
         var warehouseByLocationId = locations.ToDictionary(
             location => location.Id,
             location => location.WarehouseId);
 
-        var availableByWarehouseAndProduct = inventories
-            .Where(inventory => productIds.Contains(inventory.ProductId))
-            .Where(inventory => warehouseByLocationId.ContainsKey(inventory.LocationId))
-            .GroupBy(inventory => new
+        var requestedProductIds = requestedItems
+            .Select(item => item.Product.Id)
+            .ToArray();
+        var inventories = await inventoryRepository.FilterByAsync(
+            inventory => requestedProductIds.Contains(inventory.ProductId),
+            cancellationToken);
+
+        var availableByWarehouseAndProduct = new Dictionary<(Guid WarehouseId, Guid ProductId), decimal>();
+        foreach (var inventory in inventories)
+        {
+            if (!warehouseByLocationId.TryGetValue(inventory.LocationId, out var warehouseId))
+                continue;
+
+            var key = (warehouseId, inventory.ProductId);
+            var availableSoFar = availableByWarehouseAndProduct.GetValueOrDefault(key);
+            availableByWarehouseAndProduct[key] = availableSoFar + inventory.AvailableQuantity;
+        }
+
+        Warehouse? bestWarehouse = null;
+        var bestTotalAvailable = 0m;
+        foreach (var candidate in candidates)
+        {
+            var coversEverything = true;
+            var totalAvailable = 0m;
+            foreach (var item in requestedItems)
             {
-                WarehouseId = warehouseByLocationId[inventory.LocationId],
-                inventory.ProductId
-            })
-            .ToDictionary(
-                group => (group.Key.WarehouseId, group.Key.ProductId),
-                group => group.Sum(inventory => inventory.AvailableQuantity));
+                var available = availableByWarehouseAndProduct.GetValueOrDefault((candidate.Id, item.Product.Id));
+                if (available < item.Quantity)
+                    coversEverything = false;
+                totalAvailable += available;
+            }
 
-        if (hub is not null && hub.Id != destinationWarehouseId)
-            return hub;
+            if (!coversEverything)
+                continue;
 
-        var sourceWarehouse = warehouses
-            .Select(warehouse => new
+            if (bestWarehouse is null || totalAvailable > bestTotalAvailable)
             {
-                Warehouse = warehouse,
-                TotalAvailable = requestedItems.Sum(item =>
-                    availableByWarehouseAndProduct.GetValueOrDefault(
-                        (warehouse.Id, item.Product.Id)))
-            })
-            .Where(candidate => requestedItems.All(item =>
-                availableByWarehouseAndProduct.GetValueOrDefault(
-                    (candidate.Warehouse.Id, item.Product.Id)) >= item.Quantity))
-            .OrderByDescending(candidate => candidate.TotalAvailable)
-            .ThenBy(candidate => candidate.Warehouse.Name)
-            .Select(candidate => candidate.Warehouse)
-            .FirstOrDefault();
+                bestWarehouse = candidate;
+                bestTotalAvailable = totalAvailable;
+            }
+        }
 
-        return sourceWarehouse
-            ?? throw new CommandValidationException(hub is not null && hub.Id != destinationWarehouseId
-                ? $"Magazyn przeładunkowy „{hub.Name}” nie ma pełnego zapotrzebowania. Zmniejsz ilości albo zamów towar w magazynie przeładunkowym."
-                : "Nie znaleziono magazynu z pełnym zapotrzebowaniem dla tej prośby.");
+        if (bestWarehouse is null)
+            throw new CommandValidationException("Nie znaleziono magazynu, który pokrywa całe zapotrzebowanie z tej prośby.");
+
+        return bestWarehouse;
     }
 
     private async Task<Product> ResolveProductAsync(
@@ -219,5 +232,5 @@ public sealed class CreateShipmentRequestCommandHandler(
 
     private static string NormalizeBarcode(string? barcode) => barcode?.Trim() ?? string.Empty;
 
-    private sealed record RequestedShipmentItem(Product Product, string Barcode, decimal Quantity);
+    private record RequestedShipmentItem(Product Product, string Barcode, decimal Quantity);
 }

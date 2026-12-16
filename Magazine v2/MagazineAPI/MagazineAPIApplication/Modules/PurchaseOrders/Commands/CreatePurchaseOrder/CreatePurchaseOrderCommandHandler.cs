@@ -9,7 +9,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.PurchaseOrders;
 
-public sealed class CreatePurchaseOrderCommandHandler(
+public class CreatePurchaseOrderCommandHandler(
     IRepository<PurchaseOrder> orderRepository,
     IRepository<Product> productRepository,
     IRepository<Contractor> contractorRepository,
@@ -78,7 +78,7 @@ public sealed class CreatePurchaseOrderCommandHandler(
                 var first = group.First();
                 var quantity = group.Sum(item => item.Quantity);
                 if (quantity > QuantityRules.MaxQuantity)
-                    throw new CommandValidationException($"Ilość nie może przekraczać {QuantityRules.MaxQuantity:N0}.");
+                    throw new CommandValidationException($"Ilość nie może przekraczać {QuantityRules.MaxQuantityText}.");
                 return new PurchaseOrderItem
                 {
                     Id = Guid.NewGuid(),

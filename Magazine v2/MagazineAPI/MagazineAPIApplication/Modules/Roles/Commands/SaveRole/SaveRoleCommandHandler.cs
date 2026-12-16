@@ -7,7 +7,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Roles;
 
-public sealed class SaveRoleCommandHandler(IRepository<Role> roleRepository, IRolePermissionRepository rolePermissionRepository)
+public class SaveRoleCommandHandler(IRepository<Role> roleRepository, IRolePermissionRepository rolePermissionRepository)
     : ICommandHandler<SaveRoleCommand, RolePermissionsResult>
 {
     public async ValueTask<RolePermissionsResult> Handle(SaveRoleCommand command, CancellationToken cancellationToken)

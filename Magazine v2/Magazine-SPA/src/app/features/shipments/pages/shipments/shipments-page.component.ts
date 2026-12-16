@@ -274,7 +274,7 @@ export class ShipmentsPageComponent implements OnInit {
     this.runStep(
       row,
       this.service.pack(row.id),
-      'Wysyłka została spakowana. Możesz wydrukować WZ.',
+      'Wysyłka została spakowana. Możesz wydrukować MM.',
     );
   }
 
@@ -396,8 +396,8 @@ export class ShipmentsPageComponent implements OnInit {
     });
   }
 
-  printWz(row: Shipment): void {
-    void this.printShipmentDocument(row, 'wz');
+  printMm(row: Shipment): void {
+    void this.printShipmentDocument(row, 'mm');
   }
 
   printLabel(row: Shipment): void {
@@ -410,7 +410,7 @@ export class ShipmentsPageComponent implements OnInit {
     this.notification.error(error.error?.message ?? 'Nie udało się pobrać wysyłek.');
   }
 
-  private async printShipmentDocument(row: Shipment, type: 'wz' | 'label'): Promise<void> {
+  private async printShipmentDocument(row: Shipment, type: 'mm' | 'label'): Promise<void> {
     try {
       const codes = await this.generateShipmentCodes(row.id);
       if (type === 'label') {
@@ -418,8 +418,8 @@ export class ShipmentsPageComponent implements OnInit {
         return;
       }
       printDocument({
-        title: `WZ ${row.number}`,
-        heading: `WZ ${row.number}`,
+        title: `MM ${row.number}`,
+        heading: `MM ${row.number}`,
         meta: [
           ['Miejsce wystawienia', row.sourceWarehouseName],
           ['Data wystawienia', formatPrintDate(row.createdOnUtc)],

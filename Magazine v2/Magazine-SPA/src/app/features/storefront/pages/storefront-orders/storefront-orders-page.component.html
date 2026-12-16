@@ -41,10 +41,10 @@
       <ng-container matColumnDef="customer">
         <th mat-header-cell *matHeaderCellDef>Klient</th>
         <td mat-cell *matCellDef="let row">
-          <strong>{{ row.customerName }}</strong>
-          <span class="subtle">{{ row.customerEmail }}</span>
-          @if (row.customerPhone) {
-            <span class="subtle">{{ row.customerPhone }}</span>
+          <strong>{{ row.name }}</strong>
+          <span class="subtle">{{ row.email }}</span>
+          @if (row.phone) {
+            <span class="subtle">{{ row.phone }}</span>
           }
           @if (row.deliveryAddress) {
             <span class="subtle">{{ row.deliveryAddress }}</span>

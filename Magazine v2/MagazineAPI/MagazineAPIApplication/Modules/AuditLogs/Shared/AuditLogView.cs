@@ -1,6 +1,6 @@
 namespace MagazineAPIApplication.Modules.AuditLogs;
 
-public sealed record AuditLogView(
+public record AuditLogView(
     Guid Id,
     DateTime CreatedOnUtc,
     Guid? UserId,

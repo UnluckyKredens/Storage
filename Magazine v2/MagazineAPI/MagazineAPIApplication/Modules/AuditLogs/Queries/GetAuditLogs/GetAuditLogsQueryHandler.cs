@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPIApplication.Modules.AuditLogs;
 
-public sealed class GetAuditLogsQueryHandler(
+public class GetAuditLogsQueryHandler(
     IRepository<AuditLog> auditLogRepository,
     IRepository<User> userRepository) : IQueryHandler<GetAuditLogsQuery, IReadOnlyList<AuditLogView>>
 {

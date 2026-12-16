@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MagazineAPIApplication.Modules.Shipments;
 
-public sealed class GetShipmentProductOptionsQueryHandler(IRepository<Product> productRepository)
+public class GetShipmentProductOptionsQueryHandler(IRepository<Product> productRepository)
     : IQueryHandler<GetShipmentProductOptionsQuery, IReadOnlyList<ShipmentProductOptionView>>
 {
     public async ValueTask<IReadOnlyList<ShipmentProductOptionView>> Handle(

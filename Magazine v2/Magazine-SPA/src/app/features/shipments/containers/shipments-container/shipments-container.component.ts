@@ -57,7 +57,7 @@ export class ShipmentsContainerComponent implements OnInit {
     {
       path: 'ready',
       label: 'Pakowanie i wysyłka',
-      description: 'Spakuj, wyślij, WZ i etykiety',
+      description: 'Spakuj, wyślij, MM i etykiety',
       icon: 'task_alt',
       permission: 'shipments.read',
     },

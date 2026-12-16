@@ -58,7 +58,7 @@ export class ManagementContainerComponent implements OnInit {
     },
     {
       path: '/main/inventory/operations',
-      label: 'Dokumenty PW/RW/MM',
+      label: 'Dokumenty PZ/RW/ZL',
       icon: 'assignment',
       permission: 'inventory.read',
       category: 'Magazyn',

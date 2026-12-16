@@ -1,4 +1,3 @@
-/** Kody uprawnień systemowych (lustro `PermissionMapper.SystemCodes` w API) – nie można ich zmieniać ani usuwać. */
 export const systemPermissionCodes: ReadonlySet<string> = new Set([
   'roles.manage',
   'products.read',

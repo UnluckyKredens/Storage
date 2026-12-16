@@ -5,7 +5,7 @@ using Mediator;
 
 namespace MagazineAPIApplication.Modules.Contractors;
 
-public sealed class DeleteContractorCommandHandler(IRepository<Contractor> repository)
+public class DeleteContractorCommandHandler(IRepository<Contractor> repository)
     : ICommandHandler<DeleteContractorCommand, bool>
 {
     public async ValueTask<bool> Handle(DeleteContractorCommand command, CancellationToken cancellationToken)

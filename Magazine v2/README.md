@@ -1,6 +1,6 @@
-# Magazine v2
+# Aplikacja magazynowa
 
-System magazynowy dla sieci magazynów: katalog przedmiotów, stany i rezerwacje, dokumenty PW/RW/MM, wysyłki między magazynami,
+System magazynowy dla sieci magazynów: katalog przedmiotów, stany i rezerwacje, dokumenty PZ/RW/ZL, wysyłki między magazynami,
 zamówienia zewnętrzne od dostawców, sklep internetowy z pakowaniem zamówień, role i uprawnienia, audyt oraz dashboard dla kierownika.
 
 ```
@@ -116,6 +116,9 @@ Doda **87 przedmiotów w 13 kategoriach** (części komputerowe) i nic więcej: 
 [scenariusza](seeds/scenariusz-czesci-komputerowe.md), który zakłada czteromagazynową sieć (Gdańsk, Kraków, Warszawa, Poznań).
 Flaga `-I` jest wymagana, a jeśli Twoja wersja `sqlcmd` nie zna flagi `-C`, pomiń ją. Skrypt można uruchamiać wielokrotnie.
 
+Gdy sieć magazynów już istnieje, `seeds\seed-stats-90-days.sql` wypełni statystyki pulpitu z ostatnich 90 dni
+(zamówienia sklepu, wysyłki, ruchy) bez zmiany bieżących stanów, a `seeds\seed-product-images.sql` ustawi zdjęcia produktów.
+
 ---
 
 ## 3. Role i uprawnienia
@@ -127,7 +130,7 @@ Są trzy role wbudowane. Uprawnienia modyfikuje administrator na stronie *Zarzą
 | Podgląd produktów (`products.read`) | ✔ | ✔ | ✔ |
 | Zarządzanie produktami (`products.manage`) | ✔ | ✔ | |
 | Podgląd stanów (`inventory.read`) | ✔ | ✔ | ✔ |
-| Księgowanie dokumentów PW/RW/MM (`inventory.manage`) | ✔ | ✔ | |
+| Księgowanie dokumentów PZ/RW/ZL (`inventory.manage`) | ✔ | ✔ | |
 | Podgląd magazynów i lokalizacji (`warehouses.read`) | ✔ | ✔ | |
 | Zarządzanie magazynami (`warehouses.manage`) | ✔ | | |
 | Podgląd kontrahentów (`contractors.read`) | ✔ | ✔ | |
@@ -153,7 +156,7 @@ Strona *Zarządzanie* zbiera pozostałe moduły, widoczne według uprawnień:
 | Produkty, Kategorie, Jednostki miary | katalog przedmiotów (SKU, kod EAN, ceny, progi minimum i optimum) |
 | Magazyny, Lokalizacje | struktura magazynów (np. `REC-01`, `A-01`, `PICK-01`) |
 | Stany magazynowe | ilości, rezerwacje i ilość dostępna per lokalizacja |
-| Dokumenty PW/RW/MM | przyjęcia, rozchody, przesunięcia, korekty i inwentaryzacja |
+| Dokumenty PZ/RW/ZL | przyjęcia, rozchody, przesunięcia, korekty i inwentaryzacja |
 | Ruchy magazynowe | pełna księga zmian stanu z dokumentem źródłowym |
 | Wysyłki | wysyłki między magazynami: utworzenie, akceptacja, w drodze, odbiór, anulowanie, prośby |
 | Zamówienia zewnętrzne | zamówienia do dostawców, faktura, przyjęcie na stan |
@@ -166,7 +169,7 @@ Strona *Zarządzanie* zbiera pozostałe moduły, widoczne według uprawnień:
 
 ## 5. Lista kontrolna do ręcznego sprawdzenia
 
-Najprościej: wykonaj kroki 1–6 z [szybkiego startu](#2-szybki-start), załaduj seed i przejdź [scenariusz](seeds/scenariusz-czesci-komputerowe.md).
+Najprościej: wykonaj kroki 1-6 z [szybkiego startu](#2-szybki-start), załaduj seed i przejdź [scenariusz](seeds/scenariusz-czesci-komputerowe.md).
 Poniższa lista pozwala sprawdzić każdą funkcję osobno. Wynik oczekiwany podano w drugiej kolumnie.
 
 ### A. Logowanie i sesja
@@ -194,12 +197,12 @@ Poniższa lista pozwala sprawdzić każdą funkcję osobno. Wynik oczekiwany pod
 
 ### D. Dokumenty magazynowe (jako administrator lub kierownik)
 
-- [ ] **PW:** przyjmij 50 szt. produktu do `REC-01` → stan 50, w *Ruchach magazynowych* wpis „Przyjęcie wewnętrzne" ze zmianą +50. Numer dokumentu ma postać `ODDZIAŁ/PW/2026/000001`, np. `WARSZAWA/PW/2026/000001`.
+- [ ] **PZ:** przyjmij 50 szt. produktu do `REC-01` → stan 50, w *Ruchach magazynowych* wpis „Przyjęcie wewnętrzne (PZ)" ze zmianą +50. Numer dokumentu ma postać `ODDZIAŁ/PZ/2026/000001`, np. `WARSZAWA/PW/2026/000001`.
 - [ ] **RW** ponad stan (np. 9999) → **„Brak wystarczającej dostępnej ilości dla RW."**, stan bez zmian.
-- [ ] **PW 0,5 szt.** produktu w jednostce `szt.` → **„Ilość musi być liczbą całkowitą dla tej jednostki miary."** Dla jednostki `m` ułamek jest dozwolony.
-- [ ] **PW powyżej 1 000 000 szt.** → **„Ilość nie może przekraczać 1.000.000."**
-- [ ] **PW nieaktywnego produktu** (wycofanego) → **„Dokument zawiera nieaktywny albo nieistniejący produkt."**
-- [ ] **MM** z `REC-01` do `A-01` → stan w `REC-01` maleje, w `A-01` rośnie, suma bez zmian.
+- [ ] **PZ 0,5 szt.** produktu w jednostce `szt.` → **„Ilość musi być liczbą całkowitą dla tej jednostki miary."** Dla jednostki `m` ułamek jest dozwolony.
+- [ ] **PZ powyżej 1 000 000 szt.** → **„Ilość nie może przekraczać 1.000.000."**
+- [ ] **PZ nieaktywnego produktu** (wycofanego) → **„Dokument zawiera nieaktywny albo nieistniejący produkt."**
+- [ ] **ZL** z `REC-01` do `A-01` → stan w `REC-01` maleje, w `A-01` rośnie, suma bez zmian.
 - [ ] **Inwentaryzacja** (ilość docelowa mniejsza o 2) → ruch typu „Inwentaryzacja" ze zmianą −2.
 
 ### E. Wysyłki między magazynami
@@ -209,17 +212,17 @@ Poniższa lista pozwala sprawdzić każdą funkcję osobno. Wynik oczekiwany pod
 - [ ] **Anuluj** (przycisk w wierszu) → potwierdzenie w oknie → status „Anulowana", rezerwacja wraca do puli.
 - [ ] Wysyłka do **tego samego magazynu** → **„Magazyn docelowy musi być inny niż źródłowy."**
 - [ ] Ilość większa niż stan → **„Brak wystarczającej ilości dla kodu …"**
-- [ ] **Akceptuj** → status „Zaakceptowana", rezerwacja nadal trzyma towar. **Spakuj** → „Spakowana" (od tej chwili dostępne **WZ** i **Naklejka**). **Wyślij** → „W drodze", rezerwacja zamienia się w rozchód ze stanu A (status „Wysłana" mają już tylko starsze wysyłki). „Anuluj" działa do momentu wysłania.
+- [ ] **Akceptuj** → status „Zaakceptowana", rezerwacja nadal trzyma towar. **Spakuj** → „Spakowana" (od tej chwili dostępne **MM** i **Naklejka**). **Wyślij** → „W drodze", rezerwacja zamienia się w rozchód ze stanu A (status „Wysłana" mają już tylko starsze wysyłki). „Anuluj" działa do momentu wysłania.
 - [ ] **W drodze**, a potem w magazynie **B**: *Przyjmij wysyłkę* (wpisz numer albo zeskanuj), odhacz pozycje → status „Odebrana", towar w `REC-01` magazynu B.
 - [ ] Próba przyjęcia w magazynie A → **„Brak dostępu do magazynu docelowego tej wysyłki."** Przyciski akceptacji i anulowania są widoczne tylko w magazynie źródłowym.
-- [ ] **Historia** wysyłki pokazuje zdarzenia: utworzono, zaakceptowano, spakowano, wysłano, w drodze, odebrano (pojawiają się po 2–3 sekundach).
-- [ ] Dla wysyłki od statusu „Spakowana" (także „Wysłana", „W drodze", „Odebrana") w kolumnie *Dokumenty* są przyciski **WZ** i **Naklejka**, widoczne w każdym widoku wysyłek.
+- [ ] **Historia** wysyłki pokazuje zdarzenia: utworzono, zaakceptowano, spakowano, wysłano, w drodze, odebrano (pojawiają się po 2-3 sekundach).
+- [ ] Dla wysyłki od statusu „Spakowana" (także „Wysłana", „W drodze", „Odebrana") w kolumnie *Dokumenty* są przyciski **MM** i **Naklejka**, widoczne w każdym widoku wysyłek.
 
 ### F. Prośba o wysyłkę
 
 - [ ] W magazynie B: *Prośba o wysyłkę* → produkt i ilość. System **sam wybiera magazyn źródłowy**: jeśli wyznaczono magazyn przeładunkowy (hub), prośba zawsze trafia do niego; bez huba wybierany jest magazyn, który ma całe zapotrzebowanie i największą dostępność żądanych pozycji.
 - [ ] Prośba do **huba** może przekraczać jego stan: towar jest rezerwowany częściowo, a brakująca część widnieje na dashboardzie jako zaległość („Towar czeka na dostawę"). Akceptacja takiej wysyłki jest możliwa dopiero po uzupełnieniu stanu.
-- [ ] Bez huba prośba, której nie pokrywa żaden magazyn → **„Nie znaleziono magazynu z pełnym zapotrzebowaniem dla tej prośby."**
+- [ ] Bez huba prośba, której nie pokrywa żaden magazyn → **„Nie znaleziono magazynu, który pokrywa całe zapotrzebowanie z tej prośby."**
 - [ ] Prośba pojawia się w magazynie źródłowym jako wysyłka do akceptacji.
 
 ### G. Zamówienia zewnętrzne
@@ -231,12 +234,12 @@ Poniższa lista pozwala sprawdzić każdą funkcję osobno. Wynik oczekiwany pod
 ### H. Sklep i pakowanie
 
 - [ ] W sklepie (`http://localhost:8081`) dodaj produkt do koszyka, wypełnij dane i kup. Po zakupie pojawia się **token śledzenia** (64 znaki) i status „Nowe".
-- [ ] Nowe zamówienie nie jest przypisane do magazynu ani nie rezerwuje towaru: trafia do **puli** (*Pakowanie*). Magazyn, który może spakować całość, **przejmuje** je przyciskiem **Przyjmij do realizacji** (wtedy powstaje rezerwacja), potem **Spakuj** → towar schodzi ze stanu, ruch „Wydanie (WZ / sprzedaż)". Spakowane zamówienie przekazuje się przewoźnikowi (*Zamówienia sklepu* → **Przekaż kurierowi**: przewoźnik, opcjonalnie numer przesyłki) i dopiero wtedy ma status „Wysłane".
+- [ ] Nowe zamówienie nie jest przypisane do magazynu ani nie rezerwuje towaru: trafia do **puli** (*Pakowanie*). Magazyn, który może spakować całość, **przejmuje** je przyciskiem **Przejmij do realizacji** (wtedy powstaje rezerwacja), potem **Spakuj** → towar schodzi ze stanu, ruch „Wydanie (WZ / sprzedaż)". Spakowane zamówienie przekazuje się przewoźnikowi (*Zamówienia sklepu* → **Przekaż kurierowi**: przewoźnik, opcjonalnie numer przesyłki) i dopiero wtedy ma status „Wysłane".
 - [ ] Zamówienie z kilkoma różnymi produktami → przechodzi (trafia do jednego magazynu).
 - [ ] Zamówienie na produkt bez stanu → **„Brak jednego magazynu, który może spakować całe zamówienie."**
 - [ ] Zamówienie na ułamek sztuki → **„Ilość musi być liczbą całkowitą dla tej jednostki miary."**
 - [ ] Klient wpisuje token w polu śledzenia → widzi status. **Anulowanie przez klienta** działa tylko dla zamówienia „Nowe" (w puli, jeszcze bez rezerwacji); po przejęciu przez magazyn anuluje je obsługa (*Pakowanie* → Anuluj), co zwalnia rezerwację.
-- [ ] Zamówienie, którego żaden magazyn nie przejmie (oraz przejęte, ale niespakowane), **wygasa po 24 godzinach**, a jego rezerwacja wraca do puli. Wygasanie sprawdza usługa w tle co kilkanaście sekund.
+- [ ] Zamówienie nie ma terminu: czeka w puli, aż przejmie je magazyn, a przejęte czeka na spakowanie. Rezerwację zwalnia tylko anulowanie.
 
 ### I. Dashboard
 
@@ -247,7 +250,7 @@ Poniższa lista pozwala sprawdzić każdą funkcję osobno. Wynik oczekiwany pod
 ### J. Audyt i uprawnienia
 
 - [ ] *Dziennik zmian* pokazuje wpisy dla wszystkich powyższych operacji (utworzenie, akceptacja, przyjęcie, spakowanie) z użytkownikiem i opisem.
-- [ ] Pracownik: statystyki przepływu i lista użytkowników dają odmowę (HTTP 403), a księgowanie PW nie jest dostępne.
+- [ ] Pracownik: statystyki przepływu i lista użytkowników dają odmowę (HTTP 403), a księgowanie PZ nie jest dostępne.
 - [ ] Administrator: *Zarządzanie → Role* pozwala zmienić uprawnienia roli (np. odebrać Pracownikowi `purchase-orders.create`). Zmiana działa **od razu**, bez ponownego logowania, więc zalogowany pracownik dostaje odmowę przy tworzeniu zamówienia. Po sprawdzeniu przywróć uprawnienie.
 
 ### K. Odporność
@@ -265,12 +268,12 @@ Poniższa lista pozwala sprawdzić każdą funkcję osobno. Wynik oczekiwany pod
 | **Rezerwacje** | Wysyłka (od utworzenia) i zamówienie ze sklepu rezerwują towar. Zarezerwowanego towaru nie da się przesunąć ani wydać innym dokumentem. |
 | **Magazyn dla zamówienia ze sklepu** | Przy składaniu sprawdzane jest tylko, czy istnieje magazyn, który zmieści całe zamówienie. Przypisanie i rezerwacja następują dopiero, gdy magazyn **przejmie** zamówienie z puli. |
 | **Magazyn przeładunkowy (hub)** | Jeden magazyn może być oznaczony jako przeładunkowy (*Magazyny*). Tylko on składa zamówienia zewnętrzne, do niego trafiają prośby o wysyłkę, a numer zamówień ze sklepu (`SW`) bierze jego prefiks. |
-| **Źródło dla prośby o wysyłkę** | Magazyn z pełnym zapotrzebowaniem i największą dostępnością żądanych pozycji. |
-| **Numery dokumentów** | `<ODDZIAŁ>/<TYP>/<rok>/<000001>` (nazwa magazynu bez polskich znaków i wielkimi literami, do pierwszego „ – " lub „ - " w nazwie; np. „Warszawa – Oddział" daje `WARSZAWA`, a „Główny Kraków" daje `GLOWNYKRAKOW`), typy: `PW`, `RW`, `MM` (przesunięcie), `KOR` (korekta), `INV` (inwentaryzacja), `WZ` (wysyłka), `ZZ` (zamówienie zewnętrzne), `SW` (sklep), `REQ` (prośba). Numeracja jest osobna dla magazynu, typu i roku. |
+| **Źródło dla prośby o wysyłkę** | Magazyn pokrywający całe zapotrzebowanie i mający największą dostępną ilość żądanych produktów. |
+| **Numery dokumentów** | `<ODDZIAŁ>/<TYP>/<rok>/<000001>` (nazwa magazynu bez polskich znaków i wielkimi literami, do pierwszego „ – " lub „ - " w nazwie; np. „Warszawa – Oddział" daje `WARSZAWA`, a „Główny Kraków" daje `GLOWNYKRAKOW`), typy: `PZ` (przyjęcie), `RW` (rozchód wewnętrzny), `ZL` (zmiana lokalizacji w magazynie), `KOR` (korekta), `INV` (inwentaryzacja), `MM` (wysyłka między magazynami), `ZZ` (zamówienie zewnętrzne), `SW` (sklep), `REQ` (prośba). Oznaczenia PZ, WZ, RW i MM mają znaczenie z instrukcji JPK_MAG: wydruk wydania do klienta ma nagłówek WZ, a dokumenty wystawione przed zmianą zachowują stare numery (`PW`, `WZ` dla wysyłek, `MM` dla zmian lokalizacji). Numeracja jest osobna dla magazynu, typu i roku. |
 | **Jednostki** | Ułamki ilości są dozwolone tylko dla jednostek ciągłych: `kg`, `g`, `t`, `m`, `mb`, `cm`, `mm`, `l`, `ml`, `m2`, `m3` (maks. 3 miejsca po przecinku, limit 1 000 000). |
-| **Historia** | Zdarzenia stanów i wysyłek trafiają do osobnej bazy historii przez outbox, z opóźnieniem 2–3 s. |
+| **Historia** | Zdarzenia stanów i wysyłek trafiają do osobnej bazy historii przez outbox, z opóźnieniem 2-3 s. |
 | **Limity zapytań (na adres IP, na minutę)** | logowanie 10, zakupy w sklepie 20, śledzenie zamówienia 120. |
-| **Statystyki przepływu** | Dni liczone w UTC. Wysyłki i przesunięcia MM liczą się jako wydanie i jako przyjęcie. |
+| **Statystyki przepływu** | Dni liczone w UTC. Wysyłki (MM) i zmiany lokalizacji (ZL) liczą się jako wydanie i jako przyjęcie. |
 
 ## 7. Konfiguracja
 
@@ -279,7 +282,7 @@ Poniższa lista pozwala sprawdzić każdą funkcję osobno. Wynik oczekiwany pod
 | `ConnectionStrings:DefaultConnection` | `ConnectionStrings__DefaultConnection` | tak | baza główna |
 | `ConnectionStrings:HistoryConnection` | `ConnectionStrings__HistoryConnection` | tak | baza historii |
 | `Jwt:SecretKey` | `Jwt__SecretKey` | tak | minimum 32 bajty, niezależny od środowiska DEV |
-| `Jwt:Issuer`, `Jwt:Audience`, `Jwt:ExpirationMinutes` | `Jwt__Issuer` itd. | nie | domyślnie `MagazineAPI`, `MagazineAPI.Client`, 60 min (dozwolone 1–1440) |
+| `Jwt:Issuer`, `Jwt:Audience`, `Jwt:ExpirationMinutes` | `Jwt__Issuer` itd. | nie | domyślnie `MagazineAPI`, `MagazineAPI.Client`, 60 min (dozwolone 1-1440) |
 | `InitialAdmin:Enabled` | `InitialAdmin__Enabled` | nie | `true` tworzy administratora, jeśli go nie ma |
 | `InitialAdmin:Login`, `Password`, `Email`, `FirstName`, `LastName` | `InitialAdmin__…` | gdy `Enabled` | hasło minimum 8 znaków |
 
@@ -341,8 +344,8 @@ Reguły: `shared` nie zna `core` ani `features`, `core` nie zna `features`, a mo
 | Objaw | Przyczyna i rozwiązanie |
 |---|---|
 | API nie startuje: „Brak ConnectionStrings…" | uzupełnij oba connection stringi (krok 2) |
-| API nie startuje: „Podaj niezależny sekret JWT…" | `Jwt:SecretKey` musi mieć co najmniej 32 bajty |
-| API nie startuje: „Konfiguracja InitialAdmin musi zawierać komplet…" | przy `InitialAdmin.Enabled=true` podaj hasło (min. 8 znaków) |
+| API nie startuje: „Sekret JWT musi mieć co najmniej 32 bajty." | wpisz dłuższy `Jwt:SecretKey` |
+| API nie startuje: „Konfiguracja InitialAdmin musi zawierać komplet…" albo „Hasło InitialAdmin musi mieć co najmniej 8 znaków." | przy `InitialAdmin.Enabled=true` podaj komplet danych i hasło (min. 8 znaków) |
 | API nie startuje: tabela już istnieje | baza powstała starym trybem bez migracji. Usuń ją i uruchom API ponownie |
 | Panel pokazuje „Network error" | API nie działa albo `apiUrl` w panelu wskazuje zły adres. CORS nie blokuje, bo dopuszcza wszystko |
 | Panel nie loguje po zmianie portu API | popraw `apiUrl` w `Magazine-SPA/src/environments/environment.development.ts` |

@@ -6,13 +6,13 @@
   />
 
   @if (pool().length > 0) {
-    <h2 class="section-title">Zamówienia do przyjęcia ({{ pool().length }})</h2>
+    <h2 class="section-title">Zamówienia do przejęcia ({{ pool().length }})</h2>
     <p class="section-hint">
-      Nowe zamówienia ze sklepu nie mają jeszcze magazynu. Pierwszy magazyn, który je przyjmie,
-      rezerwuje towar i realizuje zamówienie.
+      Nowe zamówienia ze sklepu czekają na przydzielenie magazynu. Magazyn przejmuje zamówienie do
+      realizacji i wtedy rezerwuje towar.
     </p>
     <div class="table-wrapper pool-table">
-      <table mat-table [dataSource]="pool()" aria-label="Tabela: Zamówienia do przyjęcia">
+      <table mat-table [dataSource]="pool()" aria-label="Tabela: Zamówienia do przejęcia">
         <ng-container matColumnDef="number">
           <th mat-header-cell *matHeaderCellDef>Numer</th>
           <td mat-cell *matCellDef="let row">
@@ -23,7 +23,7 @@
         <ng-container matColumnDef="customer">
           <th mat-header-cell *matHeaderCellDef>Klient</th>
           <td mat-cell *matCellDef="let row">
-            <strong>{{ row.customerName }}</strong>
+            <strong>{{ row.name }}</strong>
             @if (row.deliveryAddress) {
               <span class="subtle">{{ row.deliveryAddress }}</span>
             }
@@ -62,7 +62,7 @@
                   [title]="row.canFulfil ? '' : 'Ten magazyn nie ma pełnego stanu na to zamówienie'"
                   (click)="claim(row)"
                 >
-                  Przyjmij do realizacji
+                  Przejmij do realizacji
                 </button>
               }
             </div>
@@ -91,8 +91,8 @@
       <ng-container matColumnDef="customer">
         <th mat-header-cell *matHeaderCellDef>Klient</th>
         <td mat-cell *matCellDef="let row">
-          <strong>{{ row.customerName }}</strong>
-          <span class="subtle">{{ row.customerEmail }}</span>
+          <strong>{{ row.name }}</strong>
+          <span class="subtle">{{ row.email }}</span>
           @if (row.deliveryAddress) {
             <span class="subtle">{{ row.deliveryAddress }}</span>
           }
@@ -105,8 +105,10 @@
       </ng-container>
 
       <ng-container matColumnDef="createdOnUtc">
-        <th mat-header-cell *matHeaderCellDef>Zakup</th>
-        <td mat-cell *matCellDef="let row">{{ row.createdOnUtc | date: 'dd.MM.yyyy HH:mm' }}</td>
+        <th mat-header-cell *matHeaderCellDef class="created-column">Zakup</th>
+        <td mat-cell *matCellDef="let row" class="created-column">
+          {{ row.createdOnUtc | date: 'dd.MM.yyyy HH:mm' }}
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="items">

@@ -19,9 +19,9 @@ export interface StorefrontPackingOrderItem {
 export interface StorefrontPackingOrder {
   id: string;
   number: string;
-  customerName: string;
-  customerEmail: string;
-  customerPhone: string | null;
+  name: string;
+  email: string;
+  phone: string | null;
   deliveryAddress: string | null;
   assignedWarehouseId: string | null;
   assignedWarehouseName: string;
@@ -45,9 +45,9 @@ export interface StorefrontOrderHistoryItem {
 export interface StorefrontOrderHistory {
   id: string;
   number: string;
-  customerName: string;
-  customerEmail: string;
-  customerPhone: string | null;
+  name: string;
+  email: string;
+  phone: string | null;
   deliveryAddress: string | null;
   notes: string | null;
   assignedWarehouseName: string;
@@ -79,11 +79,10 @@ export interface StorefrontPoolItem {
 export interface StorefrontPoolOrder {
   id: string;
   number: string;
-  customerName: string;
+  name: string;
   deliveryAddress: string | null;
   notes: string | null;
   createdOnUtc: string;
-  expiresOnUtc: string;
   totalValue: number;
   canFulfil: boolean;
   items: StorefrontPoolItem[];
